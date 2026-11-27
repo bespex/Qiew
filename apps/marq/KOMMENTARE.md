@@ -4,7 +4,7 @@ Stand 2026-11-22. Beschreibung des gebauten Kommentierens in Marq: Format, Einf�
 Schreiben. Der Kern steht in `src/annotate.ts` (Tests `src/annotate.test.ts`), die Anzeige in `src/notes.ts`, das
 Schreiben in `src-tauri/src/annotate.rs` und `src/write.ts`, die Bedienung in `src/annotate-ui.ts`. Randknopf,
 Eingabekarte und die einzelne Notiz kommen aus dem Rahmen (`@qiew/frame/annotate`), gleich wie in Dirq; Gesten und
-Tasten stehen in `docs/BEDIENKONZEPT.md`. Was noch kommen soll, steht in `PLAN.md`.
+Tasten stehen in `docs/BEDIENKONZEPT.md`. Was noch kommen soll, steht in `TODO.md` und `IDEAS.md` im Wurzelverzeichnis.
 
 ---
 
@@ -232,7 +232,7 @@ Tasten und Gesten (Randknopf, Eingabekarte, F7 usw.) kommen aus dem Rahmen und s
 
 - Parametername ist `--annotate`, wie auch in Dirq geplant.
 - Vorhandene Kommentare werden auch ohne den Parameter dezent angezeigt, nur ohne Aktionen.
-- Anker sind Blöcke (eine Textstelle als Anker steht in `PLAN.md` unter den Brainstorm-Ideen).
+- Anker sind Blöcke (eine Textstelle als Anker steht in `IDEAS.md` im Wurzelverzeichnis).
 - Typen sind `@ai`, `@me`, `@you`. Weitere kommen über die eine Typliste dazu.
 
 ## Hinweise für die Umsetzung

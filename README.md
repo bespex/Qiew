@@ -158,7 +158,7 @@ the files and Dirq shows their diffs (a double click on a file).
 
 ## Plans
 
-What is to come is in one place per app: `apps/<app>/PLAN.md`, and `PLAN.md` here for what all viewers share.
+What is to come is in `TODO.md` (open questions and planned tasks) and `IDEAS.md` (ideas) at the root, for all viewers and per app.
 Each has "Brainstorm-Ideen" (undecided, a list) and "Geplante Umsetzungen" (decided, one section each).
 
 ## Release

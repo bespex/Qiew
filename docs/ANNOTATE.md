@@ -5,7 +5,7 @@ Im Rahmen: `launch::Grants` je Dokument (reist in `Handover`), `launch::annotate
 nur Dirq ruft sie auf; Marq nicht), das Senden (`crates/frame/src/codedeck.rs`, Befehl `send_comment`, `source` = Programmname)
 und die Bedienung (`packages/frame/src/annotate.ts`: Randknopf, Eingabekarte, Notiz; Marq und Dirq nutzen sie). Diese Datei ist die verbindliche Beschreibung der Parameter, mit
 denen CodeDeck einem Betrachter etwas erlaubt, das er sonst nicht tut. Sie ist so geschrieben, dass eine Session ohne
-Vorwissen daraus bauen, testen und dokumentieren kann. Wo `apps/dirq/PLAN.md` oder
+Vorwissen daraus bauen, testen und dokumentieren kann. Wo `TODO.md`, `IDEAS.md` oder
 `docs/BEDIENKONZEPT.md` etwas anderes sagen, **gilt diese Datei**.
 
 Geltungsbereich: hier steht, was die Parameter für **Dirq** bedeuten. Marq (eigene Session) kennt `--annotate` mit

@@ -3,7 +3,7 @@
 Stand 2026-11-22. Gebaut: die Tasten an einer Stelle (`packages/frame/src/keys.ts`), Sprungverlauf, Hilfe, Randleiste
 und Aufblitzen (Dirq), die Kommentare in Marq, Hyqe und Dirq mit Randknopf, Eingabekarte und Notiz aus dem Rahmen
 (`packages/frame/src/annotate.ts`). Das Navigationsfeld im Rahmen ist noch nicht gebaut; es steht wie alles Künftige in
-den `PLAN.md`-Dateien (Wurzel und `apps/<app>/`). Einzelheiten zu Marq stehen in `apps/marq/KOMMENTARE.md`, zu den
+`TODO.md` (geplant und offen) und `IDEAS.md` (Ideen) im Wurzelverzeichnis. Einzelheiten zu Marq stehen in `apps/marq/KOMMENTARE.md`, zu den
 Freigaben in `docs/ANNOTATE.md`.
 
 ## 1. Leitgedanken
@@ -67,7 +67,7 @@ intuitiv bewertet wurde. Dazu (2026-11-22): **mit Alt bewegen die Pfeile senkrec
 | **Strg+F, F3** | Suche | Suche | gibt es |
 | **?** | Hilfe | Hilfe | |
 
-Ob Alt+↑/↓ und Strg+Alt+M so bleiben, steht als Brainstorm-Idee im Wurzel-`PLAN.md`.
+Ob Alt+↑/↓ und Strg+Alt+M so bleiben, steht als offener Punkt in `TODO.md`.
 
 ## 4. Kommentieren als Ganzes
 
@@ -110,7 +110,7 @@ weil Kommentare in einer Datei auch für Menschen sein können: `@ai` für die K
   gedämpft mit „Zeile geändert“ angezeigt, nicht gelöscht.
 - **Neue Runde in einem frischen Patch:** Dirq kennt die alten Kommentare nicht mehr (kein Rückkanal). Sie liegen weiter
   bei CodeDeck, im Reiter Änderungen und im nächsten Prompt. Dass Dirq sie wiedersieht, steht als Idee in
-  `apps/dirq/PLAN.md`.
+  `IDEAS.md`.
 
 ### Marq im Einzelnen
 
@@ -136,7 +136,7 @@ Karten liegen auf einer Ebene über dem Frame der Seite.
   `line_comment` das Format, das CodeDeck als `Note` schon kennt.
 - **Was CodeDeck für die Freigaben tut** (gebaut, `apps.rs`): `--annotate` für Marq (Markdown-Dateien des Projekts) und
   für Dirq (nur Patches des Arbeitsordners), `CODEDECK_SOCKET` und `--repo` für Dirq. „Live in Dirq“ steht in
-  `apps/dirq/PLAN.md`.
+  `TODO.md`.
 
 ## 6. Entschieden und offen
 
@@ -149,4 +149,4 @@ Karten liegen auf einer Ebene über dem Frame der Seite.
   seiner Anleitung fest.
 
 Weiter entschieden (2026-11-21/22): Gelöschte Zeilen sind in Dirq kommentierbar (ohne Feld `side`, die KI liest es aus
-dem Text); kommentiert wird je eine Zeile, kein Bereich. Was noch offen ist, steht in den `PLAN.md`-Dateien.
+dem Text); kommentiert wird je eine Zeile, kein Bereich. Was noch offen ist, steht in `TODO.md` und `IDEAS.md`.
