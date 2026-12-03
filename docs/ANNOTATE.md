@@ -10,7 +10,8 @@ Vorwissen daraus bauen, testen und dokumentieren kann. Wo `TODO.md`, `IDEAS.md` 
 
 Geltungsbereich: hier steht, was die Parameter für **Dirq** bedeuten. Marq (eigene Session) kennt `--annotate` mit
 anderer Wirkung (es schreibt `<!-- @ai: … -->` in die Datei, siehe `apps/marq/KOMMENTARE.md`), Hyqe ebenso
-(`apps/hyqe/KOMMENTARE.md`); der **Name und die Grundregeln** (Abschnitte 1 und 2) sind für alle gleich und dürfen
+(`apps/hyqe/KOMMENTARE.md`). Eine Ausnahme vom
+„je Dokument“ hat Marq: die Freigabe umfasst auch die Markdown-Dateien im Ordner der genannten Datei. Der **Name und die Grundregeln** (Abschnitte 1 und 2) sind für alle gleich und dürfen
 nicht auseinanderlaufen.
 
 ---

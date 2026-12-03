@@ -14,6 +14,7 @@ import { openInitial } from "@qiew/frame/reveal";
 import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { effectiveView } from "@qiew/frame/views";
 import { initWide, layoutWide } from "./wide";
+import { initSiblings, updateSiblings } from "./siblings";
 import { initOutline, updateOutline } from "./outline";
 import { initToolbar, setBackEnabled, updateToolbar } from "./toolbar";
 import { initNotes, installNotes, resetNotes, restoreNotes } from "./notes";
@@ -86,6 +87,8 @@ const localImages = new Map<HTMLImageElement, { file: string; src: string }>();
 
 initSearch(article);
 initOutline();
+// Paging replaces the history entry: Back still leads to where a link came from.
+initSiblings((path) => void open(path, "replace"));
 initWide(article);
 initNotes(article);
 // Commenting (with --annotate): what was written is shown at once, without waiting for the reload.
@@ -263,6 +266,7 @@ function showMessage(text: string, isError = false) {
   article.hidden = true;
   updateToolbar(null, article);
   updateOutline(null);
+  void updateSiblings(null);
   closeSearch();
   empty.hidden = false;
   empty.textContent = text;
@@ -297,6 +301,7 @@ async function open(path: string, mode: "push" | "replace" | "none" = "push", sc
       history.replaceState({ path: doc.path, idx: navIdx, scroll: 0 } satisfies NavState, "");
     }
     current = doc;
+    void updateSiblings(doc.path);
     render(doc, false);
     window.scrollTo(0, scroll);
     revealLaunchLine(revealLine);

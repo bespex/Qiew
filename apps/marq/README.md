@@ -4,7 +4,7 @@
 
 Marq turns a Markdown file into a clean, readable page: headings, tables, code, images. Follow links to other
 documents and step back, like in a browser. It is a viewer: it never writes to your files – unless started with
-`--annotate`, and then only to add, tick or remove comment lines.
+`--annotate`, and then only to add, tick or remove comment lines, in that file and the Markdown files beside it.
 
 **Website:** https://bespex.github.io/marq/ · part of [be spex](https://bespex.github.io) – small, focused apps for Linux
 
@@ -69,6 +69,8 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   it, up to the window width. Ctrl+Shift+B switches the whole page to full width.
 - **Links work** – links to other Markdown files open in place, web links go to your browser, anchors jump
   within the document.
+- **Page through a folder** – where there are several Markdown files side by side, the toolbar shows
+  "‹ 3 / 12 ›"; the arrows or ←/→ go to the previous or next one, in alphabetical order.
 - **Back and forward** – toolbar, context menu, Alt+←/→ or the mouse buttons take you back through the
   documents you followed.
 - **Copy the source** – one click puts the Markdown itself on the clipboard.
@@ -84,7 +86,8 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   has comments already, opens its last open one for changing; Ctrl+Alt+M always adds a new one. The card ticks,
   changes and deletes them.
 - **Read-only** – the files shown are only read, never written. The one exception is a file opened with
-  `--annotate`: Marq may then write comments into it, and changes nothing but comment lines. Besides, Marq
+  `--annotate`, and the Markdown files in the same folder: Marq may then write comments into them, and changes
+  nothing but comment lines. Besides, Marq
   writes an export to a file you choose, and the AppImage replaces itself when you accept an update.
 
 ## Usage
@@ -94,10 +97,12 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   Markdown, naming the app it would replace; later, run `marq --register-default` (uses `xdg-mime`; works on
   Cinnamon, KDE and GNOME). Answering no also means it will not ask again; to be asked once more, delete
   `~/.config/net.spex.marq/default-handler-declined`.
-- **Toolbar:** back on the left; character and word count in the centre (a click there searches); on the right
+- **Toolbar:** back and, in a folder with several files, "‹ 3 / 12 ›" on the left; character and word count in the centre (a click there searches); on the right
   full width and outline, then copy and export, and at the edge the menu with colour scheme and About.
 - **Search:** Ctrl+F or a click on the count in the centre, then ↑/↓, Enter/Shift+Enter or F3; Esc closes.
 - **Back and forward:** Alt+←/→, the mouse buttons, the toolbar or the context menu.
+- **Previous and next file:** ←/→ (unless something there scrolls sideways) or the
+  arrows in the toolbar. Paging does not add to the history of back and forward.
 
 ## Build from source
 

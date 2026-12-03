@@ -2,7 +2,7 @@
 //!
 //! Zero-Touch-Policy: this backend never writes to the files it shows; they
 //! are only read, the watcher merely observes. The one exception: a file
-//! named with `--annotate` takes comments, and only comment lines change
+//! named with `--annotate`, and the Markdown files beside it, take comments, and only comment lines change
 //! ([`annotate`]). Besides, the HTML export writes to a path the user picked
 //! in the save dialog ([`export`]); as an AppImage, an accepted update
 //! replaces the image file.
@@ -36,12 +36,13 @@ static INFO: AppInfo = AppInfo {
         "Links to other Markdown files open in place, with back and forward; web links open in the browser.",
         "Draws Mermaid diagrams (```mermaid blocks) in place; each opens in Maiqe for zoom and export.",
         "Search (Ctrl+F), copy the source, four colour schemes.",
+        "Pages through the Markdown files of a folder (←/→).",
         "Exports the page as one HTML file.",
     ],
     usage: &[],
     options: &[(
         "--annotate",
-        "allow comments on the blocks of this file (<!-- @ai: … -->): Marq writes them into it, nothing else",
+        "allow comments on the blocks of this file and of the Markdown files beside it (<!-- @ai: … -->): Marq writes them into the file, nothing else",
     )],
 };
 
@@ -59,7 +60,7 @@ struct Document {
 fn load(path: &Path) -> Result<Document, String> {
     let content = fs::read_to_string(path)
         .map_err(|e| format!("{}: {e}", path.display()))?;
-    let annotate = qiew_frame::launch::may_annotate(path);
+    let annotate = annotate::allowed(path);
     Ok(Document {
         annotate,
         writable: annotate && annotate::writable(path),
@@ -95,6 +96,31 @@ fn open_file(
     Ok(doc)
 }
 
+/// Whether the file name says Markdown.
+fn is_markdown(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        ["md", "markdown", "mdown", "mkd"].iter().any(|m| e.eq_ignore_ascii_case(m))
+    })
+}
+
+/// The Markdown files in the directory of `path`, for paging through them; the
+/// frontend sorts them. Hidden files are left out. Only names are read.
+#[tauri::command]
+fn sibling_files(path: String) -> Vec<String> {
+    let Some(entries) = Path::new(&path).parent().and_then(|dir| fs::read_dir(dir).ok()) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            let hidden = p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.'));
+            !hidden && is_markdown(p) && p.is_file()
+        })
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect()
+}
+
 #[tauri::command]
 fn initial_file(viewer: State<'_, Viewer>) -> Option<String> {
     viewer.initial_file()
@@ -122,7 +148,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Viewer::default())
         .manage(export::exporter())
-        .invoke_handler(tauri::generate_handler![open_file, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, annotate::read_document, annotate::save_annotated])
+        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, annotate::read_document, annotate::save_annotated])
         .setup(|app| {
             qiew_frame::setup(app, &INFO);
             Ok(())

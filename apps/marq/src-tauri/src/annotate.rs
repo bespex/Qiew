@@ -1,12 +1,13 @@
 //! Writing comments into the Markdown file shown – the one exception to
 //! Marq's never writing to its files, and only with `--annotate`
-//! ([`qiew_frame::launch::may_annotate`]).
+//! ([`allowed`]).
 //!
 //! What a comment does to the text is decided by the frontend
 //! (`src/annotate.ts`, pure functions with tests). The frame writes the file
 //! safely (`qiew_frame::write`):
 //!
-//! - only a file named with `--annotate` (Z7 in apps/marq/IDEEN.md),
+//! - only a file named with `--annotate`, or a Markdown file beside it (Z7 in
+//!   apps/marq/KOMMENTARE.md),
 //! - only if it still is what the change was made from: the frontend reads
 //!   the file afresh ([`read_document`]), makes the change and hands both
 //!   back; if the file changed in between, nothing is written (Z6),
@@ -18,7 +19,13 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use qiew_frame::launch::may_annotate;
+use qiew_frame::launch::{in_annotate_dir, may_annotate};
+
+/// Whether `path` may be annotated: the file named with `--annotate`, and the
+/// Markdown files beside it ([`in_annotate_dir`]).
+pub fn allowed(path: &Path) -> bool {
+    may_annotate(path) || (crate::is_markdown(path) && in_annotate_dir(path))
+}
 
 /// Whether the file can be written at all (the frame's `write::writable`).
 pub fn writable(path: &Path) -> bool {
@@ -41,7 +48,7 @@ pub fn read_document(path: String) -> Result<String, String> {
 #[tauri::command]
 pub fn save_annotated(path: String, base: String, content: String) -> Result<(), String> {
     let path = PathBuf::from(path);
-    save(&path, &base, &content, may_annotate(&path)).map(drop)
+    save(&path, &base, &content, allowed(&path)).map(drop)
 }
 
 #[cfg(test)]

@@ -17,6 +17,9 @@ html .markdown-body {
   --focus-outlineColor: var(--accent);
 }
 
+/* "3 / 12" between the arrows; stays, unlike the stats, in a narrow window. */
+.tb-stats.sibling-count { display: inline; min-width: 5ch; text-align: center; }
+
 /* ---------------------------------------------------------------------------
    Reading column: comfortable line length and spacing.
    --------------------------------------------------------------------------- */

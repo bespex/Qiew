@@ -26,7 +26,7 @@ Once, add the be spex repository: …
   und keine verwaisten Kommentare.
 - **Marq schreibt nur, wenn es mit `--annotate` gestartet wurde.** Ohne den Parameter bleibt Marq ein reiner Viewer:
   kein „+“, kein Schreibzugriff, Kommentare nur zum Ansehen. Es gibt bewusst keine Einstellung im Programm, die das dauerhaft einschaltet.
-- Der Parameter gilt je Aufruf und je geöffnetes Dokument, nicht je Programm. Bekommt ein laufendes Marq per
+- Der Parameter gilt je Aufruf, für das genannte Dokument und die Markdown-Dateien in seinem Ordner, nicht je Programm. Bekommt ein laufendes Marq per
   `--reuse` ein neues Dokument, schaltet das Fenster entsprechend um.
 
 ## Kommentartypen
@@ -128,7 +128,7 @@ der Test läuft bei jeder Änderung.** Fällt ein Test, wird nicht eingefügt, s
 | Z4 | **Marq verändert nur Kommentarzeilen.** Entfernt man aus Ergebnis und Original alle Zeilen mit bekanntem Kommentartyp, sind beide byte-gleich. Keine Operation zerstört Text daneben. | nach jeder Operation vergleichen |
 | Z5 | **Fremde Kommentare bleiben unberührt** (`<!-- markdownlint-disable -->`, `<!-- @foo -->`, Kommentare in Fences). | Testdatei mit solchen Kommentaren, nach jeder Operation byte-gleich in diesen Zeilen |
 | Z6 | **Im Zweifel wird nichts geschrieben.** Hat sich die Datei seit dem Rendern geändert und der Block ist nicht eindeutig wiederzufinden, schreibt Marq nichts und meldet es. | Datei zwischen Rendern und Speichern ändern |
-| Z7 | **Ohne `--annotate` schreibt Marq nie.** | Testlauf ohne den Parameter: Datei bleibt unverändert, kein Schreibaufruf erreichbar |
+| Z7 | **Ohne `--annotate` schreibt Marq nie.** (Freigegeben sind die genannte Datei und die Markdown-Dateien neben ihr.) | Testlauf ohne den Parameter: Datei bleibt unverändert, kein Schreibaufruf erreichbar |
 | Z8 | **Zeilenenden, BOM und Dateiende bleiben erhalten.** | Testdateien mit CRLF, BOM, ohne letztes Zeilenende |
 
 Testdaten: `example.md` und weitere Dateien mit Listen (dicht, lose, nummeriert, verschachtelt), Zitaten (auch
@@ -192,9 +192,12 @@ eigenes `color-scheme` nach dem System setzt).
 
 **Gebaut (Schritt 3):**
 
-- `--annotate` wird im Rahmen gelesen (`launch.rs`) und gilt je Datei: Marq führt die Menge der freigegebenen
-  Dateien (Symlinks aufgelöst). Eine Übergabe per `--reuse` gibt die Datei frei oder nimmt die Freigabe zurück;
-  über Links oder Ablegen geöffnete Dateien und Standardeingabe sind nie freigegeben. Ältere Viewer, die bei der
+- `--annotate` wird im Rahmen gelesen (`launch.rs`): Marq führt die Menge der genannten, freigegebenen Dateien
+  (Symlinks aufgelöst). Eine Übergabe per `--reuse` gibt die Datei frei oder nimmt die Freigabe zurück.
+- Freigegeben sind außerdem die Markdown-Dateien **im selben Ordner** wie die Datei des letzten Aufrufs, wenn
+  dieser `--annotate` sagte (zum Blättern; entschieden 2026-12-03), gleich ob man sie durch Blättern, Link oder
+  Ablegen öffnet. Nicht: Unterordner, andere Ordner, symbolische Links, die aus dem Ordner hinausführen. Ein
+  späterer Aufruf ohne `--annotate` beendet das. Standardeingabe ist nie freigegeben. Ältere Viewer, die bei der
   Übergabe kein `annotate` mitschicken, gelten als „ohne“.
 - Das Dokument meldet `annotate` und `writable` an das Frontend; `body.annotate` und `body.annotate-readonly`
   schalten später die Bedienung.

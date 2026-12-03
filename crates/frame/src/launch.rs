@@ -138,6 +138,8 @@ static DOC_FOCUS: Mutex<Option<String>> = Mutex::new(None);
 static STDIN_FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// What the call that named a file allowed for it, by this call or a later one (`--reuse`).
 static GRANTS: Mutex<Option<HashMap<PathBuf, Grants>>> = Mutex::new(None);
+/// The directory of the file named last, if that call said `--annotate`.
+static ANNOTATE_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// Set by an app whose comments never go into the file: standard input may be annotated then.
 static ANNOTATE_STDIN: AtomicBool = AtomicBool::new(false);
 
@@ -185,6 +187,22 @@ pub fn grants(file: &Path) -> Grants {
 /// Whether the app may annotate `file`: only if the call that named it said `--annotate`.
 pub fn may_annotate(file: &Path) -> bool {
     grants(file).annotate
+}
+
+/// The directory the last call that named a file allows annotating in.
+fn annotate_dir(file: &Path, annotate: bool) -> Option<PathBuf> {
+    annotate.then(|| real(file).parent().map(Path::to_path_buf)).flatten()
+}
+
+/// Whether `file` lies in `dir` itself: not below it, and not a link that leads out of it.
+fn lies_in(file: &Path, dir: Option<&Path>) -> bool {
+    dir.is_some_and(|dir| real(file).parent() == Some(dir))
+}
+
+/// Whether `file` is beside the file the last call named with `--annotate` (Marq, which pages
+/// through a directory). A later call without `--annotate` ends this.
+pub fn in_annotate_dir(file: &Path) -> bool {
+    lies_in(file, ANNOTATE_DIR.lock().unwrap().as_deref())
 }
 
 /// The command line of this process.
@@ -314,6 +332,7 @@ pub(crate) fn init(info: &AppInfo) -> bool {
 
     if let Some(file) = launch.file.as_deref() {
         set_grants(Path::new(file), Grants { annotate, codedeck_socket, repo: launch.repo.clone() });
+        *ANNOTATE_DIR.lock().unwrap() = annotate_dir(Path::new(file), annotate);
     }
     *STDIN_FILE.lock().unwrap() = from_stdin;
     *DOC_ID.lock().unwrap() = launch.id.clone();
@@ -351,6 +370,7 @@ pub(crate) fn listen(app: &AppHandle, info: &AppInfo) {
             *DOC_FOCUS.lock().unwrap() = handover.focus.clone();
             // The grants of the call that sent it, not those of the call that started this window
             if let Some(file) = handover.file.as_deref() {
+                *ANNOTATE_DIR.lock().unwrap() = annotate_dir(Path::new(file), handover.annotate);
                 set_grants(
                     Path::new(file),
                     Grants { annotate: handover.annotate, codedeck_socket: handover.codedeck_socket.clone(), repo: handover.repo.clone() },
@@ -479,6 +499,26 @@ mod tests {
         assert_eq!(grants(&file).codedeck_socket.as_deref(), Some("/run/codedeck/2.sock"), "the last call's socket counts");
         assert_eq!(grants(&file).repo, None, "and only its repository");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_directory_of_an_annotated_file() {
+        let root = env::temp_dir().join(format!("qiew-annotate-dir-{}", std::process::id()));
+        let dir = root.join("docs");
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        for file in ["docs/a.md", "docs/b.md", "docs/sub/c.md", "out.md"] {
+            fs::write(root.join(file), "x").unwrap();
+        }
+        let _ = fs::remove_file(dir.join("out.md"));
+        std::os::unix::fs::symlink(root.join("out.md"), dir.join("out.md")).unwrap();
+
+        let granted = annotate_dir(&dir.join("a.md"), true);
+        assert!(lies_in(&dir.join("b.md"), granted.as_deref()));
+        assert!(!lies_in(&dir.join("sub/c.md"), granted.as_deref()), "not below");
+        assert!(!lies_in(&root.join("out.md"), granted.as_deref()), "not above");
+        assert!(!lies_in(&dir.join("out.md"), granted.as_deref()), "not through a link leading out");
+        assert!(!lies_in(&dir.join("b.md"), annotate_dir(&dir.join("a.md"), false).as_deref()));
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

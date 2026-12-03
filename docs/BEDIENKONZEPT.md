@@ -20,7 +20,8 @@ Freigaben in `docs/ANNOTATE.md`.
    | `--repo <pfad>` | CodeDeck | Dirq darf lesend im Repository nachsehen (Kontext, `.gitattributes`) |
 
    Eine Freigabe gilt **je Aufruf und je Dokument**, nicht je Programm: Wechselt `--reuse` das Dokument, gilt, was der
-   neue Aufruf mitbringt. Es gibt keine Einstellung im Programm, die eine Freigabe dauerhaft erteilt.
+   neue Aufruf mitbringt. Ausnahme Marq: `--annotate` gilt auch für die
+   Markdown-Dateien im selben Ordner, weil man durch sie blättert. Es gibt keine Einstellung im Programm, die eine Freigabe dauerhaft erteilt.
 3. **Zustand wohnt am Ort, nicht im Dialog.** Ein Kommentar, eine Änderung, ein „neu“ ist dort zu sehen, wo es sich
    befindet (Randstreifen, Blase, Aufblitzen), nicht in einem Fenster, das man öffnen muss.
 4. **Ein Vokabular der Gesten.** Dieselbe Geste heißt in jeder App dasselbe (Abschnitt 3).
@@ -60,6 +61,7 @@ intuitiv bewertet wurde. Dazu (2026-11-22): **mit Alt bewegen die Pfeile senkrec
 | **Alt+↓ / Alt+↑** | nächste/vorige Änderung | nächste/vorige Überschrift | innerhalb des Dokuments |
 | **F7 / Umschalt+F7** | nächste/vorige Änderung (zusätzlich) | nächster/voriger Kommentar (auch ohne `--annotate`) | IntelliJ |
 | **Alt+→ / Alt+←** | nächste/vorige Datei | zurück/vor (gibt es) | Dirq: quer durch den Patch; Marq: Browser |
+| **← / →** | – | voriges/nächstes Dokument im Ordner | Fotobetrachter |
 | **Alt+Umschalt+← / →**, Maustasten zurück/vor | zurück/vor im Sprungverlauf | – | weil Alt+←/→ in Dirq die Dateien sind |
 | **Strg+Umschalt+O** | Dateien ein/aus | Gliederung ein/aus (gibt es) | Marq heute |
 | **Strg+Alt+M** | Kommentar an der Stelle unter dem Zeiger, sonst an der zuletzt angesprungenen | dasselbe, immer ein neuer (anders als „+“, das einen vorhandenen ändert) | „Kommentar einfügen“ in Word und Docs |
