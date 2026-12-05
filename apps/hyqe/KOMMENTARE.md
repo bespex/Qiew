@@ -31,7 +31,7 @@ bezieht:
 
 Ein Kommentar gehört zu dem Element, **dessen Start-Tag ihm folgt** (dazwischen nur Leerraum und weitere Kommentare).
 Folgt kein Start-Tag (Kommentar am Ende eines Elements), hat er keinen Bezug: Hyqe zeigt ihn am Start-Tag davor,
-eckig markiert, mit dem Hinweis „No element follows these comments“; Löschen, Ändern und Abhaken gehen trotzdem.
+gestrichelt markiert, mit dem Hinweis „No element follows these comments“; Löschen, Ändern und Abhaken gehen trotzdem.
 
 ## Seite und Datei: die Anker
 
@@ -103,8 +103,10 @@ direkt vor dem Tag geht es.
   Kommentare, zum Ändern des letzten offenen (sind alle erledigt, des letzten), wie in Marq. Einen weiteren gibt es mit
   Strg+Alt+M oder „+ Comment“ in der Karte. Die Karte steht unter dem Element (wenn unten kein
   Platz ist, darüber): Chips `@ai`, `@me`, `@you` (zuletzt gewählter vorbelegt), Strg+Enter speichert, Esc bricht ab.
-- **Marken:** Ein Element mit Kommentaren hat links einen Punkt je Kommentar in der Typfarbe (erledigt als blasser
-  Ring, ohne Bezug eckig). Überfahren zeigt die Karte, Klick heftet sie an; Esc, ein Klick daneben oder in die Seite
+- **Marken:** Ein Element mit Kommentaren hat links eine Sprechblase je Kommentar in der Typfarbe (wie in Marq;
+  erledigt blass, ohne Bezug gestrichelt). Überfahren zeigt die Karte. Mit `--annotate` öffnet ein Klick auf Marke
+  oder Notiztext (und „+“ darüber) die Bearbeitung, nach Klick mit dem Cursor am Anfang, nach „+“ am Ende; ohne
+  heftet der Klick die Karte an; Esc, ein Klick daneben oder in die Seite
   schließt sie. Mit `--annotate` in der Karte je Kommentar Abhaken/Wieder öffnen, Ändern (Typ bleibt), Löschen (erster
   Klick fragt) und unten „+ Comment“; bei schreibgeschützter Datei stattdessen ein Hinweis.
 - **Tasten:** „+“ über einem Element; Alt+↑ / Alt+↓ weiter / enger; Strg+Alt+M neuer Kommentar am Element unter dem Zeiger;

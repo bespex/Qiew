@@ -62,6 +62,8 @@
   var mode = "no";
   /** The offsets whose places the app wants to know (elements with comments, an open card). */
   var tracked = [];
+  /** The app shows a card of comments: "+" is for it, also with no element pointed at. */
+  var cardOpen = false;
   /** The element pointed at: its ladder (the content block, then wider containers) and the rung. */
   var cur = null;
 
@@ -252,7 +254,7 @@
       } else if (e.ctrlKey && !e.altKey && (e.key === "f" || e.key === "F")) {
         e.preventDefault();
         tell({ hyqe: "search" });
-      } else if (e.key === "+" && !e.ctrlKey && !e.altKey && !e.metaKey && !field && mode === "yes" && cur) {
+      } else if (e.key === "+" && !e.ctrlKey && !e.altKey && !e.metaKey && !field && mode === "yes" && (cur || cardOpen)) {
         e.preventDefault();
         e.stopImmediatePropagation();
         tell({ hyqe: "plus" });
@@ -288,6 +290,8 @@
         cur = null;
         tell({ hyqe: "hover", target: null });
       }
+    } else if (d.hyqe === "card") {
+      cardOpen = d.open === true;
     } else if (d.hyqe === "track") {
       tracked = d.ats || [];
       queued = false;

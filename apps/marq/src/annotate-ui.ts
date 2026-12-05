@@ -2,10 +2,12 @@
  * Commenting in the page (only with --annotate, docs/BEDIENKONZEPT.md):
  *
  * - the margin button: pointing at a block shows a "+" in the left margin; a click opens the input
- *   (on a block that has comments: changing its last open one, else its last one),
+ *   (on a block that has comments: changing its last open one, else its last one); a click on the
+ *   marks or on a note's text does the same (notes.ts),
  * - the input card: below the block, a chip per comment type (the last one chosen is preset), a
  *   field for the text; Ctrl+Enter saves, Esc cancels,
- * - "+" over a block: the same as clicking the margin button,
+ * - "+" over a block, its marks or their card: the same, but a comment opened for changing has the
+ *   cursor at its end (after a click: at its start),
  * - Ctrl+Alt+M: a new comment on the block under the pointer (else the first one in view), also
  *   where there are comments already,
  * - F7 / Shift+F7: the next / previous comment, its card open (also without --annotate).
@@ -25,8 +27,8 @@ import {
   type BlockRef,
   type CommentType,
 } from "./annotate";
-import { inputCard, marginButton } from "@qiew/frame/annotate";
-import { colour, openNotes, resetNotes, setNoteActions, targetOf } from "./notes";
+import { commentToChange, inputCard, marginButton, type Caret } from "@qiew/frame/annotate";
+import { colour, editOpenNote, openNotes, resetNotes, setNoteActions, targetOf } from "./notes";
 import { addComment, changeComment, removeComment, tickComment } from "./write";
 
 /** What the page tells about the document shown. */
@@ -146,7 +148,7 @@ function column() {
 const plus = marginButton({
   layer,
   title: "Add a comment",
-  onClick: () => plusFor && plusAction(plusFor),
+  onClick: () => plusFor && plusAction(plusFor, "start"),
 });
 
 /** The comments a block has, from its marks (notes.ts). */
@@ -156,10 +158,9 @@ function notesOf(el: HTMLElement): { type: CommentType; status: string | null; t
 }
 
 /** "+" (key or button): a block without comments gets a new one; on one with comments the last open one is changed, else the last one. */
-function plusAction(b: { ref: BlockRef; el: HTMLElement }) {
-  const notes = notesOf(b.el);
-  const n = [...notes].reverse().find((x) => !x.status) ?? notes[notes.length - 1];
-  if (n) openInput({ block: b.ref, anchor: b.el, line: n.line, type: n.type, text: n.text });
+function plusAction(b: { ref: BlockRef; el: HTMLElement }, caret: Caret) {
+  const n = commentToChange(notesOf(b.el));
+  if (n) openInput({ block: b.ref, anchor: b.el, line: n.line, type: n.type, text: n.text, caret });
   else openInput({ block: b.ref, anchor: b.el });
 }
 /** A thin line beside the block the "+" belongs to. */
@@ -226,7 +227,7 @@ function placeInput() {
   input.el.style.width = `${Math.min(c.width, 620)}px`;
 }
 
-function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: number; type?: CommentType; text?: string }) {
+function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: number; type?: CommentType; text?: string; caret?: Caret }) {
   const doc = shown();
   if (!doc || allowed() !== "yes") return;
   closeInput();
@@ -261,7 +262,7 @@ function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: n
   input = me;
   layer.appendChild(card.el);
   placeInput();
-  card.focus();
+  card.focus(opts.caret);
   card.el.scrollIntoView({ block: "nearest" });
 }
 
@@ -355,10 +356,10 @@ export function initAnnotate(doc: HTMLElement, current: () => Shown | null, onWr
       const d = shown();
       if (d) written(await removeComment(d.path, d.content, line));
     },
-    edit: (group, line, type, text) => {
+    edit: (group, line, type, text, caret) => {
       const target = targetOf(group);
       const anchor = (target && elementOf(target)) || group;
-      openInput({ block: target, anchor, line, type, text });
+      openInput({ block: target, anchor, line, type, text, caret });
     },
     add: (group) => {
       const target = targetOf(group);
@@ -369,11 +370,12 @@ export function initAnnotate(doc: HTMLElement, current: () => Shown | null, onWr
 
   document.addEventListener("keydown", (e) => {
     const field = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
-    if (e.key === "+" && !e.ctrlKey && !e.altKey && !e.metaKey && !field && allowed() === "yes" && plusFor?.el.isConnected) {
-      // "+" over a block: the same as clicking the button
+    if (e.key === "+" && !e.ctrlKey && !e.altKey && !e.metaKey && !field && allowed() === "yes") {
+      // "+" over a block: like the button, but with the cursor at the end; over marks or a card: its comment
+      if (plusFor?.el.isConnected) plusAction(plusFor, "end");
+      else if (!editOpenNote()) return;
       e.preventDefault();
       e.stopPropagation();
-      plusAction(plusFor);
       // The key is still going down: take the focus once more after it, so the cursor stays in the field
       setTimeout(() => input?.el.querySelector("textarea")?.focus(), 0);
     } else if (e.key === "F7" && !e.ctrlKey && !e.altKey) {

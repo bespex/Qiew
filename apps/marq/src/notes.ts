@@ -11,7 +11,7 @@
  * rendering, from the comments' own html_block tokens (DOMPurify would remove the comments).
  */
 import type MarkdownIt from "markdown-it";
-import { esc, noteAction, noteHtml } from "@qiew/frame/annotate";
+import { commentToChange, esc, markHtml, noteAction, noteClicked, noteHtml, type Caret } from "@qiew/frame/annotate";
 import { COMMENT_TYPE_INFO, bodyStart, parseComment, type BlockRef, type CommentType, type Status } from "./annotate";
 
 type Token = ReturnType<InstanceType<typeof MarkdownIt>["parse"]>[number];
@@ -64,13 +64,11 @@ export function installNotes(md: InstanceType<typeof MarkdownIt>) {
     const { notes, target } = tokens[idx].meta as { notes: Note[]; target: BlockRef | null };
     const open = notes.filter((n) => !n.status).length;
     const label = `${notes.length === 1 ? "1 comment" : `${notes.length} comments`}${open < notes.length ? `, ${open} open` : ""}`;
-    const dots = notes
-      .map((n) => `<span class="note-dot${n.status ? " done" : ""}" style="--note: ${colour(n.type)}"></span>`)
-      .join("");
+    const marks = notes.map((n) => markHtml(colour(n.type), !!n.status)).join("");
     const at = target ? ` data-target="${target.line}:${target.type}"` : "";
     return (
       `<button type="button" class="notes${target ? "" : " orphan"}" aria-label="${label}" title="${label} (F7)"${at} ` +
-      `data-notes="${esc(JSON.stringify(notes))}">${dots}</button>\n`
+      `data-notes="${esc(JSON.stringify(notes))}">${marks}</button>\n`
     );
   };
 }
@@ -89,7 +87,7 @@ export interface NoteActions {
   tick(line: number, done: boolean): Promise<void>;
   remove(line: number): Promise<void>;
   /** Opens the input for changing the comment; `group` is where it stands. */
-  edit(group: HTMLElement, line: number, type: CommentType, text: string): void;
+  edit(group: HTMLElement, line: number, type: CommentType, text: string, caret: Caret): void;
   /** Opens the input for a new comment on the block of `group`. */
   add(group: HTMLElement): void;
 }
@@ -191,6 +189,23 @@ export function openNotes(group: HTMLElement) {
   pin(group);
 }
 
+/** Opens the comment of `group` on `line` for changing, by default the one "+" would take; false if it cannot. */
+function editNote(group: HTMLElement, caret: Caret, line?: number): boolean {
+  if (actions?.allowed() !== "yes") return false;
+  const notes = JSON.parse(group.dataset.notes ?? "[]") as Note[];
+  const note = line === undefined ? commentToChange(notes) : notes.find((n) => n.line === line);
+  if (!note) return false;
+  actions.edit(group, note.line, note.type, note.text, caret);
+  return true;
+}
+
+/** The "+" key while a card is open: changes the note pointed at, else the one "+" would take. */
+export function editOpenNote(): boolean {
+  if (!card || !shownFor) return false;
+  const pointed = card.querySelector<HTMLElement>(".qa-note:hover")?.dataset.id;
+  return editNote(shownFor, "end", pointed === undefined ? undefined : Number(pointed));
+}
+
 /** What a button in the card asks for: a note's tool (frame), or adding one to the block. */
 async function act(act: string, line: number) {
   const group = shownFor;
@@ -206,7 +221,7 @@ async function act(act: string, line: number) {
     case "add":
       return actions.add(group);
     case "edit":
-      if (note) actions.edit(group, line, note.type, note.text);
+      if (note) actions.edit(group, line, note.type, note.text, "start");
       return;
     case "remove":
       // The frame asked first (the first click on the bin only turns it red)
@@ -236,7 +251,8 @@ export function initNotes(doc: HTMLElement) {
     clearTimeout(leaving);
     leaving = window.setTimeout(() => !pinned && hide(), 250);
   });
-  // A click keeps the card open, a second click or one elsewhere closes it.
+  // With --annotate a click on the marks or on a note's text changes that comment. Without, a click
+  // keeps the card open, a second click or one elsewhere closes it.
   article.addEventListener("click", (e) => {
     const t = e.target as Element;
     const button = t.closest<HTMLButtonElement>(".note-card button[data-act]");
@@ -251,9 +267,12 @@ export function initNotes(doc: HTMLElement) {
       }
       return;
     }
+    const clicked = t.closest(".note-card") ? noteClicked(e) : null;
+    if (clicked !== null && shownFor && editNote(shownFor, "start", Number(clicked))) return e.stopPropagation();
     const group = t.closest<HTMLElement>(".notes");
     if (group) {
       e.stopPropagation();
+      if (editNote(group, "start")) return;
       if (pinned && shownFor === group) return hide();
       pin(group);
     } else if (pinned && !t.closest(".note-card")) {

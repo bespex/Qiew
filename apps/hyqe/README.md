@@ -75,10 +75,10 @@ question whether it should become the default viewer.
 - **Source:** the `</>` button or Ctrl+U. `--line <n>` opens the source at that line.
 - **Comments** (`hyqe page.html --annotate`): pointing at an element shows a line beside it and a “+”; “+” (key or
   click) opens a field below it, Ctrl+Enter saves. On an element with comments “+” opens its last open one for
-  changing; Ctrl+Alt+M always adds a new one. Alt+↑ / Alt+↓ take the container around it instead (a card, a
-  section) and back. The dots beside an element show its comments; point at them for the text, click to tick off,
-  change or remove one. F7 / Shift+F7 jump from comment to comment. Only UTF-8 files take comments. Details:
-  [KOMMENTARE.md](KOMMENTARE.md).
+  changing; Ctrl+Alt+M always adds a new one. Alt+↑ / Alt+↓ take the container around it instead (a card, a section)
+  and back. The speech bubbles beside an element show its comments; point at them for the text, click to change it (cursor at
+  the start; “+” puts it at the end). The card also ticks off, change or remove one. F7 / Shift+F7 jump from comment
+  to comment. Only UTF-8 files take comments. Details: [KOMMENTARE.md](KOMMENTARE.md).
 - **Not included:** printing, developer tools, downloads, forms that need a server.
 
 

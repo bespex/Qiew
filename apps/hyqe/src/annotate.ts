@@ -3,11 +3,13 @@
  *
  * - pointing at an element (with --annotate): a thin line beside it and a "+" in its left margin;
  *   "+" (key or click) opens the input card under it (on an element that has comments: changing
- *   its last open one, else its last one); Alt+↑ / Alt+↓ widen to the container around it and back
+ *   its last open one, else its last one; the button puts the cursor at its start, the key at its
+ *   end); Alt+↑ / Alt+↓ widen to the container around it and back
  *   (its name is shown at the line),
  * - elements with comments: a small mark per comment in the colour of its type; pointing at the
- *   marks shows their card, a click keeps it open. With --annotate the card offers tick, change,
- *   remove and "+ Comment"; without it, it only shows (as in Marq),
+ *   marks shows their card. With --annotate a click on the marks or on a note's text changes that
+ *   comment ("+" there too), and the card offers tick, change, remove and "+ Comment"; without it,
+ *   it only shows, and a click keeps it open (as in Marq),
  * - F7 / Shift+F7: the next / previous comment; Ctrl+Alt+M: a new comment on the element pointed at,
  *   also where there are comments already.
  *
@@ -18,7 +20,7 @@
  * note come from the frame (@qiew/frame/annotate), the same as in Marq and Dirq.
  */
 import { invoke } from "@tauri-apps/api/core";
-import { inputCard, marginButton, noteAction, noteHtml } from "@qiew/frame/annotate";
+import { commentToChange, inputCard, marginButton, markHtml, noteAction, noteClicked, noteHtml, type Caret } from "@qiew/frame/annotate";
 import "@qiew/frame/annotate.css";
 
 /** The comment types, as in Marq (apps/marq/src/annotate.ts, COMMENT_TYPE_INFO). */
@@ -177,18 +179,21 @@ function drawMarks() {
       b.type = "button";
       b.addEventListener("mouseenter", () => showCard(key, false));
       b.addEventListener("mouseleave", () => card && !card.pinned && hideCardLater());
-      b.addEventListener("click", () => showCard(key, true));
+      b.addEventListener("click", () => {
+        if (!editGroup(key, "start")) showCard(key, true);
+      });
       layer.append(b);
       marks.set(g.key, b);
     }
-    const dots = g.comments.map((c) => `<span class="hq-dot${c.status ? " done" : ""}" style="--note: ${colour(c.kind)}"></span>`).join("");
-    if (b.dataset.dots !== dots) {
+    const icons = g.comments.map((c) => markHtml(colour(c.kind), !!c.status)).join("");
+    // compared as built: the DOM would give the markup back in another spelling
+    if (b.dataset.icons !== icons) {
       const open = g.comments.filter((c) => !c.status).length;
       const label = `${g.comments.length === 1 ? "1 comment" : `${g.comments.length} comments`}${open < g.comments.length ? `, ${open} open` : ""}`;
       b.title = `${label} (F7)`;
       b.setAttribute("aria-label", label);
-      b.innerHTML = dots;
-      b.dataset.dots = dots;
+      b.innerHTML = icons;
+      b.dataset.icons = icons;
     }
     b.className = `hq-marks${g.orphan ? " orphan" : ""}${card?.key === g.key ? " active" : ""}`;
     b.style.top = `${r.y + 2}px`;
@@ -233,17 +238,42 @@ function draw() {
 
 // ---- The margin button --------------------------------------------------------------------------
 
-const plus = marginButton({ layer, title: "Add a comment", onClick: () => plusAction() });
+const plus = marginButton({ layer, title: "Add a comment", onClick: () => plusAction("start") });
 
 /**
  * "+" (key or button) on the element pointed at: a new comment, or, if it has comments, its last
  * open one (else its last one) to change.
  */
-function plusAction() {
+function plusAction(caret: Caret) {
   if (!hover) return;
-  const own = (shown()?.comments ?? []).filter((c) => c.target === hover!.at);
-  const c = [...own].reverse().find((x) => !x.status) ?? own[own.length - 1];
-  openInput(hover.at, hover.ws, c);
+  const c = commentToChange((shown()?.comments ?? []).filter((c) => c.target === hover!.at));
+  openInput(hover.at, hover.ws, c, caret);
+}
+
+/** Opens the comment at `at` of the group `key` for changing, by default the one "+" would take; false if it cannot. */
+function editGroup(key: number, caret: Caret, at?: number): boolean {
+  if (mode() !== "yes") return false;
+  const all = groups().find((g) => g.key === key)?.comments ?? [];
+  const c = at === undefined ? commentToChange(all) : all.find((x) => x.at === at);
+  if (!c) return false;
+  openInput(c.target ?? key, false, c, caret);
+  return true;
+}
+
+/**
+ * The "+" key: over marks or their card it changes their comment (the note pointed at), over an
+ * element it does what the button does, else it takes the card held open. False if there is nothing.
+ */
+function plusKey(): boolean {
+  const over = !!card && (card.el.matches(":hover") || !!marks.get(card.key)?.matches(":hover"));
+  if (hover && !over) plusAction("end");
+  else {
+    const id = card?.el.querySelector<HTMLElement>(".qa-note:hover")?.dataset.id;
+    if (!card || !editGroup(card.key, "end", id === undefined ? undefined : Number(id))) return false;
+  }
+  // The key is still going down: take the focus once more after it
+  window.setTimeout(() => input?.el.querySelector("textarea")?.focus(), 0);
+  return true;
 }
 let hideTimer: number | undefined;
 let onPlus = false;
@@ -298,7 +328,7 @@ function placeInput() {
   input.el.style.left = `${Math.max(8, Math.min(r.x, layer.clientWidth - w - 8))}px`;
 }
 
-function openInput(at: number, ws: boolean, edit?: Comment) {
+function openInput(at: number, ws: boolean, edit?: Comment, caret?: Caret) {
   const doc = shown();
   if (!doc || mode() !== "yes") return;
   closeInput();
@@ -333,7 +363,9 @@ function openInput(at: number, ws: boolean, edit?: Comment) {
   layer.append(c.el);
   track();
   placeInput();
-  c.focus();
+  c.focus(caret);
+  // The card grows with its text: place it again, so one above its element does not cover it
+  new ResizeObserver(() => placeInput()).observe(c.el);
 }
 
 // ---- The card of a group ------------------------------------------------------------------------
@@ -389,6 +421,7 @@ function showCard(key: number, pin: boolean) {
   el.addEventListener("click", (e) => void act(e));
   layer.append(el);
   card = { el, key, pinned: pin };
+  post({ hyqe: "card", open: true });
   drawMarks();
   placeCard();
 }
@@ -411,6 +444,7 @@ function placeCard() {
 function hideCard() {
   clearTimeout(cardTimer);
   card?.el.remove();
+  if (card) post({ hyqe: "card", open: false });
   card = null;
   for (const m of marks.values()) m.classList.remove("active");
 }
@@ -433,6 +467,8 @@ async function act(e: MouseEvent) {
   if ((e.target as Element).closest("[data-act='add']")) {
     return openInput(key, rects.get(key)?.ws ?? false);
   }
+  const clicked = noteClicked(e);
+  if (clicked !== null) return void editGroup(key, "start", Number(clicked));
   const a = noteAction(e);
   const doc = shown();
   if (!a || !doc) return;
@@ -440,7 +476,7 @@ async function act(e: MouseEvent) {
   const comment = doc.comments.find((c) => c.at === at);
   if (!comment) return;
   try {
-    if (a.act === "edit") return openInput(comment.target ?? key, false, comment);
+    if (a.act === "edit") return openInput(comment.target ?? key, false, comment, "start");
     const w =
       a.act === "remove"
         ? await invoke<Written>("comment_remove", { path: doc.path, seen: doc.content, at })
@@ -496,7 +532,9 @@ function key(k: string, shift = false) {
   if (k === "F7") jump(shift);
   else if (k === "comment" && hover && mode() === "yes") openInput(hover.at, hover.ws);
   else if (k === "Escape") {
-    if (card) hideCard();
+    // Pressed in the page (after a click beside the input card)
+    if (input) closeInput();
+    else if (card) hideCard();
   }
 }
 
@@ -532,11 +570,7 @@ export function onPageMessage(data: Record<string, unknown>): boolean {
       return true;
     }
     case "plus":
-      if (hover) {
-        plusAction();
-        // The key is still going down in the page: take the focus once more after it
-        window.setTimeout(() => input?.el.querySelector("textarea")?.focus(), 0);
-      }
+      plusKey();
       return true;
     case "key":
       key(String(data.key), data.shift === true);
@@ -557,10 +591,8 @@ export function initAnnotate(page: HTMLIFrameElement, current: () => Shown | nul
   document.addEventListener("keydown", (e) => {
     const t = e.target as HTMLElement | null;
     const field = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-    if (e.key === "+" && !e.ctrlKey && !e.altKey && !e.metaKey && !field && hover && mode() === "yes") {
-      e.preventDefault();
-      plusAction();
-      window.setTimeout(() => input?.el.querySelector("textarea")?.focus(), 0);
+    if (e.key === "+" && !e.ctrlKey && !e.altKey && !e.metaKey && !field && mode() === "yes") {
+      if (plusKey()) e.preventDefault();
     } else if (e.altKey && !e.ctrlKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && hover && !field) {
       e.preventDefault();
       post({ hyqe: "widen", by: e.key === "ArrowUp" ? 1 : -1 });
@@ -571,6 +603,7 @@ export function initAnnotate(page: HTMLIFrameElement, current: () => Shown | nul
       e.preventDefault();
       key("comment");
     } else if (e.key === "Escape" && card && !field) {
+      e.preventDefault(); // else it closes the window
       hideCard();
     }
   });

@@ -32,6 +32,15 @@ export const BUBBLE_ICON = ICON.bubble;
 /** A bubble with an arrow: for a margin button whose comments are sent away, not kept in the document. */
 export const SHARE_ICON = ICON.share;
 
+/**
+ * The mark of a comment that is already there (Marq, Hyqe): a bubble with lines of text, faintly
+ * filled. Coloured by `--note`; `done` is pale (annotate.css, .qa-mark).
+ */
+export const markHtml = (colour: string, done: boolean) =>
+  `<svg class="qa-mark${done ? " done" : ""}" style="--note: ${colour}" viewBox="0 0 24 24" aria-hidden="true">` +
+  `<path class="qa-mark-body" d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>` +
+  `<path d="M7.5 8.8h9M7.5 12.4h6"/></svg>`;
+
 // ---- the margin button ----------------------------------------------------------------------
 
 export interface MarginButton {
@@ -132,10 +141,38 @@ export interface InputCardOptions {
   onInput?: (text: string) => void;
 }
 
+/** Where the cursor goes when a comment is opened: a click puts it at the start, a key at the end. */
+export type Caret = "start" | "end";
+
 export interface InputCard {
   el: HTMLElement;
   textarea: HTMLTextAreaElement;
-  focus(): void;
+  /** Focuses the field, the cursor at the end of the text or at its start. */
+  focus(caret?: Caret): void;
+}
+
+/** The height of the whole input card: it grows with its text between these. */
+const CARD_MIN = 150;
+const CARD_MAX = 300;
+
+/** Open input cards and how to cancel them, for an Esc pressed outside their field. */
+const cancels = new WeakMap<Element, () => void>();
+let escapeWired = false;
+
+/**
+ * Esc also cancels the card after a click beside it; without this it would close the window. On the
+ * document, after the app's own handlers (search, menu) and before the frame's close.ts.
+ */
+function wireEscape() {
+  if (escapeWired) return;
+  escapeWired = true;
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    const card = [...document.querySelectorAll(".qa-input")].reverse().find((c) => cancels.has(c) && c.getClientRects().length);
+    if (!card) return;
+    e.preventDefault();
+    cancels.get(card)!();
+  });
 }
 
 /** The card a comment is written in. The app puts it where it belongs. */
@@ -191,6 +228,21 @@ export function inputCard(o: InputCardOptions): InputCard {
     } else if (b.dataset.do === "cancel") o.onCancel();
     else if (b.dataset.do === "submit") void submit();
   });
+  // The field is as high as its text, as far as the card stays between CARD_MIN and CARD_MAX.
+  // Once it was dragged to another height, that one stays.
+  let fitted = "";
+  const fit = () => {
+    if (!textarea.isConnected || textarea.style.height !== fitted) return;
+    textarea.style.height = "auto";
+    const border = textarea.offsetHeight - textarea.clientHeight;
+    const text = textarea.scrollHeight + border;
+    // what the card needs beside the field: heading, buttons, notes, an error
+    const rest = el.offsetHeight - textarea.offsetHeight;
+    textarea.style.height = fitted = `${Math.max(CARD_MIN - rest, Math.min(CARD_MAX - rest, text))}px`;
+  };
+  textarea.addEventListener("input", fit);
+  cancels.set(el, o.onCancel);
+  wireEscape();
   textarea.addEventListener("input", () => o.onInput?.(textarea.value));
   textarea.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -206,9 +258,12 @@ export function inputCard(o: InputCardOptions): InputCard {
   return {
     el,
     textarea,
-    focus() {
+    focus(caret = "end") {
+      fit(); // the app has put the card on the page by now
       textarea.focus();
-      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+      const at = caret === "start" ? 0 : textarea.value.length;
+      textarea.setSelectionRange(at, at);
+      textarea.scrollTop = caret === "start" ? 0 : textarea.scrollHeight;
     },
   };
 }
@@ -263,6 +318,18 @@ export function noteHtml(n: NoteView): string {
     (n.error ? `<div class="qa-error">${esc(n.error)}</div>` : "") +
     `</div>`
   );
+}
+
+/** The comment a "+" or a click on the marks changes: the last open one, else the last one. */
+export function commentToChange<T extends { status: string | null }>(comments: T[]): T | undefined {
+  return [...comments].reverse().find((c) => !c.status) ?? comments[comments.length - 1];
+}
+
+/** The id of the note whose text was clicked; null for a click on a button, or one that ends a selection. */
+export function noteClicked(e: Event): string | null {
+  const t = e.target as Element;
+  if (t.closest("button") || String(getSelection() ?? "")) return null;
+  return t.closest<HTMLElement>(".qa-note")?.dataset.id ?? null;
 }
 
 /**

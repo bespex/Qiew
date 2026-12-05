@@ -173,14 +173,14 @@ body.outline-open .outline { display: flex; }
 .markdown-body { position: relative; }
 .markdown-body .notes {
   position: absolute;
-  left: 14px;
-  margin-top: 0.3em;
+  left: 10px;
+  margin-top: 0.15em;
   /* Inline, not block: in a tight list item the marks stand before the item's text, and WebKit
      puts an absolute block there below the line instead of beside it. */
   display: inline-flex;
   vertical-align: top;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   padding: 3px;
   background: none;
   border: 0;
@@ -190,18 +190,11 @@ body.outline-open .outline { display: flex; }
 .markdown-body .notes:hover,
 .markdown-body .notes.active,
 .markdown-body .notes:focus-visible { background: color-mix(in srgb, var(--fg) 10%, transparent); }
-.note-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--note);
-}
-/* Done: pale, the colour of the type stays. */
-.note-dot.done { background: none; box-shadow: inset 0 0 0 1.5px var(--note); opacity: 0.55; }
-/* Without a block after it ("ohne Bezug"): square marks. */
-.notes.orphan .note-dot { border-radius: 2px; }
+/* The frame's mark (.qa-mark); without a block after it ("ohne Bezug") its outline is dashed. */
+.notes.orphan .qa-mark-body { stroke-dasharray: 3 3; }
 @media (max-width: 600px) {
-  .markdown-body .notes { left: 0; }
+  .markdown-body .notes { left: 0; padding: 1px; }
+  .notes .qa-mark { width: 14px; height: 14px; }
 }
 
 .note-card {

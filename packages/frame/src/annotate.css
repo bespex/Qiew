@@ -20,6 +20,11 @@
 .qa-plus:hover,
 .qa-plus:focus-visible { color: var(--accent); border-color: var(--accent); }
 
+/* ---- the mark of an existing comment ---- */
+.qa-mark { display: block; width: 16px; height: 16px; color: var(--note, var(--accent)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qa-mark-body { fill: currentColor; fill-opacity: 0.16; }
+.qa-mark.done { opacity: 0.45; }
+
 /* ---- the input card ---- */
 /* Clearly not part of the document: tinted in the comment's colour, a coloured frame, lifted by a shadow. */
 .qa-input {

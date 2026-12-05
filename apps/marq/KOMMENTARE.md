@@ -163,10 +163,10 @@ Beim Bauen präzisiert:
   Abhaken, kein Löschen. Wer ein Dokument von anderen bekommt, sieht so, dass darin Anweisungen an eine KI stehen.
 
 **Gebaut (Schritt 2), so wie es ohne `--annotate` bleibt:** Die Kommentare vor einem Block werden beim Rendern zu
-einer Gruppe von Punkten im linken Rand (je Kommentar ein Punkt in der Typfarbe; erledigt als blasser Ring; ohne
-Bezug eckig). Die Gruppe ist absolut positioniert und nimmt keinen Platz ein. Überfahren zeigt eine Karte mit Typ,
+einer Gruppe von Marken im linken Rand (je Kommentar eine zart gefüllte Sprechblase mit Textzeilen in der Typfarbe,
+`markHtml` im Rahmen, bis 2026-12-05 ein Punkt; erledigt blass; ohne Bezug gestrichelt). Die Gruppe ist absolut positioniert und nimmt keinen Platz ein. Überfahren zeigt eine Karte mit Typ,
 Status und Text; Klick heftet sie an, Esc oder Klick daneben schließt. Die Karte entsteht erst beim Öffnen, die
-Suche findet Kommentartexte also nur, solange eine Karte offen ist. Im HTML-Export fehlen Punkte und Karte.
+Suche findet Kommentartexte also nur, solange eine Karte offen ist. Im HTML-Export fehlen Marken und Karte.
 Die Typfarben stehen mit in der Typliste (`COMMENT_TYPE_INFO`) und werden mit der Textfarbe gemischt, damit sie in
 jedem Farbschema lesbar sind (`light-dark()` greift nicht, weil github-markdown-css auf `.markdown-body` ein
 eigenes `color-scheme` nach dem System setzt).
@@ -212,10 +212,12 @@ eigenes `color-scheme` nach dem System setzt).
 **Gebaut (Schritt 4):**
 
 - Randknopf: Beim Überfahren eines Blocks erscheint links im Rand ein „+“ (bei einem Block mit Kommentaren unter
-  deren Punkten), dazu ein dünner Strich neben dem Block, damit klar ist, wem das „+“ gilt.
+  deren Marken), dazu ein dünner Strich neben dem Block, damit klar ist, wem das „+“ gilt.
 - „+“ (Klick oder Taste) an einem Block **mit** Kommentaren legt keinen weiteren an, sondern öffnet den letzten
   offenen zum Ändern (sind alle erledigt, den letzten; Nutzer, 2026-11-26). Einen weiteren gibt es mit Strg+Alt+M oder
   „+ Kommentar“ in der Notizkarte. Der Tooltip des „+“ sagt, was es tut.
+- Mit `--annotate` öffnet auch ein Klick auf die Marke oder auf den Text in der Notizkarte die Bearbeitung (statt die
+  Karte anzuheften; Nutzer, 2026-12-05), „+“ über Marke oder Karte ebenso. Cursor nach Klick am Anfang, nach „+“ am Ende.
 - Eingabekarte unter dem Block: Chips `@ai`, `@me`, `@you` (zuletzt gewählter vorbelegt, bis zum Beenden),
   Strg+Enter speichert, Esc bricht ab; Fehler stehen in der Karte, der Text bleibt.
 - Notizkarte mit `--annotate`: je Kommentar Abhaken/Wieder öffnen, Bearbeiten (Typ bleibt), Löschen (erster Klick

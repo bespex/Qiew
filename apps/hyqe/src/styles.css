@@ -67,17 +67,15 @@ body {
 .hq-marks {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 3px;
+  gap: 2px;
+  padding: 2px;
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   border: 1px solid transparent;
   border-radius: 9px;
   cursor: pointer;
 }
 .hq-marks:hover, .hq-marks.active { border-color: var(--border); background: var(--bg); }
-.hq-dot { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--note); }
-.hq-dot.done { background: none; box-shadow: inset 0 0 0 2px var(--note); opacity: 0.6; }
-.hq-marks.orphan .hq-dot { border-radius: 2px; }
+.hq-marks.orphan .qa-mark-body { stroke-dasharray: 3 3; }
 .hq-card {
   box-sizing: border-box;
   width: min(420px, calc(100% - 16px));
