@@ -345,6 +345,15 @@ function openInput(at: number, ws: boolean, edit?: Comment, caret?: Caret) {
     chip: edit?.kind ?? lastKind,
     lockChip: !!edit,
     onCancel: () => closeInput(),
+    onRemove: edit
+      ? async () => {
+          const now = shown();
+          if (!now) return;
+          const w = await invoke<Written>("comment_remove", { path: now.path, seen: now.content, at: me.comment });
+          if (input === me) closeInput();
+          apply(w);
+        }
+      : undefined,
     onSubmit: async (text, chip) => {
       const now = shown();
       if (!now) return;

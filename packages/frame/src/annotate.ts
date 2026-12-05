@@ -137,6 +137,8 @@ export interface InputCardOptions {
   /** Saves or sends. A rejection is shown in the card, which stays. */
   onSubmit: (text: string, chip?: string) => void | Promise<void>;
   onCancel: () => void;
+  /** Removes the comment being changed; if given, the card has a "Delete" button that asks first. */
+  onRemove?: () => void | Promise<void>;
   /** Every change of the text, so the app can keep it across a new rendering. */
   onInput?: (text: string) => void;
 }
@@ -194,6 +196,7 @@ export function inputCard(o: InputCardOptions): InputCard {
     (o.note ? `<div class="qa-note-line">${esc(o.note)}</div>` : "") +
     `<div class="qa-error" hidden></div>` +
     `<div class="qa-actions"><span class="qa-keys">${esc(o.hint)}</span>` +
+    (o.onRemove ? `<button type="button" data-do="remove" class="qa-remove">Delete</button>` : "") +
     `<button type="button" data-do="cancel">Cancel</button><button type="button" data-do="submit" class="qa-primary">${esc(o.submit)}</button></div>`;
   const textarea = el.querySelector("textarea")!;
   textarea.value = o.text ?? "";
@@ -206,12 +209,11 @@ export function inputCard(o: InputCardOptions): InputCard {
     el.querySelectorAll<HTMLElement>(".qa-chip").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.chip === id)));
   };
   setChip(chip);
-  const submit = async () => {
-    const text = textarea.value.trim();
-    if (!text) return textarea.focus();
+  /** Runs what saves or removes; a failure is shown in the card. */
+  const run = async (action: () => void | Promise<void>) => {
     el.classList.add("busy");
     try {
-      await o.onSubmit(text, chip);
+      await action();
     } catch (err) {
       error.hidden = false;
       error.textContent = err instanceof Error ? err.message : String(err);
@@ -219,13 +221,29 @@ export function inputCard(o: InputCardOptions): InputCard {
       el.classList.remove("busy");
     }
   };
+  const submit = async () => {
+    const text = textarea.value.trim();
+    if (!text) return textarea.focus();
+    await run(() => o.onSubmit(text, chip));
+  };
+  // As with the bin of a note: the first click only asks, for three seconds
+  const remove = (button: HTMLButtonElement) => {
+    if (button.classList.contains("confirm")) return void run(o.onRemove!);
+    button.classList.add("confirm");
+    button.textContent = "Delete? Click again";
+    window.setTimeout(() => {
+      button.classList.remove("confirm");
+      button.textContent = "Delete";
+    }, 3000);
+  };
   el.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>("button");
     if (!b) return;
     if (b.dataset.chip) {
       setChip(b.dataset.chip);
       textarea.focus();
-    } else if (b.dataset.do === "cancel") o.onCancel();
+    } else if (b.dataset.do === "remove") remove(b);
+    else if (b.dataset.do === "cancel") o.onCancel();
     else if (b.dataset.do === "submit") void submit();
   });
   // The field is as high as its text, as far as the card stays between CARD_MIN and CARD_MAX.

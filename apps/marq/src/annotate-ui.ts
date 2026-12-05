@@ -246,6 +246,15 @@ function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: n
     chip: opts.type ?? lastType,
     lockChip: editing,
     onCancel: () => closeInput(),
+    onRemove: editing
+      ? async () => {
+          const now = shown();
+          if (!now) return;
+          const content = await removeComment(now.path, me.seen, me.line!);
+          if (input === me) closeInput();
+          written(content);
+        }
+      : undefined,
     onSubmit: async (text, chip) => {
       const now = shown();
       if (!now) return;

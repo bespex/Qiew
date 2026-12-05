@@ -82,6 +82,8 @@
   border-radius: 6px;
   cursor: pointer;
 }
+.qa-actions button.qa-remove { color: #cf222e; }
+.qa-actions button.qa-remove.confirm { color: #fff; background: #cf222e; border-color: #cf222e; }
 .qa-actions button.qa-primary { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .qa-note-line { padding: 4px 0 0; color: var(--muted); font-size: 12px; }
 .qa-error { padding: 4px 0 0; color: #cf222e; font-size: 12px; white-space: pre-wrap; }

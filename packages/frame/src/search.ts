@@ -140,11 +140,16 @@ function step(dir: 1 | -1) {
   updateCount();
 }
 
-/** Re-runs the search, e.g. after typing or after the document re-rendered. */
-function run() {
+/** Finds the term's matches in the document as it is now. */
+function collect() {
   const t = term();
   matches = t ? findRanges(t) : [];
   for (const r of matches) unfoldAround(r.startContainer);
+}
+
+/** Runs the search for a newly typed or reopened term and shows a match. */
+function run() {
+  collect();
   active = -1;
   if (matches.length) {
     // Start at the first match from the visible area on, like a browser does.
@@ -178,9 +183,16 @@ export function closeSearch() {
   input.blur();
 }
 
-/** Call after every render so highlights follow the new document. */
+/**
+ * Call after every render so highlights follow the new document. It never
+ * scrolls: a reload (e.g. after saving a comment) keeps the reader's place.
+ */
 export function refreshSearch() {
-  if (!box.hidden && term()) run();
+  if (box.hidden || !term()) return;
+  collect();
+  active = Math.min(Math.max(active, 0), matches.length - 1);
+  paint();
+  updateCount();
 }
 
 export function initSearch(doc: HTMLElement) {
