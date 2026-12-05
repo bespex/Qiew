@@ -1,6 +1,6 @@
 [package]
 name = "hyqe"
-version = "0.4.1"
+version = "0.4.2"
 description = "HTML viewer, read-only – be spex"
 authors.workspace = true
 edition.workspace = true

@@ -40,9 +40,32 @@ pub(crate) fn as_pager(title: &str) -> Option<()> {
             .is_some_and(|r| r.value == title.as_bytes())
     });
     let ours = ours.or_else(|| (mine.len() == 1).then(|| mine[0]))?;
-    let event = ClientMessageEvent::new(32, ours, active, [2, x11rb::CURRENT_TIME, 0, 0, 0]);
-    conn.send_event(false, root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, event).ok()?;
-    conn.flush().ok()
+    // One request is not enough: it races with the window's own `set_focus`, which the window
+    // manager may handle after it (seen on Cinnamon: 3 of 6 times it stayed behind). So ask until
+    // the window is in front twice in a row, for half a second at most
+    let in_front = || {
+        conn.get_property(false, root, active, AtomEnum::WINDOW, 0, 1)
+            .ok()
+            .and_then(|c| c.reply().ok())
+            .and_then(|r| r.value32().and_then(|mut v| v.next()))
+            == Some(ours)
+    };
+    let mut held = 0;
+    for _ in 0..5 {
+        if in_front() {
+            held += 1;
+            if held == 2 {
+                break;
+            }
+        } else {
+            held = 0;
+            let event = ClientMessageEvent::new(32, ours, active, [2, x11rb::CURRENT_TIME, 0, 0, 0]);
+            conn.send_event(false, root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, event).ok()?;
+            conn.flush().ok()?;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    Some(())
 }
 
 #[cfg(not(target_os = "linux"))]
