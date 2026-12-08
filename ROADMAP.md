@@ -6,11 +6,11 @@ Stand: 2026-12-08
 
 ## E1: Rahmen vorbereiten
 
-Status: offen
+Status: in Arbeit
 
 Ziel: Markdown-Pipeline und Kommentar-Kern liegen einheitlich im Rahmen, Marq nutzt sie von dort.
 
-- [ ] Markdown-Pipeline in den Rahmen
+- [x] Markdown-Pipeline in den Rahmen
 - [ ] Kommentar-Kern in den Rahmen
 
 Prüfung: Marqs Tests grün, Marq von Hand unverändert, `npm run check` grün, Patch-Release von Marq.
