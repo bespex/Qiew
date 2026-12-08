@@ -30,16 +30,9 @@ Ergebnis: Shoqe liest Marps Format (Anweisungen mit Vererbung, Seitenzahlen, Kla
 
 ## E7: Alpha-Release
 
-Status: in Arbeit
+Status: erledigt
 
-Ziel: Shoqe 0.1.0 ist als Alpha erschienen (`.deb`, AppImage, Paketquelle), CodeDeck kennt das Format.
-
-Voraussetzung: E3b
-
-- [~] T14 Shoqe: Alpha-Release
-- [x] T15 Shoqe: Seite auf der Website
-
-Prüfung: Der Tag `shoqe-v0.1.0` baut `.deb` und AppImage; `sudo apt install shoqe` installiert es.
+Ergebnis: Shoqe ist erschienen (`.deb`, AppImage, Paketquelle), CodeDeck kennt das Format; seit 0.3.0 kein Alpha mehr. Das AUR ist vorerst zurückgestellt.
 
 ## E6: Kommentieren
 
