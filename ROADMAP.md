@@ -6,14 +6,9 @@ Stand: 2026-12-08
 
 ## E1: Rahmen vorbereiten
 
-Status: in Arbeit
+Status: erledigt
 
-Ziel: Markdown-Pipeline und Kommentar-Kern liegen einheitlich im Rahmen, Marq nutzt sie von dort.
-
-- [x] Markdown-Pipeline in den Rahmen
-- [ ] Kommentar-Kern in den Rahmen
-
-Prüfung: Marqs Tests grün, Marq von Hand unverändert, `npm run check` grün, Patch-Release von Marq.
+Ergebnis: Markdown-Pipeline und Kommentar-Kern liegen einheitlich im Rahmen (`packages/frame`, `crates/frame`), Marq 0.10.3 nutzt sie von dort.
 
 ## E2: Gerüst
 
