@@ -401,13 +401,13 @@ apps/shoqe/
 | **E4 Seitenleiste** (verschoben auf nach 0.1.0, mit der Miniaturleiste) | Hülle von Marqs Gliederung (öffnen, anheften, merken) als Baustein im Rahmen; den Inhalt liefert die App | Marqs Gliederung unverändert, aber aus dem Rahmen |
 | **E5 Abspielen** | Tasten, Vollbild, Schwarzbild, Live-Reload behält die Folie, `--line` | Vortrag mit Presenter durchspielen |
 | **E6 Kommentieren** | `--annotate` wie Marq, Z9 | Tests Z1–Z9; von Hand wie die Prüfliste in `docs/ANNOTATE.md` |
-| **E7 Veröffentlichen** | README, `--help`, Bildschirmfotos, Release 0.1.0 | Tag `shoqe-v0.1.0` baut `.deb` und AppImage |
+| **E7 Alpha-Release** (vor E5 und E6) | README, `--help`, `--format`, Release 0.1.0 als Alpha | Tag `shoqe-v0.1.0` baut `.deb` und AppImage |
 
 ---
 
 ## 5. Umfang von Version 1 und später
 
-**Version 1 (0.1.0):** alles aus Abschnitt 1 und den Etappen E1–E7, dazu das Unterdrücken des Bildschirmschoners im
+**Alpha (0.1.0):** E1–E3b und E7, ohne Vollbild und Kommentare. **Version 1:** alles aus Abschnitt 1 und den Etappen E1–E7, dazu das Unterdrücken des Bildschirmschoners im
 Vollbild. Formeln (KaTeX) und Syntaxfarben in Codeblöcken
 kommen mit der gemeinsamen Pipeline ohne Mehraufwand mit.
 

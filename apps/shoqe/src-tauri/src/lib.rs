@@ -1,5 +1,6 @@
-//! Shoqe – presentations written in Markdown, shown slide by slide. Groundwork: it opens a file,
-//! follows it and hands its text to the frontend; what the app is to become is in KONZEPT.md.
+//! Shoqe – presentations written in Markdown (Marp's format), shown slide by slide. The backend
+//! opens a file, follows it and hands its text to the frontend, grants the images it names and
+//! prints the format (`--format`); the slides are built in the frontend (KONZEPT.md).
 //!
 //! Zero-Touch-Policy: this backend never writes to the files it shows; they are only read, the
 //! watcher merely observes. The one exception to come: comments with `--annotate`, the same as in
@@ -28,13 +29,17 @@ static INFO: AppInfo = AppInfo {
     files: "Shoqe-Präsentationen (.shoqe.md, .shoqe)",
     extensions: &[".shoqe.md", ".shoqe"],
     features: &[
-        "Shows a presentation written in Markdown; slides are separated by ---.",
-        "Follows the file while you or an assistant write it.",
+        "Shows a presentation written in Markdown, in the format of Marp; slides are separated by ---.",
+        "Designs the slides from the colour scheme; scales them to any window or projector.",
+        "Follows the file while you or an assistant write it, and marks a slide that does not fit.",
         "Copy the source, four colour schemes.",
     ],
-    usage: &[],
-    options: &[],
+    usage: &["shoqe --format"],
+    options: &[("--format", "print a description of the presentation format (for people and assistants)")],
 };
+
+/// The format, as `shoqe --format` prints it; the same text is the format page of the website.
+const FORMAT: &str = include_str!("../../FORMAT.md");
 
 #[derive(Clone, Serialize)]
 struct Document {
@@ -120,6 +125,10 @@ mod tests {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if std::env::args().skip(1).any(|a| a == "--format") {
+        print!("{FORMAT}");
+        return;
+    }
     if qiew_frame::handle_cli(&INFO) {
         return;
     }

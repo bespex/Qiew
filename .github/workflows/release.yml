@@ -11,13 +11,13 @@ name: Release
 # workflow_dispatch only builds (artifacts, no release).
 on:
   push:
-    tags: ["marq-v*", "xaq-v*", "jayq-v*", "trisq-v*", "hyqe-v*", "cusq-v*", "dirq-v*", "maiqe-v*"]
+    tags: ["marq-v*", "xaq-v*", "jayq-v*", "trisq-v*", "hyqe-v*", "cusq-v*", "dirq-v*", "maiqe-v*", "shoqe-v*"]
   workflow_dispatch:
     inputs:
       app:
         description: App to build
         type: choice
-        options: [marq, xaq, jayq, trisq, hyqe, cusq, dirq, maiqe]
+        options: [marq, xaq, jayq, trisq, hyqe, cusq, dirq, maiqe, shoqe]
         required: true
 
 permissions:

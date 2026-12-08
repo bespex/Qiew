@@ -1,6 +1,6 @@
 # TODO
 
-<!-- Nächste Kennungen: T15, I1. -->
+<!-- Nächste Kennungen: T16, I1. -->
 
 Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen betrifft ein Eintrag den gemeinsamen Rahmen (`crates/frame`, `packages/frame`).
 
@@ -42,9 +42,13 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
 - [ ] T13 Shoqe: Kommentieren
   - `--annotate` wie in Marq über den Kommentar-Kern des Rahmens, Bedienung auf einer Ebene über der skalierten Folie, im Vollbild unsichtbar; zusätzliche Zusicherung Z9 (ein Kommentar ändert weder Folien noch Anweisungen noch Spalten) mit Test.
   - Fertig, wenn: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
-- [ ] T14 Shoqe: Veröffentlichen
-  - README, `--help`, `KOMMENTARE.md`, Bildschirmfotos über `tools/screenshots`, Tag `shoqe-v*` in `release.yml`, Paket in `qiew` und `qiew-setup`, Zeile in der Qiew-README, Release 0.1.0.
-  - [ ] `shoqe --format` gibt die Beschreibung des Formats aus (für KI und Menschen), dazu eine Formatseite auf der Website
-  - [ ] Prompt für CodeDeck: Ist Shoqe installiert, schreibt die KI Präsentationen ohne genanntes Format als `.shoqe.md` (Prompt in `.scratch/prompts/` von CodeDeck)
-  - Fertig, wenn: der Tag `shoqe-v0.1.0` baut `.deb` und AppImage.
-
+- [~] T14 Shoqe: Alpha-Release
+  - [x] `shoqe --format` gibt die Beschreibung des Formats aus (`apps/shoqe/FORMAT.md`)
+  - [x] Prompt für CodeDeck: Regel, wenn Shoqe installiert ist, und `.shoqe.md` in Shoqe öffnen (in `.scratch/prompts/` von CodeDeck)
+  - [x] README, Release-Notes 0.1.0 („Alpha-Release“), Tag `shoqe-v*` in `release.yml`, Zeile in der Qiew-README
+  - [ ] Tag `shoqe-v0.1.0` setzen und pushen
+  - [ ] Nach dem Release: Shoqe im Metapaket `qiew` (`Recommends`, höhere `Version`) und in `repos.json` der Paketquelle, im AUR (`packages.json`)
+  - Fertig, wenn: `sudo apt install shoqe` die Alpha installiert.
+- [ ] T15 Shoqe: Seite auf der Website
+  - Eintrag in `src/data/apps.ts` der Website (Gruppe `qiew`), Icon, Bildschirmfotos über `tools/screenshots`, Bild zum Teilen (`scripts/og.sh`), dazu eine Formatseite aus `apps/shoqe/FORMAT.md`.
+  - Fertig, wenn: https://bespex.github.io/shoqe/ und die Formatseite erreichbar sind.

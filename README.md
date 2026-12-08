@@ -17,6 +17,7 @@ double-click, show it nicely, follow the file when it changes – and never writ
 | [Cusq](apps/cusq/README.md) | CSV/TSV as a table | sort, filter, full-text search |
 | [Dirq](apps/dirq/README.md) | diffs and patches, side by side | metadata header, word-level changes |
 | [Maiqe](apps/maiqe/README.md) | Mermaid diagrams, one card each | zoom, text view |
+| [Shoqe](apps/shoqe/README.md) | presentations written in Markdown (Marp's format), slide by slide – alpha | designed from the colour scheme, scales to any window |
 
 
 All of them: copy, live reload, file association, Esc closes the window (when nothing else, such as the search or a

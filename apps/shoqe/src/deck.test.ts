@@ -178,3 +178,17 @@ describe("the example", () => {
     expect(d.slides[1].notes).toHaveLength(1);
   });
 });
+
+describe("the format description (shoqe --format)", () => {
+  it("plays its example as it says", () => {
+    const text = readFileSync(new URL("../FORMAT.md", import.meta.url), "utf8");
+    const example = /````markdown\n([\s\S]*?)\n````/.exec(text)![1];
+    const d = buildDeck(md, example);
+    expect(d.meta.title).toBe("Release 2.0");
+    expect(d.slides.map((s) => s.kind)).toEqual(["title", "default", "section", "default", "default", "lead"]);
+    expect(d.slides.map((s) => s.page)).toEqual([null, 1, 2, 3, 4, 5]);
+    expect(d.slides[1].notes).toEqual(["Speaker note: mention the beta testers."]);
+    expect(d.slides[3].side).toMatchObject({ side: "left", width: 40 });
+    expect(d.slides[4].split).toEqual([40, 60]);
+  });
+});

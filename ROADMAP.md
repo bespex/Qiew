@@ -1,6 +1,6 @@
 # ROADMAP: Shoqe 0.1.0
 
-Ziel: Shoqe zeigt Präsentationen aus Markdown (`.shoqe.md`) als Folien, im Fenster und im Vollbild, mit Kommentaren wie Marq, und ist als Teil der Qiew Suite veröffentlicht.
+Ziel: Shoqe zeigt Präsentationen aus Markdown (`.shoqe.md`) als Folien, im Fenster und im Vollbild, mit Kommentaren wie Marq, und ist als Teil der Qiew Suite veröffentlicht, zuerst als Alpha.
 
 Stand: 2026-12-08
 
@@ -28,6 +28,19 @@ Status: erledigt
 
 Ergebnis: Shoqe liest Marps Format (Anweisungen mit Vererbung, Seitenzahlen, Klassen, Bilder, Farben, Notizen) und gestaltet die Folien je Farbschema.
 
+## E7: Alpha-Release
+
+Status: in Arbeit
+
+Ziel: Shoqe 0.1.0 ist als Alpha erschienen (`.deb`, AppImage, Paketquelle), CodeDeck kennt das Format.
+
+Voraussetzung: E3b
+
+- [~] T14 Shoqe: Alpha-Release
+- [ ] T15 Shoqe: Seite auf der Website
+
+Prüfung: Der Tag `shoqe-v0.1.0` baut `.deb` und AppImage; `sudo apt install shoqe` installiert es.
+
 ## E5: Abspielen
 
 Status: offen
@@ -51,18 +64,6 @@ Voraussetzung: E1, E3
 - [ ] T13 Shoqe: Kommentieren
 
 Prüfung: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
-
-## E7: Veröffentlichen
-
-Status: offen
-
-Ziel: Shoqe 0.1.0 ist als `.deb` und AppImage erschienen und in der Suite eingetragen.
-
-Voraussetzung: E5, E6
-
-- [ ] T14 Shoqe: Veröffentlichen
-
-Prüfung: Der Tag `shoqe-v0.1.0` baut `.deb` und AppImage.
 
 ## Später
 
