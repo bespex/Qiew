@@ -12,9 +12,6 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - Zwei Fassungen eines Patches vergleichen („Was hat sich seit meinem letzten Review am Vorschlag geändert?“). Braucht zuerst ein Konzept, auch für CodeDeck: wann ein Stand als gesehen gilt und wogegen verglichen wird. Vorher prüfen, ob das Aufblitzen beim Live-Review schon genügt; dann entfällt es.
 
 ## Aufgaben
-- [~] T16 Shoqe und Marq: Links auf Markdown-Dateien mit Sprungmarke
-  - Warum: Eine Präsentation verweist auf ausführliche Notizen (`[Details](a.md#a1-auftrag)`); Shoqe öffnete solche Links nicht, Marq verlor die Sprungmarke.
-  - Fertig, wenn: ein Klick in Shoqe die Datei in Marq an der Überschrift öffnet (ohne Marq oder bei anderen Dateien im Programm des Desktops), Marq Links `datei.md#kennung` folgt und Zurück an die Stelle des Klicks führt; Patch-Release von Marq und Shoqe.
 - [ ] T3 Übergabe nur an ein laufendes Fenster
   - Eine Option (etwa `--if-running`), mit der `--reuse` das Dokument nur übergibt, wenn schon ein Fenster läuft, und sonst nichts öffnet. Damit kann CodeDeck eine laufende Runde fortlaufend nachschicken, ohne ein geschlossenes Fenster wieder aufzumachen (Voraussetzung für „Dirq: Live in Dirq“).
 - [ ] T4 Seitenleiste im Rahmen
@@ -37,20 +34,8 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - Eine Liste „Alle Kommentare“ zum Springen, als Abschnitt im Navigationsfeld (wie die Kommentarliste in Dirq; am besten als gemeinsamer Baustein, siehe „Navigationsfeld im Rahmen“).
   - Suche (`@qiew/frame/search`): Kommentartexte werden gefunden, auch wenn keine Karte offen ist.
   - README um diese Teile ergänzen.
-- [ ] T11 Shoqe: Abspielen
-  - Tasten (auch Presenter; B und `.` für das Schwarzbild als Ausnahme von „keine Einzelbuchstaben“), Vollbild, Mauszeiger ausblenden, Bildschirmschoner im Vollbild unterdrücken, Mausrad und Klick im Vollbild, Live-Reload behält die Folie, `--line` zeigt die Folie zur Zeile.
-  - Fertig, wenn: ein Vortrag lässt sich mit einem Presenter durchspielen.
 - [ ] T12 Shoqe: Miniaturleiste
   - anheftbare Leiste mit Miniaturen der Folien am Rand, Strg+Umschalt+O, gebaut auf der „Seitenleiste im Rahmen“.
-- [~] T13 Shoqe: Kommentieren
-  - `--annotate` wie in Marq über den Kommentar-Kern des Rahmens, Bedienung auf einer Ebene über der skalierten Folie, im Vollbild unsichtbar; zusätzliche Zusicherung Z9 (ein Kommentar ändert weder Folien noch Anweisungen noch Spalten) mit Test.
-  - Fertig, wenn: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
-  - [x] Kommentarbedienung `apps/shoqe/src/annotate-ui.ts`, Backend-Befehle, `--annotate` in `--help`
-  - [x] Test Z9 auf jedem Block der Beispiele (einfügen, abhaken, löschen)
-  - [x] Von Hand: Marke, „+“, F7 über Folien, Eingabe und Speichern in der echten App
-  - [ ] Prüfliste aus `docs/ANNOTATE.md` vollständig von Hand
-  - [x] Prompt für CodeDeck: Shoqe bekommt `--annotate` (in `.scratch/prompts/` von CodeDeck)
-  - [x] Release 0.2.0 mit Kommentaren und neuem Icon; Formatseite der Website neu erzeugen
 - [~] T14 Shoqe: Alpha-Release
   - [x] `shoqe --format` gibt die Beschreibung des Formats aus (`apps/shoqe/FORMAT.md`)
   - [x] Prompt für CodeDeck: Regel, wenn Shoqe installiert ist, und `.shoqe.md` in Shoqe öffnen (in `.scratch/prompts/` von CodeDeck)

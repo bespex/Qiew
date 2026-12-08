@@ -6,6 +6,8 @@
 //! watcher merely observes. The one exception: a file named with `--annotate`, and the Markdown files
 //! beside it, take comments, the same as in Marq ([`md_annotate`]); only comment lines change. As an AppImage, an accepted update replaces the image file.
 
+mod screensaver;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -32,6 +34,7 @@ static INFO: AppInfo = AppInfo {
         "Shows a presentation written in Markdown, in the format of Marp; slides are separated by ---.",
         "Designs the slides from the colour scheme; scales them to any window or projector.",
         "Follows the file while you or an assistant write it, and marks a slide that does not fit.",
+        "Presents in full screen (F5, F11) with a presenter: black screen (B), go to slide n (digits, Enter), no screensaver.",
         "Comments on the slides for an assistant (<!-- @ai: … -->) with --annotate, as in Marq.",
         "Copy the source, four colour schemes.",
     ],
@@ -146,6 +149,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Viewer::default())
+        .manage(screensaver::Inhibit::default())
         .invoke_handler(tauri::generate_handler![
             open_file,
             initial_file,
@@ -157,6 +161,7 @@ pub fn run() {
             qiew_frame::siblings::has_viewer,
             qiew_frame::siblings::open_in_viewer,
             qiew_frame::siblings::open_link,
+            screensaver::keep_screen_on,
             md_annotate::read_document,
             md_annotate::save_annotated
         ])

@@ -106,6 +106,8 @@ Markdown file it is given, Marp presentations included.
 - **Images and diagrams** – paths relative to the file, also `../`; ```` ```mermaid ```` blocks drawn like in Marq
   and Maiqe (a button opens the diagram in Maiqe); formulas with KaTeX. A missing image shows its path.
 - **Live reload** – follows the file and stays on the slide you are looking at.
+- **Present** – full screen with a presenter's keys, black screen, no screensaver; the audience never sees comments
+  or hints.
 - **Links to your notes** – a link to a Markdown file beside the presentation (`[Details](notes.md#setup)`, also in
   header and footer) opens it in Marq at that heading, in a window of its own; without Marq, and for other files
   (PDF, images), in the program your desktop opens them with. Web links go to your browser. Programs are never
@@ -122,8 +124,13 @@ question whether it should become the default viewer for `.shoqe.md`.
 
 - **Open a file:** drag it onto the window, `shoqe talk.shoqe.md`, or double-click. `--line <n>` shows the slide
   that line belongs to.
-- **Keys:** → , Space, Page Down next slide; ← , Backspace, Page Up previous slide; Home, End first and last slide;
-  F7 / Shift+F7 next / previous comment; with `--annotate` "+" or Ctrl+Alt+M a comment on the block under the pointer.
+- **Keys:** → , Space, Enter, Page Down next slide; ← , Backspace, Page Up previous slide; Home, End first and last
+  slide; digits and Enter go to that slide; Alt+↓ / Alt+↑ next / previous chapter slide (class `section`); F7 /
+  Shift+F7 next / previous comment; with `--annotate` "+" or Ctrl+Alt+M a comment on the block under the pointer.
+- **Presenting:** F5 or F11 (or the button in the toolbar) switch to full screen and back; Esc leaves it. In full
+  screen the slide fills the screen, the mouse wheel and a click go on, the pointer hides after two seconds, and
+  the screensaver waits. Comments, hints and buttons are never shown there. B or `.` black the screen and bring it
+  back, as presenters send them; any key that moves brings it back without moving.
 
 ## Try it
 

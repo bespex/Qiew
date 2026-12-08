@@ -24,6 +24,9 @@ export const KEYS = {
   jumpBack: "Alt+Shift+ArrowLeft",
   jumpForward: "Alt+Shift+ArrowRight",
   toggleNav: "Ctrl+Shift+O",
+  fullscreen: ["F5", "F11"],
+  // Single keys as an exception (BEDIENKONZEPT): presenters send them to black the screen.
+  blackout: ["b", "."],
   comment: "Ctrl+Alt+M",
   close: "Escape",
   submit: "Ctrl+Enter",

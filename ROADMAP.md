@@ -43,27 +43,15 @@ Prüfung: Der Tag `shoqe-v0.1.0` baut `.deb` und AppImage; `sudo apt install sho
 
 ## E6: Kommentieren
 
-Status: in Arbeit
+Status: erledigt
 
-Ziel: Mit `--annotate` lassen sich Kommentare auf den Folien schreiben wie in Marq.
-
-Voraussetzung: E1, E3b
-
-- [~] T13 Shoqe: Kommentieren
-
-Prüfung: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
+Ergebnis: Mit `--annotate` lassen sich Kommentare auf den Folien schreiben wie in Marq (Shoqe 0.2.0), von Hand nach der Prüfliste geprüft.
 
 ## E5: Abspielen
 
-Status: offen
+Status: erledigt
 
-Ziel: Ein Vortrag lässt sich im Vollbild halten, mit Tastatur und Presenter.
-
-Voraussetzung: E3b
-
-- [ ] T11 Shoqe: Abspielen
-
-Prüfung: Vortrag mit einem Presenter durchgespielt.
+Ergebnis: Vorträge laufen im Vollbild mit Presenter-Tasten, Schwarzbild, Mausrad und Klick, ohne Bildschirmschoner und ohne Kommentare oder Hinweise für das Publikum.
 
 ## Später
 

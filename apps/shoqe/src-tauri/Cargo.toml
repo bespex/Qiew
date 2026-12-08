@@ -25,3 +25,7 @@ tauri-plugin-updater = { workspace = true }
 tauri-plugin-clipboard-manager = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Keeping the screen on in full screen (screensaver.rs); already in the build through the opener plugin
+zbus = "5"

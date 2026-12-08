@@ -14,6 +14,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import "./styles.css";
 import { setApp } from "@qiew/frame/app";
 import { createDiagrams } from "@qiew/frame/diagrams";
+import { KEYS, matches } from "@qiew/frame/keys";
 import { onRevealRequest, revealLaunchLine } from "@qiew/frame/launch";
 import { ABSOLUTE, createMarkdown } from "@qiew/frame/markdown";
 import { relocateBlock } from "@qiew/frame/md-annotate/annotate";
@@ -23,6 +24,7 @@ import { onDiagramThemeChange } from "@qiew/frame/mermaid";
 import { openInitial } from "@qiew/frame/reveal";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
 import { type Deck, buildDeck, slideAt } from "./deck";
+import { initPlay } from "./play";
 import { afterGo, afterRender, initAnnotate, placeMarks, typing } from "./annotate-ui";
 import { markDark, renderSlides, resolveImages } from "./slides";
 import { createStage } from "./stage";
@@ -173,14 +175,51 @@ function revealLine(n: number) {
 }
 onRevealRequest(revealLine);
 
-document.addEventListener("keydown", (e) => {
-  if (!deck || e.ctrlKey || e.altKey || e.metaKey || typing()) return;
+/** A key is for a field or a comment card, not for the slides. */
+function typingKey(e: KeyboardEvent): boolean {
   const t = e.target as HTMLElement;
-  if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)) return;
+  return typing() || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName);
+}
+
+const play = initPlay({
+  shown: () => deck !== null,
+  step: (by) => go(index + by),
+  typing: () => typing() || (document.activeElement as HTMLElement | null)?.isContentEditable === true || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? ""),
+});
+
+/** The next or previous chapter slide (class `section`); the first or last slide if there is none. */
+function chapter(by: 1 | -1): number {
+  if (!deck) return index;
+  for (let i = index + by; i >= 0 && i < deck.slides.length; i += by) if (deck.slides[i].kind === "section") return i;
+  return by > 0 ? deck.slides.length - 1 : 0;
+}
+
+/** Digits typed for "go to slide n" (then Enter), as in Impress and PowerPoint. */
+let digits = "";
+let digitsTimer: number | undefined;
+const DIGITS_MS = 3000;
+
+document.addEventListener("keydown", (e) => {
+  if (!deck || e.metaKey || typingKey(e)) return;
+  if (matches(e, KEYS.nextSection) || matches(e, KEYS.prevSection)) {
+    e.preventDefault();
+    if (!play.unblack()) go(chapter(matches(e, KEYS.nextSection) ? 1 : -1));
+    return;
+  }
+  if (e.ctrlKey || e.altKey) return;
+  if (/^[0-9]$/.test(e.key)) {
+    digits = (digits + e.key).slice(-4);
+    clearTimeout(digitsTimer);
+    digitsTimer = window.setTimeout(() => (digits = ""), DIGITS_MS);
+    return;
+  }
+  const typed = digits;
+  digits = "";
   const to: Record<string, number> = {
     ArrowRight: index + 1,
     PageDown: index + 1,
     " ": index + 1,
+    Enter: typed ? Number(typed) - 1 : index + 1,
     ArrowLeft: index - 1,
     PageUp: index - 1,
     Backspace: index - 1,
@@ -189,7 +228,8 @@ document.addEventListener("keydown", (e) => {
   };
   if (!(e.key in to) || (e.key === " " && e.shiftKey)) return;
   e.preventDefault();
-  go(to[e.key]);
+  // On a black screen the key only brings the slide back.
+  if (!play.unblack()) go(to[e.key]);
 });
 
 // Links: web links go to the browser; a relative link to a file opens it beside the presentation,

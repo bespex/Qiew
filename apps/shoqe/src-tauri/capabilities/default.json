@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Minimal rights for the viewer window: events, window theme, writing text to the clipboard, opening web links in the browser.",
+  "description": "Minimal rights for the viewer window: events, window theme, writing text to the clipboard, opening web links in the browser, full screen for presenting.",
   "windows": [
     "main"
   ],
@@ -10,6 +10,8 @@
     "core:webview:default",
     "core:window:allow-set-theme",
     "core:window:allow-close",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-is-fullscreen",
     "opener:allow-open-url",
     "clipboard-manager:allow-write-text"
   ]

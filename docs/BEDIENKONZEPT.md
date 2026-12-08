@@ -69,6 +69,9 @@ intuitiv bewertet wurde. Dazu (2026-11-22): **mit Alt bewegen die Pfeile senkrec
 | **Strg+F, F3** | Suche | Suche | gibt es |
 | **?** | Hilfe | Hilfe | |
 
+**Ausnahme in Shoqe:** B und `.` schalten das Bild schwarz, Ziffern mit Enter springen zu einer Folie. Presenter senden
+diese Tasten, und Präsentationsprogramme belegen sie seit jeher so. F5 und F11 schalten das Vollbild.
+
 Ob Alt+↑/↓ und Strg+Alt+M so bleiben, steht als offener Punkt in `TODO.md`.
 
 ## 4. Kommentieren als Ganzes

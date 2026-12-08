@@ -12,6 +12,15 @@ html, body { height: 100%; overflow: hidden; }
 #stage[hidden] { display: none; }
 #deck { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
+/* ---- presenting (play.ts): full screen, black screen ---- */
+body.playing .toolbar { display: none; }
+body.playing #stage { inset: 0; background: #000; }
+/* What is for the author, never for the audience: marks, hints, buttons on the slide */
+body.playing :is(.marks, .notes, .note-card, .annotate-layer, .margin-bar, .mermaid-open) { display: none !important; }
+body.playing.idle, body.playing.idle * { cursor: none !important; }
+#black { position: fixed; inset: 0; z-index: 10000; background: #000; }
+#black[hidden] { display: none; }
+
 /* Hints for the author, never part of the slide (KONZEPT.md: in full screen nothing) */
 .marks {
   position: absolute;

@@ -342,6 +342,9 @@ function jump(back: boolean) {
   openNotes(next);
 }
 
+/** In full screen (play.ts): comments are neither shown nor written. */
+const playing = () => document.body.classList.contains("playing");
+
 // ---- Wiring -----------------------------------------------------------------------------------
 
 export function initAnnotate(h: Host) {
@@ -350,7 +353,7 @@ export function initAnnotate(h: Host) {
   layer.prepend(bar);
 
   host.deck.addEventListener("mousemove", (e) => {
-    if (allowed() !== "yes") return;
+    if (allowed() !== "yes" || playing()) return;
     const t = e.target as Element;
     if (t.closest(".notes, .note-card")) return hidePlus(); // the marks have their own card
     // In a list's own padding (where the bullets or numbers stand) the pointer is on the list, not
@@ -395,6 +398,7 @@ export function initAnnotate(h: Host) {
   });
 
   document.addEventListener("keydown", (e) => {
+    if (playing()) return; // the audience sees no comments (play.ts)
     const field = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
     if (e.key === "+" && !e.ctrlKey && !e.altKey && !e.metaKey && !field && allowed() === "yes") {
       // "+" over a block: like the button, but with the cursor at the end; over marks or a card: its comment

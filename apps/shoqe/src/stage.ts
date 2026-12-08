@@ -33,7 +33,8 @@ export function createStage(stage: HTMLElement, deck: HTMLElement, onFit: () => 
   const slides = () => [...deck.querySelectorAll<HTMLElement>(":scope > .slide")];
 
   function layout() {
-    const pad = 24;
+    // In full screen the slide takes the whole screen (play.ts); in the window it has a margin
+    const pad = document.body.classList.contains("playing") ? 0 : 24;
     const w = Math.max(1, stage.clientWidth - 2 * pad);
     const h = Math.max(1, stage.clientHeight - 2 * pad);
     const s = Math.min(w / size.width, h / size.height);
