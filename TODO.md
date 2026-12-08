@@ -46,8 +46,9 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - [x] `shoqe --format` gibt die Beschreibung des Formats aus (`apps/shoqe/FORMAT.md`)
   - [x] Prompt für CodeDeck: Regel, wenn Shoqe installiert ist, und `.shoqe.md` in Shoqe öffnen (in `.scratch/prompts/` von CodeDeck)
   - [x] README, Release-Notes 0.1.0 („Alpha-Release“), Tag `shoqe-v*` in `release.yml`, Zeile in der Qiew-README
-  - [ ] Tag `shoqe-v0.1.0` setzen und pushen
-  - [ ] Nach dem Release: Shoqe im Metapaket `qiew` (`Recommends`, höhere `Version`) und in `repos.json` der Paketquelle, im AUR (`packages.json`)
+  - [x] Tag `shoqe-v0.1.0` gesetzt, Release mit `.deb` und AppImage erschienen
+  - [x] Paketquelle: `shoqe` in `repos.json`, Metapaket `qiew` 1.2 empfiehlt es
+  - [ ] AUR: Eintrag in `packages.json` ist lokal vorbereitet; der Ordner hat noch kein Repository, und `shoqe-bin` muss einmal im AUR angelegt werden
   - Fertig, wenn: `sudo apt install shoqe` die Alpha installiert.
 - [ ] T15 Shoqe: Seite auf der Website
   - Eintrag in `src/data/apps.ts` der Website (Gruppe `qiew`), Icon, Bildschirmfotos über `tools/screenshots`, Bild zum Teilen (`scripts/og.sh`), dazu eine Formatseite aus `apps/shoqe/FORMAT.md`.
