@@ -175,10 +175,11 @@ html, body { height: 100%; overflow: hidden; }
   color: var(--muted);
   font: 14px var(--sans);
   cursor: pointer;
-  opacity: 0;
-  transition: opacity .15s;
+  visibility: hidden;
 }
-.slide .mermaid-block:hover .mermaid-open { opacity: 1; }
+/* Shown without a fade: animating its opacity lets WebKit put the diagram on a layer of its own,
+   drawn at another scale than the slide (#deck is scaled), and it blurs and shifts while hovered */
+.slide .mermaid-block:hover .mermaid-open { visibility: visible; }
 .slide .mermaid-open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
 .img-missing {
   display: inline-flex;
