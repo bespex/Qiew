@@ -238,4 +238,12 @@ listen<Doc>("file-changed", ({ payload }) => {
 });
 listen<string>("open-file", ({ payload }) => open(payload));
 
-openInitial(empty, open);
+// Hyphenation once the window shows and has painted (index.html starts without it, styles.css).
+void openInitial(empty, open).then(() =>
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      deckEl.classList.remove("no-hyphens");
+      if (deck) stage.fit();
+    }, 50),
+  ),
+);

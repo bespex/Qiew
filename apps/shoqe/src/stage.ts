@@ -44,15 +44,28 @@ export function createStage(stage: HTMLElement, deck: HTMLElement, onFit: () => 
   }
   new ResizeObserver(layout).observe(stage);
 
-  function fitOne(slide: HTMLElement) {
-    const boxes = [...slide.querySelectorAll(".slide-body, .slide-body .col, .slide-body .slide-text")];
-    let f = 1;
-    slide.style.fontSize = `${BASE_FONT}px`;
-    while (boxes.some(over) && f > MIN_FIT + 1e-9) {
-      f = Math.max(MIN_FIT, f - STEP);
-      slide.style.fontSize = `${BASE_FONT * f}px`;
+  /**
+   * Fits all `list` together, in rounds: first every slide is measured, then every one that does not
+   * fit gets a smaller type. So the browser lays the deck out once per round, not once per step of
+   * every slide (reading after each change would force that).
+   */
+  function fitAll(list: HTMLElement[]) {
+    const items = list.map((slide) => ({
+      slide,
+      boxes: [...slide.querySelectorAll(".slide-body, .slide-body .col, .slide-body .slide-text")],
+      f: 1,
+    }));
+    for (const it of items) it.slide.style.fontSize = `${BASE_FONT}px`;
+    let open = items;
+    while (open.length) {
+      const tooBig = open.filter((it) => it.boxes.some(over));
+      for (const it of open) it.slide.classList.toggle("overflow", tooBig.includes(it) && it.f <= MIN_FIT + 1e-9);
+      open = tooBig.filter((it) => it.f > MIN_FIT + 1e-9);
+      for (const it of open) {
+        it.f = Math.max(MIN_FIT, it.f - STEP);
+        it.slide.style.fontSize = `${BASE_FONT * it.f}px`;
+      }
     }
-    slide.classList.toggle("overflow", boxes.some(over));
   }
 
   return {
@@ -64,7 +77,7 @@ export function createStage(stage: HTMLElement, deck: HTMLElement, onFit: () => 
       slides().forEach((s, n) => s.classList.toggle("current", n === i));
     },
     fit(only) {
-      for (const s of only ? [only] : slides()) fitOne(s);
+      fitAll(only ? [only] : slides());
       onFit();
     },
     overflows(i) {

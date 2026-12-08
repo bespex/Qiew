@@ -70,6 +70,9 @@ html, body { height: 100%; overflow: hidden; }
   hyphens: auto;
   overflow-wrap: break-word;
 }
+/* Hyphenation costs WebKit more than a second the first time (its dictionaries load): it comes once
+   the window shows (main.ts), so the first slide is not held back by it */
+#deck.no-hyphens .slide { hyphens: manual; }
 .slide.current { visibility: visible; }
 .slide.dark { --band: color-mix(in oklab, var(--sbg), black 28%); }
 .slide.invert { --base-bg: var(--fg); --base-fg: var(--bg); }
@@ -153,7 +156,10 @@ html, body { height: 100%; overflow: hidden; }
 .slide .mermaid-block { position: relative; flex-direction: column; }
 .slide .mermaid-diagram { hyphens: manual; flex: 1 1 0; min-height: 0; width: 100%; display: flex; justify-content: center; }
 .slide .mermaid-diagram svg { width: 100%; height: 100%; max-width: 100% !important; }
-.slide .mermaid-source { flex: none; }
+/* The source of a diagram is no part of a slide: it keeps the room while the diagram is drawn and
+   shows only if it cannot be drawn */
+.slide .mermaid-source { flex: none; visibility: hidden; }
+.slide .mermaid-block:has(.mermaid-error) .mermaid-source { visibility: visible; }
 .slide .mermaid-error { flex: none; color: #cf222e; font-size: 16px; white-space: pre-wrap; }
 .slide .mermaid-open {
   position: absolute;
