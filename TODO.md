@@ -39,9 +39,15 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - Fertig, wenn: ein Vortrag lässt sich mit einem Presenter durchspielen.
 - [ ] T12 Shoqe: Miniaturleiste
   - anheftbare Leiste mit Miniaturen der Folien am Rand, Strg+Umschalt+O, gebaut auf der „Seitenleiste im Rahmen“.
-- [ ] T13 Shoqe: Kommentieren
+- [~] T13 Shoqe: Kommentieren
   - `--annotate` wie in Marq über den Kommentar-Kern des Rahmens, Bedienung auf einer Ebene über der skalierten Folie, im Vollbild unsichtbar; zusätzliche Zusicherung Z9 (ein Kommentar ändert weder Folien noch Anweisungen noch Spalten) mit Test.
   - Fertig, wenn: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
+  - [x] Kommentarbedienung `apps/shoqe/src/annotate-ui.ts`, Backend-Befehle, `--annotate` in `--help`
+  - [x] Test Z9 auf jedem Block der Beispiele (einfügen, abhaken, löschen)
+  - [x] Von Hand: Marke, „+“, F7 über Folien, Eingabe und Speichern in der echten App
+  - [ ] Prüfliste aus `docs/ANNOTATE.md` vollständig von Hand
+  - [x] Prompt für CodeDeck: Shoqe bekommt `--annotate` (in `.scratch/prompts/` von CodeDeck)
+  - [ ] Release 0.2.0 mit Kommentaren und neuem Icon; Formatseite der Website neu erzeugen
 - [~] T14 Shoqe: Alpha-Release
   - [x] `shoqe --format` gibt die Beschreibung des Formats aus (`apps/shoqe/FORMAT.md`)
   - [x] Prompt für CodeDeck: Regel, wenn Shoqe installiert ist, und `.shoqe.md` in Shoqe öffnen (in `.scratch/prompts/` von CodeDeck)

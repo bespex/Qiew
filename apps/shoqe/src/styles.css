@@ -1,4 +1,5 @@
 @import "@qiew/frame/base.css";
+@import "@qiew/frame/annotate.css";
 
 /* ---- the stage: the room below the toolbar; the deck is scaled into it (stage.ts) ---- */
 html, body { height: 100%; overflow: hidden; }
@@ -52,6 +53,8 @@ html, body { height: 100%; overflow: hidden; }
   --pad-b: 30px;
   position: absolute;
   inset: 0;
+  /* Its own stacking order: background pictures below the text, the marks of comments above it */
+  isolation: isolate;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -90,9 +93,9 @@ html, body { height: 100%; overflow: hidden; }
 .bar img { vertical-align: middle; }
 .bar .pg { text-align: right; font-weight: 700; color: var(--sfg); }
 
+/* Not positioned: the marks of comments belong to the slide and sit in its left margin, outside the
+   body's clipping (annotate-ui.ts) */
 .slide-body {
-  position: relative;
-  z-index: 1;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
@@ -185,7 +188,7 @@ html, body { height: 100%; overflow: hidden; }
 }
 
 /* ---- background and side pictures (Marp: ![bg], ![bg left:40%]) ---- */
-.slide-bg, .slide-side { position: absolute; z-index: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.slide-bg, .slide-side { position: absolute; z-index: -1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .slide-bg { inset: 0; }
 .slide-bg > img, .slide-side > img { width: 100%; height: 100%; }
 .slide-side { top: 0; bottom: 0; width: var(--split); }
@@ -243,3 +246,59 @@ html, body { height: 100%; overflow: hidden; }
 #deck[data-theme="shoqe-line"] .slide-footer { padding-top: 10px; border-top: 1px solid var(--line); }
 
 .slide.overflow .slide-body { box-shadow: inset 0 -6px 0 -2px #cf222e; }
+
+/* ---------------------------------------------------------------------------
+   Comments (<!-- @ai: … --> in the file, annotate-ui.ts): a mark per comment in
+   the slide's left margin, beside its block; they take no room. The card with
+   their text sits on the slide but keeps its size at any scale (--scale, stage.ts).
+   Button and input card are on a layer over the stage, not scaled.
+   --------------------------------------------------------------------------- */
+.slide .notes {
+  position: absolute;
+  left: 34px;
+  margin-top: .15em;
+  display: inline-flex;
+  vertical-align: top;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 3;
+}
+.slide .notes .qa-mark { width: 22px; height: 22px; }
+.slide .notes:hover, .slide .notes.active, .slide .notes:focus-visible { background: color-mix(in srgb, var(--sfg) 10%, transparent); }
+.notes.orphan .qa-mark-body { stroke-dasharray: 3 3; }
+.side-left .notes { left: calc(var(--split) + 34px); }
+#deck .note-card {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: 420px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 6px 0;
+  font: 13px/1.45 var(--sans);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+  transform: scale(calc(1 / var(--scale, 1)));
+  transform-origin: 0 0;
+  hyphens: manual;
+}
+.note-orphan { padding: 2px 12px 6px; color: var(--muted); font-size: 12px; }
+.note-foot { padding: 4px 8px 0; border-top: 1px solid var(--border-soft); margin-top: 4px; }
+.note-foot button { padding: 2px 6px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer; }
+.note-foot button:hover, .note-foot button:focus-visible { color: var(--fg); background: var(--surface); }
+.note-card .qa-note { margin: 2px 0; }
+.note-hint { color: var(--muted); font-size: 12px; padding: 6px 12px 0; }
+.note-error { color: #cf222e; font-size: 12px; padding: 4px 12px 0; white-space: pre-wrap; }
+
+.annotate-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.annotate-layer > * { pointer-events: auto; }
+.annotate-layer .qa-input { position: absolute; max-width: none; margin: 0; }
+.margin-bar { position: absolute; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--accent) 45%, transparent); pointer-events: none; }

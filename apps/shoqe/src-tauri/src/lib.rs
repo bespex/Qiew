@@ -3,8 +3,8 @@
 //! prints the format (`--format`); the slides are built in the frontend (KONZEPT.md).
 //!
 //! Zero-Touch-Policy: this backend never writes to the files it shows; they are only read, the
-//! watcher merely observes. The one exception to come: comments with `--annotate`, the same as in
-//! Marq ([`md_annotate`]). As an AppImage, an accepted update replaces the image file.
+//! watcher merely observes. The one exception: a file named with `--annotate`, and the Markdown files
+//! beside it, take comments, the same as in Marq ([`md_annotate`]); only comment lines change. As an AppImage, an accepted update replaces the image file.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -32,10 +32,17 @@ static INFO: AppInfo = AppInfo {
         "Shows a presentation written in Markdown, in the format of Marp; slides are separated by ---.",
         "Designs the slides from the colour scheme; scales them to any window or projector.",
         "Follows the file while you or an assistant write it, and marks a slide that does not fit.",
+        "Comments on the slides for an assistant (<!-- @ai: … -->) with --annotate, as in Marq.",
         "Copy the source, four colour schemes.",
     ],
     usage: &["shoqe --format"],
-    options: &[("--format", "print a description of the presentation format (for people and assistants)")],
+    options: &[
+        ("--format", "print a description of the presentation format (for people and assistants)"),
+        (
+            "--annotate",
+            "allow comments on the blocks of the slides (<!-- @ai: … -->): Shoqe writes them into the file, nothing else",
+        ),
+    ],
 };
 
 /// The format, as `shoqe --format` prints it; the same text is the format page of the website.
@@ -148,7 +155,9 @@ pub fn run() {
             qiew_frame::about::open_about_link,
             qiew_frame::launch::take_line,
             qiew_frame::siblings::has_viewer,
-            qiew_frame::siblings::open_in_viewer
+            qiew_frame::siblings::open_in_viewer,
+            md_annotate::read_document,
+            md_annotate::save_annotated
         ])
         .setup(|app| {
             qiew_frame::setup(app, &INFO);

@@ -383,9 +383,12 @@ apps/shoqe/
   vergleichen. Die Anweisungen sind für den Kommentar-Kern fremde Kommentare (Z5) und bleiben deshalb unberührt.
 - **Anker:** Blöcke der Folie wie in Marq. Ein Kommentar zur ganzen Folie steht vor ihrem ersten Block, hinter den
   Anweisungen, und gilt dann der Überschrift. Das genügt, eine eigene Art „Folienkommentar“ braucht es nicht.
-- **Ort der Bedienung:** Randknopf, Marken und Karten liegen auf einer Ebene **über** der skalierten Folie, links im Rand
-  neben dem Block. Den Rand gibt es im Fenster ohnehin, wenn das Seitenverhältnis nicht genau passt. Mit `--annotate`
-  hält die Bühne links mindestens 32 px frei.
+- **Ort der Bedienung** (umgesetzt in `src/annotate-ui.ts`): Die Marken gehören zur Folie und stehen in ihrem linken
+  Rand (72 px) neben dem Block, skaliert mit ihr; im Flex-Satz der Folie setzt `placeMarks` ihre Höhe nach jedem
+  Einpassen. Die Karte mit dem Text sitzt ebenfalls auf der Folie, behält aber ihre Größe (`--scale`). Randknopf und
+  Eingabekarte liegen auf einer Ebene **über** der Bühne, unskaliert; die Eingabe unter dem Block, über ihm, wenn unten
+  der Platz fehlt. F7 springt über die Folien hinweg zum nächsten Kommentar. Einen eigenen freien Rand braucht die
+  Bühne nicht, der Folienrand genügt.
 - **Ohne `--annotate`** werden vorhandene Kommentare dezent gezeigt, wie in Marq. **Im Vollbild** sind sie nie zu sehen.
 
 ---
@@ -400,14 +403,14 @@ apps/shoqe/
 | **E3b Marp-kompatibles Format** | Format wie Marp (Abschnitt 1), Farbanweisungen, Shoqes Gestaltung je Farbschema | Tests mit Marp-Beispielen; Entwurf der Gestaltung vom Nutzer gewählt und umgesetzt |
 | **E4 Seitenleiste** (verschoben auf nach 0.1.0, mit der Miniaturleiste) | Hülle von Marqs Gliederung (öffnen, anheften, merken) als Baustein im Rahmen; den Inhalt liefert die App | Marqs Gliederung unverändert, aber aus dem Rahmen |
 | **E5 Abspielen** | Tasten, Vollbild, Schwarzbild, Live-Reload behält die Folie, `--line` | Vortrag mit Presenter durchspielen |
-| **E6 Kommentieren** | `--annotate` wie Marq, Z9 | Tests Z1–Z9; von Hand wie die Prüfliste in `docs/ANNOTATE.md` |
+| **E6 Kommentieren** (vorgezogen vor E5) | `--annotate` wie Marq, Z9 | Tests Z1–Z9; von Hand wie die Prüfliste in `docs/ANNOTATE.md` |
 | **E7 Alpha-Release** (vor E5 und E6) | README, `--help`, `--format`, Release 0.1.0 als Alpha | Tag `shoqe-v0.1.0` baut `.deb` und AppImage |
 
 ---
 
 ## 5. Umfang von Version 1 und später
 
-**Alpha (0.1.0):** E1–E3b und E7, ohne Vollbild und Kommentare. **Version 1:** alles aus Abschnitt 1 und den Etappen E1–E7, dazu das Unterdrücken des Bildschirmschoners im
+**Alpha (0.1.0):** E1–E3b und E7, ohne Vollbild und Kommentare. **0.2.0:** dazu E6, die Kommentare. **Version 1:** alles aus Abschnitt 1 und den Etappen E1–E7, dazu das Unterdrücken des Bildschirmschoners im
 Vollbild. Formeln (KaTeX) und Syntaxfarben in Codeblöcken
 kommen mit der gemeinsamen Pipeline ohne Mehraufwand mit.
 

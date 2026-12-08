@@ -39,6 +39,7 @@ export function createStage(stage: HTMLElement, deck: HTMLElement, onFit: () => 
     const s = Math.min(w / size.width, h / size.height);
     deck.style.width = `${size.width}px`;
     deck.style.height = `${size.height}px`;
+    deck.style.setProperty("--scale", String(s));
     deck.style.transform = `translate(${(stage.clientWidth - size.width * s) / 2}px, ${(stage.clientHeight - size.height * s) / 2}px) scale(${s})`;
   }
   new ResizeObserver(layout).observe(stage);

@@ -41,6 +41,18 @@ Voraussetzung: E3b
 
 Prüfung: Der Tag `shoqe-v0.1.0` baut `.deb` und AppImage; `sudo apt install shoqe` installiert es.
 
+## E6: Kommentieren
+
+Status: in Arbeit
+
+Ziel: Mit `--annotate` lassen sich Kommentare auf den Folien schreiben wie in Marq.
+
+Voraussetzung: E1, E3b
+
+- [~] T13 Shoqe: Kommentieren
+
+Prüfung: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
+
 ## E5: Abspielen
 
 Status: offen
@@ -52,18 +64,6 @@ Voraussetzung: E3b
 - [ ] T11 Shoqe: Abspielen
 
 Prüfung: Vortrag mit einem Presenter durchgespielt.
-
-## E6: Kommentieren
-
-Status: offen
-
-Ziel: Mit `--annotate` lassen sich Kommentare auf den Folien schreiben wie in Marq.
-
-Voraussetzung: E1, E3
-
-- [ ] T13 Shoqe: Kommentieren
-
-Prüfung: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
 
 ## Später
 

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createMarkdown } from "@qiew/frame/markdown";
+import { annotatableBlocks, deleteComment, insertComment, readComments, setDone } from "@qiew/frame/md-annotate/annotate";
+import { installNotes } from "@qiew/frame/md-annotate/notes";
 import { isDark, luminance } from "./color";
 import { buildDeck, readImageAlt, slideAt } from "./deck";
 
@@ -190,5 +192,67 @@ describe("the format description (shoqe --format)", () => {
     expect(d.slides[1].notes).toEqual(["Speaker note: mention the beta testers."]);
     expect(d.slides[3].side).toMatchObject({ side: "left", width: 40 });
     expect(d.slides[4].split).toEqual([40, 60]);
+  });
+});
+
+/**
+ * Z9: a comment changes nothing about the slides – not their number, kinds, directives, columns,
+ * notes or pictures, and no block but the marks. Also with the comment core's grouping installed
+ * (main.ts), and for every block of the examples.
+ */
+describe("comments leave the slides alone (Z9)", () => {
+  const mdNotes = createMarkdown();
+  installNotes(mdNotes);
+  /** What a deck is, without its lines (a comment moves them) and its marks. */
+  const shape = (text: string) =>
+    buildDeck(mdNotes, text, "datei").slides.map((s) => ({
+      look: s.look,
+      kind: s.kind,
+      invert: s.invert,
+      split: s.split,
+      page: s.page,
+      background: s.background,
+      side: s.side,
+      notes: s.notes,
+      invalid: s.invalid,
+      title: s.title,
+      columns: s.columns.map((c) =>
+        mdNotes.renderer
+          .render(c, mdNotes.options, {})
+          .replace(/<button type="button" class="notes[^]*?<\/button>\n/g, "")
+          .replace(/ data-line="\d+"/g, "")
+          .replace(/ data-target="[^"]*"/g, "")
+          // a mark in a list item is a block: markdown-it breaks the line after <li>, which shows nothing
+          .replace(/<li>\n/g, "<li>"),
+      ),
+    }));
+  const files = {
+    example: readFileSync(new URL("../example.shoqe.md", import.meta.url), "utf8"),
+    format: /````markdown\n([\s\S]*?)\n````/.exec(readFileSync(new URL("../FORMAT.md", import.meta.url), "utf8"))![1],
+  };
+
+  for (const [name, text] of Object.entries(files)) {
+    it(`on every block of the ${name}, added, ticked and removed`, () => {
+      const before = shape(text);
+      const blocks = annotatableBlocks(text);
+      expect(blocks.length).toBeGreaterThan(5);
+      for (const b of blocks) {
+        const added = insertComment(text, b, "ai", "Kürzer, bitte: --> kein Ende");
+        expect(shape(added), `${b.type} in line ${b.line + 1}`).toEqual(before);
+        const c = readComments(added).find((x) => x.text.startsWith("Kürzer"))!;
+        const ticked = setDone(added, c.line, true);
+        expect(shape(ticked)).toEqual(before);
+        expect(deleteComment(ticked, c.line)).toBe(text);
+      }
+    });
+  }
+
+  it("shows the marks on the slide of their block", () => {
+    const text = "# A\n\n---\n\n## B\n\n- eins\n- zwei\n";
+    const b = annotatableBlocks(text).find((x) => x.type === "list_item_open" && x.line === 7)!;
+    const d = buildDeck(mdNotes, insertComment(text, b, "ai", "Mehr"), "datei");
+    const html = mdNotes.renderer.render(d.slides[1].columns.flat(), mdNotes.options, {});
+    expect(html).toContain('class="notes"');
+    expect(d.slides[1].notes).toEqual([]);
   });
 });

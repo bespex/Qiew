@@ -144,9 +144,14 @@ function show(group: HTMLElement) {
   card.setAttribute("role", "note");
   card.innerHTML = cardHtml(group);
   article.appendChild(card);
-  // Beside the marks, into the text; never past the right edge of the page.
-  const top = group.offsetTop - 6;
-  const left = group.offsetLeft + group.offsetWidth + 6;
+  // Beside the marks, into the text; never past the right edge of the page. Measured on the screen
+  // and taken back to the page's own pixels: the marks may sit deeper than in the page itself, and
+  // the page may be scaled (Shoqe's slides).
+  const page = article.getBoundingClientRect();
+  const marks = group.getBoundingClientRect();
+  const scale = article.offsetWidth ? page.width / article.offsetWidth : 1;
+  const top = (marks.top - page.top) / scale - 6;
+  const left = (marks.right - page.left) / scale + 6;
   card.style.top = `${top}px`;
   card.style.left = `${Math.max(0, Math.min(left, article.clientWidth - card.offsetWidth - 8))}px`;
 }

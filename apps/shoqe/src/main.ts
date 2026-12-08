@@ -16,11 +16,14 @@ import { setApp } from "@qiew/frame/app";
 import { createDiagrams } from "@qiew/frame/diagrams";
 import { onRevealRequest, revealLaunchLine } from "@qiew/frame/launch";
 import { createMarkdown } from "@qiew/frame/markdown";
+import { relocateBlock } from "@qiew/frame/md-annotate/annotate";
+import { initNotes, installNotes, resetNotes, restoreNotes } from "@qiew/frame/md-annotate/notes";
 import { drawMath } from "@qiew/frame/math";
 import { onDiagramThemeChange } from "@qiew/frame/mermaid";
 import { openInitial } from "@qiew/frame/reveal";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
 import { type Deck, buildDeck, slideAt } from "./deck";
+import { afterGo, afterRender, initAnnotate, placeMarks, typing } from "./annotate-ui";
 import { markDark, renderSlides, resolveImages } from "./slides";
 import { createStage } from "./stage";
 
@@ -41,6 +44,8 @@ const DROP_HERE = "Drop Presentation Here";
 const MD_EXT = /\.(shoqe|md|markdown|mdown|mkd)$/i;
 
 const md = createMarkdown();
+// Comments for the reader (<!-- @ai: … -->) become marks beside their block (notes.ts)
+installNotes(md);
 const empty = document.getElementById("empty")!;
 const stageEl = document.getElementById("stage")!;
 const deckEl = document.getElementById("deck")!;
@@ -49,9 +54,29 @@ const marks = document.getElementById("marks")!;
 let current: Doc | null = null;
 let deck: Deck | null = null;
 let index = 0;
+/** The text the slides were rendered from last (a comment card finds its block again from it). */
+let rendered = "";
 
-const stage = createStage(stageEl, deckEl, () => showMarks());
+const stage = createStage(stageEl, deckEl, () => {
+  placeMarks(deckEl);
+  showMarks();
+});
 const diagrams = createDiagrams(deckEl, "shoqe", () => stage.fit());
+
+initNotes(deckEl);
+// Commenting (with --annotate): what was written is shown at once, without waiting for the reload.
+initAnnotate({
+  deck: deckEl,
+  stage: stageEl,
+  shown: () => current,
+  written: (content) => {
+    if (!current) return;
+    current = { ...current, content };
+    render(true);
+  },
+  slide: () => index,
+  go: (i) => go(i),
+});
 
 const fileName = (path: string) => path.split(/[\\/]/).pop()!.replace(/\.shoqe(\.md)?$|\.(md|markdown|mdown|mkd)$/i, "");
 
@@ -74,6 +99,7 @@ function go(i: number) {
   if (!deck) return;
   index = Math.max(0, Math.min(deck.slides.length - 1, i));
   stage.show(index);
+  afterGo();
   const title = deck.slides[index].title;
   updateToolbar(current?.content ?? null, `${index + 1} / ${deck.slides.length}${title ? ` · ${title}` : ""}`);
   showMarks();
@@ -90,7 +116,9 @@ function sameSlide(before: Deck | null, now: Deck): number {
 function render(keep: boolean) {
   if (!current) return;
   const before = deck;
+  const text = rendered;
   if (!keep) diagrams.reset();
+  resetNotes();
   deck = buildDeck(md, current.content, fileName(current.path));
   renderSlides(md, deck, deckEl);
   stage.setSize(deck.meta.size);
@@ -98,6 +126,11 @@ function render(keep: boolean) {
   stageEl.hidden = false;
   go(keep ? sameSlide(before, deck) : 0);
   stage.fit();
+  rendered = current.content;
+  document.body.classList.toggle("annotate", current.annotate);
+  document.body.classList.toggle("annotate-readonly", current.annotate && !current.writable);
+  afterRender();
+  restoreNotes((block) => relocateBlock(text, current!.content, block));
 
   // What comes later: images, diagrams, formulas and fonts change the room text needs.
   const doc = current;
@@ -141,7 +174,9 @@ function revealLine(n: number) {
 onRevealRequest(revealLine);
 
 document.addEventListener("keydown", (e) => {
-  if (!deck || e.ctrlKey || e.altKey || e.metaKey || document.activeElement instanceof HTMLInputElement) return;
+  if (!deck || e.ctrlKey || e.altKey || e.metaKey || typing()) return;
+  const t = e.target as HTMLElement;
+  if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)) return;
   const to: Record<string, number> = {
     ArrowRight: index + 1,
     PageDown: index + 1,
@@ -195,6 +230,8 @@ getCurrentWebview().onDragDropEvent((event) => {
 
 listen<Doc>("file-changed", ({ payload }) => {
   if (current && payload.path === current.path) {
+    // Our own comment, shown already
+    if (payload.content === current.content && payload.annotate === current.annotate && payload.writable === current.writable) return;
     current = payload;
     render(true);
   }

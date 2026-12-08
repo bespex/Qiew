@@ -3,7 +3,8 @@
 A Shoqe presentation is one Markdown file, `<topic>.shoqe.md`, written in the syntax of
 [Marp](https://marp.app): the same file plays in Shoqe, in Marp and in the Marp preview of VS Code,
 and reads as a plain document on GitHub or in any editor. Images sit next to it, paths are relative
-to the file. Shoqe only shows the file; it never writes to it.
+to the file. Shoqe only shows the file; it writes to it only to add a comment, when started with
+`--annotate`.
 
 ## A complete example
 
@@ -128,7 +129,9 @@ images. Formulas: `$…$` and `$$…$$` (KaTeX).
 
 - Every other HTML comment is a speaker note; Shoqe does not show it.
 - `<!-- @ai: … -->`, `<!-- @me: … -->`, `<!-- @you: … -->` are comments between the author and an
-  assistant, as in Marq; they are neither notes nor directives.
+  assistant, as in Marq; they are neither notes nor directives. Shoqe shows them as marks beside their
+  block; with `--annotate` they can be written, ticked and removed on the slide. A comment stands on
+  its own line right before the block it is about and changes nothing on the slides.
 
 ## Writing good slides
 

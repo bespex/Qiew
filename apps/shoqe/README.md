@@ -8,8 +8,8 @@ designed, from the colour scheme you chose, and they scale to any window. The fi
 document anywhere else, and it plays in Marp too. Shoqe follows the file while you or an assistant
 write it.
 
-> **Alpha.** Shoqe shows and steps through a presentation in its window. Full screen, presenter remotes,
-> a black screen and comments on the slides come with the next releases.
+> **Alpha.** Shoqe shows and steps through a presentation in its window and takes comments on its slides.
+> Full screen, presenter remotes and a black screen come with the next releases.
 
 say “shoke” /ʃoʊk/ · part of [Qiew](../../README.md) and [be spex](https://bespex.github.io) – small, focused apps for Linux
 
@@ -106,6 +106,10 @@ Markdown file it is given, Marp presentations included.
 - **Images and diagrams** – paths relative to the file, also `../`; ```` ```mermaid ```` blocks drawn like in Marq
   and Maiqe (a button opens the diagram in Maiqe); formulas with KaTeX. A missing image shows its path.
 - **Live reload** – follows the file and stays on the slide you are looking at.
+- **Comments for an assistant** – with `--annotate`, as in Marq: point at a block and click the "+" in the slide's
+  margin (or Ctrl+Alt+M), pick `@ai`, `@me` or `@you`, write, Ctrl+Enter. Shoqe writes `<!-- @ai: … -->` before the
+  block and changes nothing else; the slides stay as they were. Marks in the margin show the comments, F7 goes to the
+  next one across the slides, a click ticks, changes or removes it.
 
 Like every Qiew viewer: read-only, one file at a time, copy the source, colour schemes, About box, and the
 question whether it should become the default viewer for `.shoqe.md`.
@@ -114,7 +118,8 @@ question whether it should become the default viewer for `.shoqe.md`.
 
 - **Open a file:** drag it onto the window, `shoqe talk.shoqe.md`, or double-click. `--line <n>` shows the slide
   that line belongs to.
-- **Keys:** → , Space, Page Down next slide; ← , Backspace, Page Up previous slide; Home, End first and last slide.
+- **Keys:** → , Space, Page Down next slide; ← , Backspace, Page Up previous slide; Home, End first and last slide;
+  F7 / Shift+F7 next / previous comment; with `--annotate` "+" or Ctrl+Alt+M a comment on the block under the pointer.
 
 ## Try it
 
@@ -128,8 +133,8 @@ apps/shoqe/run.sh apps/shoqe/example.shoqe.md
 
 Shoqe stays a program of its own; [CodeDeck](https://github.com/bespex) uses it the way it uses any viewer. With
 `--line` it shows the slide an assistant is writing. The common part (`--line`, `--geometry`, standard input,
-`--reuse`) is described in the [Qiew README](../../README.md#working-with-codedeck). To comment on a presentation
-for an assistant (`<!-- @ai: … -->`), open it in Marq with `--annotate` for now; Shoqe passes such comments over.
+`--reuse`) is described in the [Qiew README](../../README.md#working-with-codedeck). With `--annotate` you comment on
+the slides for the assistant (`<!-- @ai: … -->`), the same way and in the same format as in Marq.
 
 ## License
 
