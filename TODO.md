@@ -50,6 +50,3 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - [x] Paketquelle: `shoqe` in `repos.json`, Metapaket `qiew` 1.2 empfiehlt es
   - [ ] AUR: Eintrag in `packages.json` ist lokal vorbereitet; der Ordner hat noch kein Repository, und `shoqe-bin` muss einmal im AUR angelegt werden
   - Fertig, wenn: `sudo apt install shoqe` die Alpha installiert.
-- [ ] T15 Shoqe: Seite auf der Website
-  - Eintrag in `src/data/apps.ts` der Website (Gruppe `qiew`), Icon, Bildschirmfotos über `tools/screenshots`, Bild zum Teilen (`scripts/og.sh`), dazu eine Formatseite aus `apps/shoqe/FORMAT.md`.
-  - Fertig, wenn: https://bespex.github.io/shoqe/ und die Formatseite erreichbar sind.

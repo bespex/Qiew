@@ -3,7 +3,7 @@
 #
 #   tools/screenshots/real.sh <app> <file> [--size WxH] [--readme] [--site [dir]] [--out <dir>]
 #
-# For Hyqe, Cusq and Dirq (and anything else whose window cannot be stood in for by a browser
+# For Hyqe, Cusq, Dirq and Shoqe (and anything else whose window cannot be stood in for by a browser
 # alone). <file> is shown; --size is the window in logical pixels (default 1160x780), the images
 # are twice that. Needs xvfb-run, xdotool and ImageMagick (import); --site also cwebp.
 set -e

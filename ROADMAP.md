@@ -37,7 +37,7 @@ Ziel: Shoqe 0.1.0 ist als Alpha erschienen (`.deb`, AppImage, Paketquelle), Code
 Voraussetzung: E3b
 
 - [~] T14 Shoqe: Alpha-Release
-- [ ] T15 Shoqe: Seite auf der Website
+- [x] T15 Shoqe: Seite auf der Website
 
 Prüfung: Der Tag `shoqe-v0.1.0` baut `.deb` und AppImage; `sudo apt install shoqe` installiert es.
 
