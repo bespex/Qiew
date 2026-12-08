@@ -47,7 +47,7 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - [x] Von Hand: Marke, „+“, F7 über Folien, Eingabe und Speichern in der echten App
   - [ ] Prüfliste aus `docs/ANNOTATE.md` vollständig von Hand
   - [x] Prompt für CodeDeck: Shoqe bekommt `--annotate` (in `.scratch/prompts/` von CodeDeck)
-  - [~] Release 0.2.0 mit Kommentaren und neuem Icon; Formatseite der Website neu erzeugen
+  - [x] Release 0.2.0 mit Kommentaren und neuem Icon; Formatseite der Website neu erzeugen
 - [~] T14 Shoqe: Alpha-Release
   - [x] `shoqe --format` gibt die Beschreibung des Formats aus (`apps/shoqe/FORMAT.md`)
   - [x] Prompt für CodeDeck: Regel, wenn Shoqe installiert ist, und `.shoqe.md` in Shoqe öffnen (in `.scratch/prompts/` von CodeDeck)
