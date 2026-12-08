@@ -18,9 +18,9 @@ import { initWide, layoutWide } from "./wide";
 import { initSiblings, updateSiblings } from "./siblings";
 import { initOutline, updateOutline } from "./outline";
 import { initToolbar, setBackEnabled, updateToolbar } from "./toolbar";
-import { initNotes, installNotes, resetNotes, restoreNotes } from "./notes";
+import { initNotes, installNotes, resetNotes, restoreNotes } from "@qiew/frame/md-annotate/notes";
 import { afterRender, initAnnotate } from "./annotate-ui";
-import { relocateBlock } from "./annotate";
+import { relocateBlock } from "@qiew/frame/md-annotate/annotate";
 
 setApp("marq");
 initToolbar();

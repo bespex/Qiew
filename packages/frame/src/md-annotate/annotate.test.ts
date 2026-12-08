@@ -1,5 +1,5 @@
 /*
- * The promises of annotate.ts (apps/marq/IDEEN.md, "Zusicherungen"). Every test file is tried in
+ * The promises of annotate.ts (apps/marq/KOMMENTARE.md, "Zusicherungen"). Every test file is tried in
  * several forms: as written, with CRLF, with a BOM, and without the last line ending (Z8).
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -17,7 +17,7 @@ import {
   setDone,
 } from "./annotate";
 
-const DIR = new URL("../test/fixtures/", import.meta.url);
+const DIR = new URL("../../test/md-annotate/", import.meta.url);
 const files = readdirSync(DIR).filter((f) => f.endsWith(".md"));
 const read = (f: string) => readFileSync(new URL(f, DIR), "utf8");
 

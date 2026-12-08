@@ -1,8 +1,10 @@
 # Marq: Blöcke kommentieren (Typen `@ai`, `@me`, `@you`)
 
 Stand 2026-11-22. Beschreibung des gebauten Kommentierens in Marq: Format, Einfügestellen, Zusicherungen, sicheres
-Schreiben. Der Kern steht in `src/annotate.ts` (Tests `src/annotate.test.ts`), die Anzeige in `src/notes.ts`, das
-Schreiben in `src-tauri/src/annotate.rs` und `src/write.ts`, die Bedienung in `src/annotate-ui.ts`. Randknopf,
+Schreiben. Kern, Anzeige und Schreiben liegen seit 2026-12-08 im Rahmen, damit jeder Viewer für Markdown sie gleich
+nutzt (Marq, Shoqe): der Kern in `packages/frame/src/md-annotate/annotate.ts` (Tests `annotate.test.ts` daneben), die
+Anzeige in `md-annotate/notes.ts`, das Schreiben in `md-annotate/write.ts` und `crates/frame/src/md_annotate.rs`. Die
+Bedienung bleibt je App, in Marq `src/annotate-ui.ts`. Randknopf,
 Eingabekarte und die einzelne Notiz kommen aus dem Rahmen (`@qiew/frame/annotate`), gleich wie in Dirq; Gesten und
 Tasten stehen in `docs/BEDIENKONZEPT.md`. Was noch kommen soll, steht in `TODO.md` und `IDEAS.md` im Wurzelverzeichnis.
 
@@ -135,8 +137,8 @@ Testdaten: `example.md` und weitere Dateien mit Listen (dicht, lose, nummeriert,
 verschachtelt), Tabellen, Fences, Mermaid, HTML-Blöcken, Front Matter, CRLF, BOM. Dazu Texte mit `-->`, `--`,
 Umlauten, sehr langem Text, mehreren Zeilen, mehreren Kommentaren am selben Block.
 
-**Stand der Prüfung:** Z1 bis Z5 und Z8 laufen als Tests im Repo (`apps/marq/src/annotate.test.ts`, Vitest,
-`npm test` in `apps/marq`). Testdaten in `apps/marq/test/fixtures/`; jede Datei wird in vier Formen geprüft (LF,
+**Stand der Prüfung:** Z1 bis Z5 und Z8 laufen als Tests im Repo (`packages/frame/src/md-annotate/annotate.test.ts`,
+Vitest, `npm test` in `packages/frame`). Testdaten in `packages/frame/test/md-annotate/`; jede Datei wird in vier Formen geprüft (LF,
 CRLF, BOM, ohne letztes Zeilenende), an jedem kommentierbaren Block mit ein- und mehrzeiligem Kommentar.
 Z6 und Z7 kommen mit Schritt 3.
 
@@ -201,7 +203,7 @@ eigenes `color-scheme` nach dem System setzt).
   Übergabe kein `annotate` mitschicken, gelten als „ohne“.
 - Das Dokument meldet `annotate` und `writable` an das Frontend; `body.annotate` und `body.annotate-readonly`
   schalten später die Bedienung.
-- Schreiben (`annotate.rs`): nur mit Freigabe (Z7, auch der Tauri-Befehl selbst prüft); nur wenn die Datei noch
+- Schreiben (`crates/frame/src/md_annotate.rs`): nur mit Freigabe (Z7, auch der Tauri-Befehl selbst prüft); nur wenn die Datei noch
   der Stand ist, aus dem die Änderung gemacht wurde (sonst ein zweiter Versuch im Frontend, dann Meldung); atomar
   über eine temporäre Datei mit den Rechten des Originals; Symlink bleibt Link, das Ziel wird geschrieben; Dateien
   mit mehreren Namen (Hardlinks) werden an Ort und Stelle geschrieben, damit die Namen zusammenbleiben; nicht
@@ -248,7 +250,7 @@ Tasten und Gesten (Randknopf, Eingabekarte, F7 usw.) kommen aus dem Rahmen und s
   (von Git ignoriert, nicht Teil des Repos); die Fälle zu Listeneinträgen stehen nur in der Tabelle oben.
 - **Auffälligkeit:** Ein Kommentar mitten in einer Zeile (nicht am Zeilenanfang) ist für markdown-it ein Inline-
   Kommentar, kein Block. Nur am Zeilenanfang entsteht ein `html_block`. Das Lesen sucht deshalb `html_block`.
-- **Testrahmen:** Vitest (passt zu Vite), `npm test` in `apps/marq`. Testdateien sind vom `tsc` der App
+- **Testrahmen:** Vitest (passt zu Vite), `npm test` in `packages/frame` (Kern) und `apps/marq`. Testdateien sind vom `tsc` der App
   ausgenommen (`tsconfig.json`).
 - **Aufgabenteilung bleibt:** Teil 1 gehört zu Marq, Teil 2 zu CodeDeck. Der Nutzer hält erledigte Kommentare im Text
   nicht für gut, das ist aber Sache von CodeDeck und kein Marq-Thema.

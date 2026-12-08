@@ -20,7 +20,7 @@ import {
 /** A change of the file as it is now; throws AnnotateError if it cannot be made safely. */
 type Change = (now: string) => string;
 
-/** The backend's answer when the file changed between reading and saving (annotate.rs). */
+/** The backend's answer when the file changed between reading and saving (crates/frame/src/write.rs). */
 const CHANGED = "geändert";
 
 /** Makes `change` on the file at `path` and saves it. Returns the new text. */

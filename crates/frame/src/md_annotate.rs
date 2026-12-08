@@ -1,41 +1,43 @@
-//! Writing comments into the Markdown file shown – the one exception to
-//! Marq's never writing to its files, and only with `--annotate`
-//! ([`allowed`]).
+//! Writing comments into a Markdown file – the one exception to a viewer's never writing to its
+//! files, and only with `--annotate` ([`allowed`]). The same for every viewer that shows Markdown
+//! (Marq, Shoqe); the app registers the two commands [`read_document`] and [`save_annotated`].
 //!
-//! What a comment does to the text is decided by the frontend
-//! (`src/annotate.ts`, pure functions with tests). The frame writes the file
-//! safely (`qiew_frame::write`):
+//! What a comment does to the text is decided by the frontend (`packages/frame/src/md-annotate/`,
+//! pure functions with tests). The file is written safely ([`crate::write`]):
 //!
 //! - only a file named with `--annotate`, or a Markdown file beside it (Z7 in
 //!   apps/marq/KOMMENTARE.md),
-//! - only if it still is what the change was made from: the frontend reads
-//!   the file afresh ([`read_document`]), makes the change and hands both
-//!   back; if the file changed in between, nothing is written (Z6),
-//! - atomically: a temporary file in the same directory, then renamed over
-//!   the original, with the original's permissions; a symbolic link stays a
-//!   link and its target is written,
+//! - only if it still is what the change was made from: the frontend reads the file afresh
+//!   ([`read_document`]), makes the change and hands both back; if the file changed in between,
+//!   nothing is written (Z6),
+//! - atomically: a temporary file in the same directory, then renamed over the original, with the
+//!   original's permissions; a symbolic link stays a link and its target is written,
 //! - never a file marked read-only.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use qiew_frame::launch::{in_annotate_dir, may_annotate};
+use tauri::State;
 
-/// Whether `path` may be annotated: the file named with `--annotate`, and the
-/// Markdown files beside it ([`in_annotate_dir`]).
+use crate::AppInfo;
+use crate::launch::{in_annotate_dir, may_annotate};
+
+/// Whether the file name says Markdown.
+pub fn is_markdown(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        ["md", "markdown", "mdown", "mkd"].iter().any(|m| e.eq_ignore_ascii_case(m))
+    })
+}
+
+/// Whether `path` may be annotated: the file named with `--annotate`, and the Markdown files beside
+/// it ([`in_annotate_dir`]).
 pub fn allowed(path: &Path) -> bool {
-    may_annotate(path) || (crate::is_markdown(path) && in_annotate_dir(path))
+    may_annotate(path) || (is_markdown(path) && in_annotate_dir(path))
 }
 
-/// Whether the file can be written at all (the frame's `write::writable`).
+/// Whether the file can be written at all ([`crate::write::writable`]).
 pub fn writable(path: &Path) -> bool {
-    qiew_frame::write::writable(path)
-}
-
-/// Writes `content` to `path` if annotating it is `allowed` and the file still
-/// holds `base` (the frame's `write::save`). Returns the path written.
-pub fn save(path: &Path, base: &str, content: &str, allowed: bool) -> Result<PathBuf, String> {
-    qiew_frame::write::save(path, base.as_bytes(), content.as_bytes(), allowed, "Marq")
+    crate::write::writable(path)
 }
 
 /// The file as it is now, to make a change from.
@@ -44,11 +46,12 @@ pub fn read_document(path: String) -> Result<String, String> {
     fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))
 }
 
-/// Writes a change made from `base` (see [`save`]).
+/// Writes `content` to `path` if annotating it is [`allowed`] and the file still holds `base`.
 #[tauri::command]
-pub fn save_annotated(path: String, base: String, content: String) -> Result<(), String> {
+pub fn save_annotated(info: State<'_, &'static AppInfo>, path: String, base: String, content: String) -> Result<(), String> {
     let path = PathBuf::from(path);
-    save(&path, &base, &content, allowed(&path)).map(drop)
+    let allowed = allowed(&path);
+    crate::write::save(&path, base.as_bytes(), content.as_bytes(), allowed, info.name).map(drop)
 }
 
 #[cfg(test)]
@@ -57,10 +60,24 @@ mod tests {
     use std::os::unix::fs::PermissionsExt;
 
     fn dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("marq-annotate-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qiew-md-annotate-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    /// The frame's safe writing, as the command uses it.
+    fn save(path: &Path, base: &str, content: &str, allowed: bool) -> Result<PathBuf, String> {
+        crate::write::save(path, base.as_bytes(), content.as_bytes(), allowed, "Marq")
+    }
+
+    #[test]
+    fn knows_markdown_by_its_ending() {
+        assert!(is_markdown(Path::new("/a/b.md")));
+        assert!(is_markdown(Path::new("/a/b.MARKDOWN")));
+        assert!(is_markdown(Path::new("/a/folien.shoqe.md")));
+        assert!(!is_markdown(Path::new("/a/b.txt")));
+        assert!(!is_markdown(Path::new("/a/md")));
     }
 
     #[test]
@@ -70,9 +87,8 @@ mod tests {
         fs::write(&file, "a\n").unwrap();
         assert!(save(&file, "a\n", "b\n", false).is_err());
         assert_eq!(fs::read_to_string(&file).unwrap(), "a\n");
-        // The command asks the launch: this test process was not started with --annotate.
-        assert!(save_annotated(file.to_string_lossy().into(), "a\n".into(), "b\n".into()).is_err());
-        assert_eq!(fs::read_to_string(&file).unwrap(), "a\n");
+        // The launch decides: this test process was not started with --annotate.
+        assert!(!allowed(&file));
         let _ = fs::remove_dir_all(&d);
     }
 

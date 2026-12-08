@@ -26,10 +26,10 @@ import {
   relocateBlock,
   type BlockRef,
   type CommentType,
-} from "./annotate";
+} from "@qiew/frame/md-annotate/annotate";
 import { commentToChange, inputCard, marginButton, type Caret } from "@qiew/frame/annotate";
-import { colour, editOpenNote, openNotes, resetNotes, setNoteActions, targetOf } from "./notes";
-import { addComment, changeComment, removeComment, tickComment } from "./write";
+import { colour, editOpenNote, openNotes, resetNotes, setNoteActions, targetOf } from "@qiew/frame/md-annotate/notes";
+import { addComment, changeComment, removeComment, tickComment } from "@qiew/frame/md-annotate/write";
 
 /** What the page tells about the document shown. */
 export interface Shown {

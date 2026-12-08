@@ -11,7 +11,7 @@
  * rendering, from the comments' own html_block tokens (DOMPurify would remove the comments).
  */
 import type MarkdownIt from "markdown-it";
-import { commentToChange, esc, markHtml, noteAction, noteClicked, noteHtml, type Caret } from "@qiew/frame/annotate";
+import { commentToChange, esc, markHtml, noteAction, noteClicked, noteHtml, type Caret } from "../annotate";
 import { COMMENT_TYPE_INFO, bodyStart, parseComment, type BlockRef, type CommentType, type Status } from "./annotate";
 
 type Token = ReturnType<InstanceType<typeof MarkdownIt>["parse"]>[number];

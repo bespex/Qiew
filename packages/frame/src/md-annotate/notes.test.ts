@@ -4,7 +4,7 @@ import MarkdownIt from "markdown-it";
 import { describe, expect, it } from "vitest";
 import { installNotes } from "./notes";
 
-const DIR = new URL("../test/fixtures/", import.meta.url);
+const DIR = new URL("../../test/md-annotate/", import.meta.url);
 const read = (f: string) => readFileSync(new URL(f, DIR), "utf8");
 
 const plain = new MarkdownIt({ html: true });

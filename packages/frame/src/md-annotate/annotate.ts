@@ -9,7 +9,7 @@
  * tested without the window. Lines are counted from 0, as in markdown-it's `tok.map`; the `data-line`
  * attributes in the page count from 1.
  *
- * What these functions promise (apps/marq/IDEEN.md, "Zusicherungen", tested in annotate.test.ts):
+ * What these functions promise (apps/marq/KOMMENTARE.md, "Zusicherungen", tested in annotate.test.ts):
  * the document renders the same, only comment lines change, foreign comments stay untouched, line
  * endings, BOM and the end of the file stay as they were, and every change can be taken back byte
  * for byte. Every write checks the rendering before it returns; if it changed, it throws.

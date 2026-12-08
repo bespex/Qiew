@@ -3,16 +3,16 @@
 //! Zero-Touch-Policy: this backend never writes to the files it shows; they
 //! are only read, the watcher merely observes. The one exception: a file
 //! named with `--annotate`, and the Markdown files beside it, take comments, and only comment lines change
-//! ([`annotate`]). Besides, the HTML export writes to a path the user picked
+//! ([`md_annotate`]). Besides, the HTML export writes to a path the user picked
 //! in the save dialog ([`export`]); as an AppImage, an accepted update
 //! replaces the image file.
 
-mod annotate;
 mod export;
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use qiew_frame::md_annotate::{self, is_markdown};
 use qiew_frame::{AppInfo, Viewer};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
@@ -60,10 +60,10 @@ struct Document {
 fn load(path: &Path) -> Result<Document, String> {
     let content = fs::read_to_string(path)
         .map_err(|e| format!("{}: {e}", path.display()))?;
-    let annotate = annotate::allowed(path);
+    let annotate = md_annotate::allowed(path);
     Ok(Document {
         annotate,
-        writable: annotate && annotate::writable(path),
+        writable: annotate && md_annotate::writable(path),
         path: path.to_string_lossy().into_owned(),
         dir: path
             .parent()
@@ -94,13 +94,6 @@ fn open_file(
         let _ = window.set_title(&format!("{} – Marq", name.to_string_lossy()));
     }
     Ok(doc)
-}
-
-/// Whether the file name says Markdown.
-fn is_markdown(path: &Path) -> bool {
-    path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
-        ["md", "markdown", "mdown", "mkd"].iter().any(|m| e.eq_ignore_ascii_case(m))
-    })
 }
 
 /// The Markdown files in the directory of `path`, for paging through them; the
@@ -148,7 +141,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Viewer::default())
         .manage(export::exporter())
-        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, annotate::read_document, annotate::save_annotated])
+        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, md_annotate::read_document, md_annotate::save_annotated])
         .setup(|app| {
             qiew_frame::setup(app, &INFO);
             Ok(())
