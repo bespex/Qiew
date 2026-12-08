@@ -290,12 +290,13 @@ apps/shoqe/
   src/main.ts          Öffnen, Live-Reload, Werkzeugleiste, Zusammenbau
   src/deck.ts          reine Funktionen: Text → Deck (Front Matter, Folien, Anweisungen, Spalten); Tests
   src/frontmatter.ts   flaches Front Matter lesen; Tests
+  src/color.ts         hell oder dunkel: Band, Schrift auf eigener Hintergrundfarbe; Tests
   src/slides.ts        Deck → DOM der Folien (Layouts, Kopf/Fuß, Bilder, Mermaid)
   src/stage.ts         Skalieren, Einpassen, Überlauf, Vollbild, Schwarzbild
   src/nav.ts           aktuelle Folie, Tasten, Sprung zu Zeile n
   src/thumbs.ts        Miniaturen der Folien in der Seitenleiste des Rahmens
   src/annotate-ui.ts   Kommentarbedienung auf der skalierten Folie
-  src/styles.css       Fenster; src/slide.css: Folien, je Farbschema
+  src/styles.css       Fenster und Folien: Shoqes Gestaltung aus den Farben des Schemas
   src-tauri/src/lib.rs AppInfo, open_file, resolve_assets, Fenster
   src-tauri/shoqe.xml  MIME-Typ; shoqe.desktop; tauri.conf.json; icons/
   example.shoqe.md, test/fixtures/, release-notes/

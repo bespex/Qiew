@@ -1,5 +1,5 @@
 /*
- * The stage: every slide has a fixed logical size (1600 × 900 at 16:9) and everything in it is set
+ * The stage: every slide has a fixed logical size (Marp's: 1280 × 720 at 16:9) and everything in it is set
  * in those pixels, so a slide looks the same on every screen and projector, only larger or smaller
  * (KONZEPT.md, 3). The deck is scaled to the room it has, centred, with a margin in the background
  * colour. One slide is shown; the others stay laid out (hidden), so they can be measured.
@@ -8,15 +8,15 @@
  * If that is not enough, the rest is cut off and the slide is marked, so the author notices while
  * writing, not while presenting.
  */
-import { ASPECTS, type Aspect } from "./frontmatter";
+import { SIZES, type Size } from "./frontmatter";
 
 const MIN_FIT = 0.7;
 const STEP = 0.05;
-const BASE_FONT = 36; // px on the slide
+const BASE_FONT = 28; // px on the slide
 
 export interface Stage {
   /** Sets the slides' size and lays the deck out anew. */
-  setAspect(aspect: Aspect): void;
+  setSize(size: Size): void;
   /** Shows slide `i`. */
   show(i: number): void;
   /** Fits the type of every slide (or of one) into its room; returns the slides that overflow. */
@@ -29,7 +29,7 @@ export interface Stage {
 const over = (el: Element) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
 
 export function createStage(stage: HTMLElement, deck: HTMLElement, onFit: () => void): Stage {
-  let size = ASPECTS["16:9"];
+  let size = SIZES["16:9"];
   const slides = () => [...deck.querySelectorAll<HTMLElement>(":scope > .slide")];
 
   function layout() {
@@ -55,8 +55,8 @@ export function createStage(stage: HTMLElement, deck: HTMLElement, onFit: () => 
   }
 
   return {
-    setAspect(aspect) {
-      size = ASPECTS[aspect];
+    setSize(name) {
+      size = SIZES[name];
       layout();
     },
     show(i) {

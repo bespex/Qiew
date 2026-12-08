@@ -1,51 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOOTER, fill, parseBar, readFrontMatter } from "./frontmatter";
+import { isDirective, parsePairs, readFrontMatter } from "./frontmatter";
 
 describe("front matter", () => {
-  it("reads the flat list and leaves its lines empty", () => {
-    const text = '---\nshoqe: 1\ntitle: "Qiew – ein Viewer"\nauthor: be spex\naspect: 4:3\nlang: de\n---\n\n# A\n';
-    const { meta, body } = readFrontMatter(text, "datei");
-    expect(meta).toMatchObject({ title: "Qiew – ein Viewer", author: "be spex", aspect: "4:3", lang: "de", unknown: [] });
-    expect(body.split("\n")).toHaveLength(text.split("\n").length);
-    expect(body).toBe("\n\n\n\n\n\n\n\n# A\n");
+  it("reads the global values and blanks its lines", () => {
+    const { meta, body } = readFrontMatter("---\nmarp: true\ntitle: \"Vortrag: Teil 1\"\nsize: 4:3\nlang: de\ntheme: shoqe-line\n---\n# A\n", "datei");
+    expect(meta).toMatchObject({ title: "Vortrag: Teil 1", size: "4:3", lang: "de", theme: "shoqe-line", invalid: [] });
+    expect(body).toBe("\n\n\n\n\n\n\n# A\n");
   });
 
-  it("uses the file name and the defaults without front matter", () => {
-    const { meta, body } = readFrontMatter("# A\n\n---\n\nB\n", "vortrag");
-    expect(meta).toMatchObject({ title: "vortrag", aspect: "16:9", header: null, footer: DEFAULT_FOOTER });
-    expect(body).toBe("# A\n\n---\n\nB\n");
+  it("has Marp's defaults and the file's name for a missing title", () => {
+    const { meta, directives } = readFrontMatter("# A\n", "datei");
+    expect(meta).toMatchObject({ title: "datei", size: "16:9", theme: "shoqe" });
+    expect(directives).toEqual([]);
   });
 
-  it("is no front matter when it is not closed", () => {
-    expect(readFrontMatter("---\ntitle: x\n\n# A").body).toBe("---\ntitle: x\n\n# A");
+  it("hands slide directives on and passes over unknown keys and nesting", () => {
+    const { meta, directives } = readFrontMatter("---\nheader: Kopf\n_class: lead\nfoo: bar\nstyle: |\n  section { color: red }\n---\n");
+    expect(directives).toEqual([
+      ["header", "Kopf"],
+      ["_class", "lead"],
+    ]);
+    expect(meta.invalid).toEqual([]);
   });
 
-  it("notes keys and values it does not know", () => {
-    const { meta } = readFrontMatter("---\ntheme: dark\naspect: 21:9\nfoo\n---\n");
-    expect(meta.unknown).toEqual(["theme", "aspect: 21:9", "foo"]);
-    expect(meta.aspect).toBe("16:9");
+  it("notes a size it does not know, and takes other themes as its own", () => {
+    expect(readFrontMatter("---\nsize: 21:9\n---\n").meta.invalid).toEqual(["size: 21:9"]);
+    expect(readFrontMatter("---\ntheme: gaia\n---\n").meta.theme).toBe("shoqe");
+    expect(readFrontMatter("---\ntheme: plain\n---\n").meta.theme).toBe("plain");
   });
 
-  it("reads header and footer, `none` switches them off", () => {
-    const { meta } = readFrontMatter('---\nheader: Qiew Suite\nfooter: none\n---\n');
-    expect(meta.header).toEqual(["Qiew Suite", "", ""]);
-    expect(meta.footer).toBeNull();
+  it("needs a closing line", () => {
+    const text = "---\ntitle: X\n\n# A\n";
+    expect(readFrontMatter(text).body).toBe(text);
   });
 });
 
-describe("header and footer", () => {
-  it("has three fields at ` | `, a value without one stands left", () => {
-    expect(parseBar("{author} | {title} | {n} / {total}")).toEqual(["{author}", "{title}", "{n} / {total}"]);
-    expect(parseBar("links")).toEqual(["links", "", ""]);
-    expect(parseBar(" | Mitte")).toEqual(["", "Mitte", ""]);
-    expect(parseBar("| | rechts")).toEqual(["", "", "rechts"]);
-    expect(parseBar("a \\| b | c")).toEqual(["a | b", "c", ""]);
-    expect(parseBar("none")).toBeNull();
-    expect(parseBar("")).toBeNull();
+describe("directive comments", () => {
+  it("reads `key: value` lines, and nothing else", () => {
+    expect(parsePairs(" _footer: \"\" ")).toEqual([["_footer", ""]]);
+    expect(parsePairs("\nheader: A\npaginate: true\n")).toEqual([
+      ["header", "A"],
+      ["paginate", "true"],
+    ]);
+    expect(parsePairs("Hier kurz erzählen.")).toBeNull();
+    expect(parsePairs("http://x")).toBeNull();
   });
 
-  it("fills the placeholders", () => {
-    const values = { title: "T", author: "A", date: "D", n: 3, total: 12 };
-    expect(fill("{author} – {title}, {date}: {n} / {total} {other}", values)).toBe("A – T, D: 3 / 12 {other}");
+  it("knows Marp's directives", () => {
+    expect(["paginate", "_class", "backgroundColor", "theme", "headingDivider"].every(isDirective)).toBe(true);
+    expect(isDirective("layout")).toBe(false);
   });
 });

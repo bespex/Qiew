@@ -24,16 +24,9 @@ Ergebnis: Präsentationen werden in Folien geteilt und mit Layouts, Kopf- und Fu
 
 ## E3b: Marp-kompatibles Format und Gestaltung
 
-Status: in Arbeit
+Status: erledigt
 
-Ziel: Shoqe liest das Format wie Marp, setzt Farbangaben um und gestaltet Folien ohne Farbangaben elegant, je Farbschema.
-
-Voraussetzung: E3
-
-- [ ] Shoqe: Format wie Marp
-- [ ] Shoqe: Gestaltung der Folien
-
-Prüfung: Tests mit Marp-Beispielen grün; Beispiel und Testpräsentationen in allen vier Farbschemata im gewählten Entwurf.
+Ergebnis: Shoqe liest Marps Format (Anweisungen mit Vererbung, Seitenzahlen, Klassen, Bilder, Farben, Notizen) und gestaltet die Folien je Farbschema.
 
 ## E4: Seitenleiste
 

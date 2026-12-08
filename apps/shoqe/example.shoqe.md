@@ -1,12 +1,19 @@
 ---
-shoqe: 1
+marp: true
 title: Shoqe
 author: be spex
-aspect: 16:9
+size: 16:9
 lang: de
+paginate: true
 header: Qiew Suite
-footer: "{author} | {title} | {n} / {total}"
+footer: "**be spex** · Shoqe"
 ---
+
+<!--
+_paginate: skip
+_header: ""
+_footer: ""
+-->
 
 # Shoqe
 ## Präsentationen aus Markdown – nur zum Zeigen
@@ -19,34 +26,38 @@ footer: "{author} | {title} | {n} / {total}"
 - eine Datei, Bilder daneben – fertig
 - Shoqe zeigt und spielt ab, mehr nicht
 
+<!-- Das Format ist das von Marp: dieselbe Datei läuft auch dort. -->
+
 ---
+
+<!-- _class: section -->
 
 # Aufbau
 
 ---
 
-<!-- layout: columns 45/55 -->
+<!-- _class: columns 45/55 -->
 
 ## Vom Text zur Folie
 
 ```mermaid
 flowchart TD
   A[".shoqe.md"] --> B[in Folien teilen]
-  B --> C[Layouts anwenden]
+  B --> C[Anweisungen anwenden]
   C --> D[skalieren]
 ```
 
 <!-- column -->
 
 1. Front Matter lesen
-2. An `---` in Folien teilen
+2. An Trennlinien in Folien teilen
 3. Anweisungen der Folie anwenden
 4. Auf Fenster oder Beamer skalieren
 
 ---
 
-<!-- layout: center -->
-<!-- footer: none -->
+<!-- _class: lead -->
+<!-- _footer: "" -->
 
 > Ein Betrachter bleibt ein Betrachter.
 

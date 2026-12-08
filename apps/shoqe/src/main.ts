@@ -21,7 +21,7 @@ import { onDiagramThemeChange } from "@qiew/frame/mermaid";
 import { openInitial } from "@qiew/frame/reveal";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
 import { type Deck, buildDeck, slideAt } from "./deck";
-import { renderSlides, resolveImages } from "./slides";
+import { markDark, renderSlides, resolveImages } from "./slides";
 import { createStage } from "./stage";
 
 setApp("shoqe");
@@ -58,8 +58,8 @@ const fileName = (path: string) => path.split(/[\\/]/).pop()!.replace(/\.shoqe(\
 /** What the window says about the slide shown: hints the audience never sees (full screen). */
 function showMarks() {
   const slide = deck?.slides[index];
-  const notes = [...(slide?.unknown ?? []).map((u) => `unbekannte Anweisung: ${u}`)];
-  if (index === 0) notes.unshift(...(deck?.meta.unknown ?? []).map((u) => `unbekannt im Front Matter: ${u}`));
+  const notes = (slide?.invalid ?? []).map((u) => `ungültige Anweisung: ${u}`);
+  if (index === 0) notes.unshift(...(deck?.meta.invalid ?? []).map((u) => `ungültige Angabe: ${u}`));
   if (stage.overflows(index)) notes.push("Folie läuft über");
   marks.hidden = !notes.length;
   marks.innerHTML = "";
@@ -93,7 +93,7 @@ function render(keep: boolean) {
   if (!keep) diagrams.reset();
   deck = buildDeck(md, current.content, fileName(current.path));
   renderSlides(md, deck, deckEl);
-  stage.setAspect(deck.meta.aspect);
+  stage.setSize(deck.meta.size);
   empty.hidden = true;
   stageEl.hidden = false;
   go(keep ? sameSlide(before, deck) : 0);
@@ -165,6 +165,10 @@ deckEl.addEventListener("click", (e) => {
   const href = a.getAttribute("href") ?? "";
   if (/^(https?:|mailto:)/i.test(href)) void openUrl(href);
 });
+
+// Dark or light slides follow the colour scheme (the band of header and footer, the text on a background colour).
+new MutationObserver(() => markDark(deckEl)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-view"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => markDark(deckEl));
 
 onDiagramThemeChange(() => {
   diagrams.reset();
