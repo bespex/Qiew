@@ -156,6 +156,7 @@ pub fn run() {
             qiew_frame::launch::take_line,
             qiew_frame::siblings::has_viewer,
             qiew_frame::siblings::open_in_viewer,
+            qiew_frame::siblings::open_link,
             md_annotate::read_document,
             md_annotate::save_annotated
         ])

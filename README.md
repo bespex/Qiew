@@ -104,7 +104,7 @@ The frame is what makes a new viewer cheap:
 Every viewer understands the same command line, so a script or another program can drive it:
 
 ```sh
-<app> [<file> | -] [--line <n>] [--geometry <W>x<H>+<X>+<Y>] [--reuse]
+<app> [<file> | -] [--line <n>] [--anchor <id>] [--geometry <W>x<H>+<X>+<Y>] [--reuse]
 ```
 
 | | |
@@ -112,6 +112,7 @@ Every viewer understands the same command line, so a script or another program c
 | `<file>` | the file to show |
 | `-` | read the document from standard input: `git diff \| dirq -`, `curl -s … \| jayq -` |
 | `--line <n>` | show that line of the file and mark it for a moment. Xaq and Jayq re-indent, so they find the line by what it says; Marq shows the block that holds it; Trisq has no lines to show. |
+| `--anchor <id>` | Marq: show the heading with that id, as a link `file.md#id` names it (`marq notes.md --anchor setup`). Shoqe uses it to open a linked Markdown file in Marq; other viewers ignore it. |
 | `--geometry` | place the window: content size and position in physical pixels; either part may be left out (`900x700`, `+40+60`) |
 | `--annotate` | Marq and Hyqe: allow comments on the blocks of this file, or the elements of this page (`<!-- @ai: … -->`); they write them into the file and change nothing else (Dirq sends them instead, see below). It holds for this call and this file: a file handed over again without it, or opened by a link, is read-only. |
 | `--reuse` | hand the file to a window that was started with `--reuse` before, if one is open, instead of opening another; it comes to the front. Windows started without it are left alone. `<app> --reuse --line 40` shows a line of the file that window already has. |

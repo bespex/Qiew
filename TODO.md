@@ -1,6 +1,6 @@
 # TODO
 
-<!-- Nächste Kennungen: T16, I1. -->
+<!-- Nächste Kennungen: T17, I1. -->
 
 Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen betrifft ein Eintrag den gemeinsamen Rahmen (`crates/frame`, `packages/frame`).
 
@@ -12,6 +12,9 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - Zwei Fassungen eines Patches vergleichen („Was hat sich seit meinem letzten Review am Vorschlag geändert?“). Braucht zuerst ein Konzept, auch für CodeDeck: wann ein Stand als gesehen gilt und wogegen verglichen wird. Vorher prüfen, ob das Aufblitzen beim Live-Review schon genügt; dann entfällt es.
 
 ## Aufgaben
+- [~] T16 Shoqe und Marq: Links auf Markdown-Dateien mit Sprungmarke
+  - Warum: Eine Präsentation verweist auf ausführliche Notizen (`[Details](a.md#a1-auftrag)`); Shoqe öffnete solche Links nicht, Marq verlor die Sprungmarke.
+  - Fertig, wenn: ein Klick in Shoqe die Datei in Marq an der Überschrift öffnet (ohne Marq oder bei anderen Dateien im Programm des Desktops), Marq Links `datei.md#kennung` folgt und Zurück an die Stelle des Klicks führt; Patch-Release von Marq und Shoqe.
 - [ ] T3 Übergabe nur an ein laufendes Fenster
   - Eine Option (etwa `--if-running`), mit der `--reuse` das Dokument nur übergibt, wenn schon ein Fenster läuft, und sonst nichts öffnet. Damit kann CodeDeck eine laufende Runde fortlaufend nachschicken, ohne ein geschlossenes Fenster wieder aufzumachen (Voraussetzung für „Dirq: Live in Dirq“).
 - [ ] T4 Seitenleiste im Rahmen

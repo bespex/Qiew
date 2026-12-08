@@ -106,6 +106,10 @@ Markdown file it is given, Marp presentations included.
 - **Images and diagrams** – paths relative to the file, also `../`; ```` ```mermaid ```` blocks drawn like in Marq
   and Maiqe (a button opens the diagram in Maiqe); formulas with KaTeX. A missing image shows its path.
 - **Live reload** – follows the file and stays on the slide you are looking at.
+- **Links to your notes** – a link to a Markdown file beside the presentation (`[Details](notes.md#setup)`, also in
+  header and footer) opens it in Marq at that heading, in a window of its own; without Marq, and for other files
+  (PDF, images), in the program your desktop opens them with. Web links go to your browser. Programs are never
+  started.
 - **Comments for an assistant** – with `--annotate`, as in Marq: point at a block and click the "+" in the slide's
   margin (or Ctrl+Alt+M), pick `@ai`, `@me` or `@you`, write, Ctrl+Enter. Shoqe writes `<!-- @ai: … -->` before the
   block and changes nothing else; the slides stay as they were. Marks in the margin show the comments, F7 goes to the

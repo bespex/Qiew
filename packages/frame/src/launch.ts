@@ -1,6 +1,6 @@
 /**
  * What the command line asked for beyond the file: `--line <n>` shows that
- * line once the file is open (also when a running viewer is handed a file,
+ * line once the file is open, `--anchor <id>` a heading (also when a running viewer is handed a file,
  * see the backend's `qiew_frame::launch`). How a line is found is up to the
  * view; the helpers here cover text and elements.
  */
@@ -29,6 +29,15 @@ export async function revealLaunchLine(reveal: (line: number) => void) {
 }
 
 /**
+ * Calls `reveal` with the heading to show (`--anchor`, the id a link `file.md#id` names), if one
+ * was asked for: like `revealLaunchLine`, after a file has been opened and rendered. Handed out once.
+ */
+export async function revealLaunchAnchor(reveal: (id: string) => void) {
+  const id = await invoke<string | null>("take_anchor").catch(() => null);
+  if (id) reveal(id);
+}
+
+/**
  * What the call that opened the current document named it (`--id`), or null. Ask once per
  * document opened; each `--reuse` call replaces it.
  */
@@ -48,6 +57,16 @@ export function onRevealRequest(reveal: (line: number) => void) {
 /** Scrolls to an element and marks it for a moment. */
 export function revealElement(el: Element) {
   scrollTo(el.getBoundingClientRect());
+  el.classList.add("launch-line");
+  setTimeout(() => el.classList.remove("launch-line"), MARK_MS);
+}
+
+/**
+ * Puts a heading at the top of the view and marks it for a moment: it starts a section, what is
+ * above it belongs to the one before. The app's `scroll-margin-top` keeps it below the toolbar.
+ */
+export function revealHeading(el: Element) {
+  el.scrollIntoView({ block: "start" });
   el.classList.add("launch-line");
   setTimeout(() => el.classList.remove("launch-line"), MARK_MS);
 }

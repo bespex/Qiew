@@ -3,13 +3,15 @@
 //! viewer knowing about it.
 //!
 //! ```text
-//! <app> [<file> | -] [--line <n>] [--geometry <W>x<H>+<X>+<Y>] [--reuse] [--annotate] [--id <text>] [--repo <path>] [--file <part>]
+//! <app> [<file> | -] [--line <n>] [--anchor <id>] [--geometry <W>x<H>+<X>+<Y>] [--reuse] [--annotate] [--id <text>] [--repo <path>] [--file <part>]
 //! ```
 //!
 //! - `-` reads the document from standard input (`git diff | dirq -`). It is
 //!   kept as a file of the app's own in the runtime directory, removed when
 //!   the window is closed.
 //! - `--line` shows that line of the file once it is open.
+//! - `--anchor` shows the heading with that id once the file is open (Marq: the id a link
+//!   `file.md#id` names). An app without headings ignores it.
 //! - `--geometry` places the window: content size and position in physical
 //!   pixels, either part may be left out (`900x700`, `+40+60`).
 //! - `--reuse` hands the file to a window started with `--reuse` before, if
@@ -52,7 +54,7 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 use crate::AppInfo;
 
 /// Options that are followed by a value (which is therefore not the file).
-const WITH_VALUE: &[&str] = &["--line", "--geometry", "--export-html", "--id", "--repo", "--file"];
+const WITH_VALUE: &[&str] = &["--line", "--anchor", "--geometry", "--export-html", "--id", "--repo", "--file"];
 
 /// Where a window is to be: content size and position in physical pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -92,6 +94,8 @@ pub struct Launch {
     /// The file to show; `-` has been replaced by the file standard input went to.
     pub file: Option<String>,
     pub line: Option<u32>,
+    /// The heading to show (`--anchor`).
+    pub anchor: Option<String>,
     pub placement: Option<Placement>,
     pub reuse: bool,
     pub annotate: bool,
@@ -110,6 +114,7 @@ impl Launch {
         while let Some(arg) = args.next() {
             match arg.as_str() {
                 "--line" => launch.line = args.next().and_then(|v| v.parse().ok()).filter(|n| *n > 0),
+                "--anchor" => launch.anchor = args.next().filter(|v| !v.is_empty()),
                 "--geometry" => launch.placement = args.next().and_then(|v| Placement::parse(&v)),
                 "--reuse" => launch.reuse = true,
                 "--annotate" => launch.annotate = true,
@@ -130,6 +135,8 @@ impl Launch {
 static LAUNCH: OnceLock<Launch> = OnceLock::new();
 /// The line to show in the file that is opened next.
 static LINE: Mutex<Option<u32>> = Mutex::new(None);
+/// The heading to show in the file that is opened next.
+static ANCHOR: Mutex<Option<String>> = Mutex::new(None);
 /// The id the call that opened the current document gave it (`--id`).
 static DOC_ID: Mutex<Option<String>> = Mutex::new(None);
 /// The part of it that call asked to show (`--file`).
@@ -216,6 +223,9 @@ struct Handover {
     file: Option<String>,
     line: Option<u32>,
     geometry: Option<(Option<(u32, u32)>, Option<(i32, i32)>)>,
+    /// Missing from older viewers: no heading.
+    #[serde(default)]
+    anchor: Option<String>,
     /// Missing from older viewers: read-only, as they were.
     #[serde(default)]
     annotate: bool,
@@ -314,6 +324,7 @@ pub(crate) fn init(info: &AppInfo) -> bool {
         let handover = Handover {
             file: launch.file.clone(),
             line: launch.line,
+            anchor: launch.anchor.clone(),
             geometry: launch
                 .placement
                 .map(|p| (p.size.map(|s| (s.width, s.height)), p.position.map(|p| (p.x, p.y)))),
@@ -338,6 +349,7 @@ pub(crate) fn init(info: &AppInfo) -> bool {
     *DOC_ID.lock().unwrap() = launch.id.clone();
     *DOC_FOCUS.lock().unwrap() = launch.focus.clone();
     *LINE.lock().unwrap() = launch.line;
+    *ANCHOR.lock().unwrap() = launch.anchor.clone();
     let _ = LAUNCH.set(launch);
     false
 }
@@ -366,6 +378,7 @@ pub(crate) fn listen(app: &AppHandle, info: &AppInfo) {
             }
             let Ok(handover) = serde_json::from_str::<Handover>(&message) else { continue };
             *LINE.lock().unwrap() = handover.line;
+            *ANCHOR.lock().unwrap() = handover.anchor.clone();
             *DOC_ID.lock().unwrap() = handover.id.clone();
             *DOC_FOCUS.lock().unwrap() = handover.focus.clone();
             // The grants of the call that sent it, not those of the call that started this window
@@ -433,6 +446,12 @@ pub fn take_line() -> Option<u32> {
     LINE.lock().unwrap().take()
 }
 
+/// The heading to show in the file just opened (`--anchor`), once.
+#[tauri::command]
+pub fn take_anchor() -> Option<String> {
+    ANCHOR.lock().unwrap().take()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -462,6 +481,15 @@ mod tests {
         assert_eq!(launch(&["--annotate", "a.md"]).file.as_deref(), Some("a.md"));
         assert!(launch(&["-", "--reuse", "--annotate", "--annotate"]).annotate);
         assert!(launch(&["--line", "3", "--annotate"]).annotate);
+    }
+
+    #[test]
+    fn the_anchor_is_not_the_file() {
+        let l = launch(&["--anchor", "b2-docs-as-code", "b.md"]);
+        assert_eq!((l.file.as_deref(), l.anchor.as_deref()), (Some("b.md"), Some("b2-docs-as-code")));
+        assert_eq!(launch(&["b.md", "--anchor", "a3-fachliches-konzepte-einschätzung"]).anchor.as_deref(), Some("a3-fachliches-konzepte-einschätzung"));
+        assert_eq!(launch(&["b.md", "--anchor", ""]).anchor, None);
+        assert_eq!(launch(&["b.md"]).anchor, None);
     }
 
     #[test]
@@ -528,10 +556,11 @@ mod tests {
         assert_eq!(old.id, None, "an older viewer names no document");
         let new: Handover = serde_json::from_str(r#"{"file":"a.patch","line":null,"geometry":null,"id":"round 7"}"#).unwrap();
         assert_eq!(new.id.as_deref(), Some("round 7"));
-        assert_eq!((old.codedeck_socket, old.repo, old.focus), (None, None, None));
+        assert_eq!((old.codedeck_socket, old.repo, old.focus, old.anchor), (None, None, None, None));
         let full = Handover {
             file: Some("/run/dirq/stdin-1.patch".into()),
             line: None,
+            anchor: Some("b2".into()),
             geometry: None,
             annotate: true,
             id: Some("x".into()),

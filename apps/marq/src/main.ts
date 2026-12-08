@@ -10,7 +10,7 @@ import { onDiagramThemeChange } from "@qiew/frame/mermaid";
 import { createDiagrams } from "@qiew/frame/diagrams";
 import { ABSOLUTE, createMarkdown, joinPath, resolveImages, sanitize, type LocalImage } from "@qiew/frame/markdown";
 import { drawMath, mathForExport } from "@qiew/frame/math";
-import { onRevealRequest, revealElement, revealLaunchLine } from "@qiew/frame/launch";
+import { onRevealRequest, revealElement, revealHeading, revealLaunchAnchor, revealLaunchLine } from "@qiew/frame/launch";
 import { openInitial } from "@qiew/frame/reveal";
 import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { effectiveView } from "@qiew/frame/views";
@@ -150,6 +150,17 @@ function revealLine(n: number) {
 }
 onRevealRequest(revealLine);
 
+/** The heading with the id `id`, as a link names it (`#id`, also percent-encoded). */
+function heading(id: string): HTMLElement | null {
+  let decoded = id;
+  try {
+    decoded = decodeURIComponent(id);
+  } catch {
+    // a lone % is part of the id
+  }
+  return document.getElementById(decoded);
+}
+
 function showMessage(text: string, isError = false) {
   article.hidden = true;
   updateToolbar(null, article);
@@ -165,7 +176,8 @@ function showMessage(text: string, isError = false) {
  * Navigation history. Every opened file becomes an entry in the webview's own
  * history (pushState), so the context menu's "Back", the mouse back button,
  * Alt+Left and the toolbar button all go the same way. Entries carry the
- * scroll position, kept up to date while reading.
+ * scroll position, kept up to date while reading. A link to a heading of the
+ * same file is an entry too, so Back leads to where it was clicked.
  */
 interface NavState {
   path: string;
@@ -175,11 +187,18 @@ interface NavState {
 history.scrollRestoration = "manual";
 let navIdx = 0;
 
+/** Notes where the page is now in its history entry, before leaving it. */
+function keepScroll() {
+  clearTimeout(scrollTimer);
+  if (history.state) history.replaceState({ ...history.state, scroll: window.scrollY }, "");
+}
+
 /**
  * Opens a file. "push" adds a history entry (links, drops), "replace" reuses
  * the current one (first file), "none" leaves history alone (Back/Forward).
+ * `anchor` is the heading to show (a link `file.md#id`).
  */
-async function open(path: string, mode: "push" | "replace" | "none" = "push", scroll = 0) {
+async function open(path: string, mode: "push" | "replace" | "none" = "push", scroll = 0, anchor = "") {
   try {
     const doc = await invoke<Doc>("open_file", { path });
     if (mode === "push" && history.state) {
@@ -192,7 +211,13 @@ async function open(path: string, mode: "push" | "replace" | "none" = "push", sc
     void updateSiblings(doc.path);
     render(doc, false);
     window.scrollTo(0, scroll);
+    const target = anchor && heading(anchor);
+    if (target) revealHeading(target);
     revealLaunchLine(revealLine);
+    revealLaunchAnchor((id) => {
+      const el = heading(id);
+      if (el) revealHeading(el);
+    });
   } catch (err) {
     current = null;
     showMessage(`Datei konnte nicht gelesen werden:\n${err}`, true);
@@ -204,7 +229,11 @@ window.addEventListener("popstate", (e) => {
   const st = e.state as NavState | null;
   if (!st?.path) return;
   navIdx = st.idx;
-  open(st.path, "none", st.scroll);
+  // Within the file (a link to a heading): only the place changes.
+  if (st.path === current?.path) {
+    window.scrollTo(0, st.scroll);
+    setBackEnabled(navIdx > 0);
+  } else open(st.path, "none", st.scroll);
 });
 
 let scrollTimer: number | undefined;
@@ -225,19 +254,30 @@ window.addEventListener("mouseup", (e) => {
   else if (e.button === 4) history.forward();
 });
 
-// Links: anchors scroll, web links go to the browser, relative .md files open here.
+// Links: anchors scroll, web links go to the browser, relative .md files open here, at the
+// heading they name (file.md#id).
 article.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("a");
   if (!a || !current) return;
   const href = a.getAttribute("href") ?? "";
   e.preventDefault();
   if (href.startsWith("#")) {
-    document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView();
+    const el = heading(href.slice(1));
+    if (!el || !history.state) return;
+    keepScroll();
+    navIdx++;
+    history.pushState({ ...history.state, idx: navIdx } satisfies NavState, "");
+    revealHeading(el);
+    keepScroll();
+    setBackEnabled(true);
   } else if (/^(https?:|mailto:)/i.test(href)) {
     openUrl(href);
   } else if (!ABSOLUTE.test(href)) {
-    const file = href.split("#")[0];
-    if (MD_EXT.test(file)) open(joinPath(current.dir, file));
+    const hash = href.indexOf("#");
+    const file = hash < 0 ? href : href.slice(0, hash);
+    if (!MD_EXT.test(file)) return;
+    keepScroll();
+    open(joinPath(current.dir, file), "push", 0, hash < 0 ? "" : href.slice(hash + 1));
   }
 });
 

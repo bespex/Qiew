@@ -15,7 +15,7 @@ import "./styles.css";
 import { setApp } from "@qiew/frame/app";
 import { createDiagrams } from "@qiew/frame/diagrams";
 import { onRevealRequest, revealLaunchLine } from "@qiew/frame/launch";
-import { createMarkdown } from "@qiew/frame/markdown";
+import { ABSOLUTE, createMarkdown } from "@qiew/frame/markdown";
 import { relocateBlock } from "@qiew/frame/md-annotate/annotate";
 import { initNotes, installNotes, resetNotes, restoreNotes } from "@qiew/frame/md-annotate/notes";
 import { drawMath } from "@qiew/frame/math";
@@ -192,13 +192,27 @@ document.addEventListener("keydown", (e) => {
   go(to[e.key]);
 });
 
-// Links: web links go to the browser; nothing else leaves the presentation.
+// Links: web links go to the browser; a relative link to a file opens it beside the presentation,
+// a Markdown file in Marq at the heading it names (file.md#id), anything else in the program the
+// desktop opens it with (backend: `open_link`).
 deckEl.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("a");
   if (!a) return;
   e.preventDefault();
   const href = a.getAttribute("href") ?? "";
   if (/^(https?:|mailto:)/i.test(href)) void openUrl(href);
+  else if (!ABSOLUTE.test(href) && !href.startsWith("#")) {
+    const hash = href.indexOf("#");
+    const link = hash < 0 ? href : href.slice(0, hash);
+    const anchor = hash < 0 ? null : href.slice(hash + 1);
+    let decoded = link;
+    try {
+      decoded = decodeURI(link);
+    } catch {
+      // a lone % is part of the name
+    }
+    invoke("open_link", { link: decoded, anchor }).catch((err) => console.error(err));
+  }
 });
 
 // Dark or light slides follow the colour scheme (the band of header and footer, the text on a background colour).

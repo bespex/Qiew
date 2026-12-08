@@ -67,8 +67,9 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   start; otherwise it floats over the page.
 - **Wide content** – the text keeps its reading column; tables, images and diagrams that do not fit break out of
   it, up to the window width. Ctrl+Shift+B switches the whole page to full width.
-- **Links work** – links to other Markdown files open in place, web links go to your browser, anchors jump
-  within the document.
+- **Links work** – links to other Markdown files open in place, at the heading they name (`notes.md#setup`);
+  web links go to your browser, anchors jump within the document. Back (Alt+←, mouse button) returns to where
+  you clicked, also after a jump within the document. `--anchor <id>` opens a file at a heading.
 - **Page through a folder** – where there are several Markdown files side by side, the toolbar shows
   "‹ 3 / 12 ›"; the arrows or ←/→ go to the previous or next one, in alphabetical order.
 - **Back and forward** – toolbar, context menu, Alt+←/→ or the mouse buttons take you back through the
