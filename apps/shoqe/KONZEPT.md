@@ -398,8 +398,8 @@ apps/shoqe/
 | **E2 Gerüst** | `apps/shoqe` startet, öffnet eine Datei, folgt ihr, MIME und Desktop-Eintrag | `shoqe example.shoqe.md`, Doppelklick im Dateimanager öffnet Shoqe |
 | **E3 Format und Darstellung** | `deck.ts` mit Tests, Layouts, Kopf- und Fußzeile, Bilder, Mermaid, Skalierung, Überlauf | Beispiel und Testpräsentationen sehen bei 1280 × 720, 1920 × 1080 und 4:3 gleich aus |
 | **E3b Marp-kompatibles Format** | Format wie Marp (Abschnitt 1), Farbanweisungen, Shoqes Gestaltung je Farbschema | Tests mit Marp-Beispielen; Entwurf der Gestaltung vom Nutzer gewählt und umgesetzt |
-| **E4 Seitenleiste** | Hülle von Marqs Gliederung (öffnen, anheften, merken) als Baustein im Rahmen; den Inhalt liefert die App | Marqs Gliederung unverändert, aber aus dem Rahmen |
-| **E5 Abspielen** | Tasten, Miniaturleiste, Vollbild, Schwarzbild, Live-Reload behält die Folie, `--line` | Vortrag mit Presenter durchspielen |
+| **E4 Seitenleiste** (verschoben auf nach 0.1.0, mit der Miniaturleiste) | Hülle von Marqs Gliederung (öffnen, anheften, merken) als Baustein im Rahmen; den Inhalt liefert die App | Marqs Gliederung unverändert, aber aus dem Rahmen |
+| **E5 Abspielen** | Tasten, Vollbild, Schwarzbild, Live-Reload behält die Folie, `--line` | Vortrag mit Presenter durchspielen |
 | **E6 Kommentieren** | `--annotate` wie Marq, Z9 | Tests Z1–Z9; von Hand wie die Prüfliste in `docs/ANNOTATE.md` |
 | **E7 Veröffentlichen** | README, `--help`, Bildschirmfotos, Release 0.1.0 | Tag `shoqe-v0.1.0` baut `.deb` und AppImage |
 

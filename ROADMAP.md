@@ -28,26 +28,15 @@ Status: erledigt
 
 Ergebnis: Shoqe liest Marps Format (Anweisungen mit Vererbung, Seitenzahlen, Klassen, Bilder, Farben, Notizen) und gestaltet die Folien je Farbschema.
 
-## E4: Seitenleiste
-
-Status: offen
-
-Ziel: Die Hülle von Marqs Gliederung ist ein anheftbarer Baustein im Rahmen, den Shoqe für die Miniaturleiste nutzt.
-
-- [ ] Seitenleiste im Rahmen
-
-Prüfung: Marqs Gliederung verhält sich unverändert und kommt aus dem Rahmen.
-
 ## E5: Abspielen
 
 Status: offen
 
-Ziel: Ein Vortrag lässt sich im Vollbild halten, mit Tastatur, Presenter und Miniaturleiste.
+Ziel: Ein Vortrag lässt sich im Vollbild halten, mit Tastatur und Presenter.
 
-Voraussetzung: E3b, E4
+Voraussetzung: E3b
 
-- [ ] Shoqe: Abspielen
-- [ ] Shoqe: Miniaturleiste
+- [ ] T11 Shoqe: Abspielen
 
 Prüfung: Vortrag mit einem Presenter durchgespielt.
 
@@ -59,7 +48,7 @@ Ziel: Mit `--annotate` lassen sich Kommentare auf den Folien schreiben wie in Ma
 
 Voraussetzung: E1, E3
 
-- [ ] Shoqe: Kommentieren
+- [ ] T13 Shoqe: Kommentieren
 
 Prüfung: Tests Z1–Z9 grün, Prüfliste aus `docs/ANNOTATE.md` von Hand durchlaufen.
 
@@ -71,10 +60,11 @@ Ziel: Shoqe 0.1.0 ist als `.deb` und AppImage erschienen und in der Suite einget
 
 Voraussetzung: E5, E6
 
-- [ ] Shoqe: Veröffentlichen
+- [ ] T14 Shoqe: Veröffentlichen
 
 Prüfung: Der Tag `shoqe-v0.1.0` baut `.deb` und AppImage.
 
 ## Später
 
+- E4 Seitenleiste: die Hülle von Marqs Gliederung als Baustein im Rahmen (T4), darauf die Miniaturleiste in Shoqe (T12).
 - Sprechernotizen und Referentenansicht, Export als PDF und HTML, Suche über alle Folien (siehe `apps/shoqe/KONZEPT.md`, Abschnitt 5).
