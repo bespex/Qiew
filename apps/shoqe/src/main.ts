@@ -1,23 +1,28 @@
 /*
- * Shoqe – presentations written in Markdown, shown slide by slide (KONZEPT.md). Groundwork: it opens
- * a file, follows it and shows it through the shared Markdown pipeline as one page; slides,
- * layouts and scaling follow (stage E3). Toolbar, colour schemes, the About box, the pipeline and
- * the diagrams come from the frame, the same as in Marq.
+ * Shoqe – presentations written in Markdown, shown slide by slide (KONZEPT.md). Putting it together:
+ * open and follow the file, build the deck (deck.ts), the slides (slides.ts) and the stage that
+ * scales them (stage.ts). Toolbar, colour schemes, the About box, the Markdown pipeline and the
+ * diagrams come from the frame, the same as in Marq.
+ *
+ * Going from slide to slide here is the bare minimum (arrows, Page keys, Home/End); playing a talk
+ * (full screen, presenter, numbers, the strip of slides) comes with stage E5.
  */
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import "./styles.css";
 import { setApp } from "@qiew/frame/app";
 import { createDiagrams } from "@qiew/frame/diagrams";
-import { plural } from "@qiew/frame/fragment";
-import { onRevealRequest, revealElement, revealLaunchLine } from "@qiew/frame/launch";
-import { createMarkdown, sanitize } from "@qiew/frame/markdown";
+import { onRevealRequest, revealLaunchLine } from "@qiew/frame/launch";
+import { createMarkdown } from "@qiew/frame/markdown";
 import { drawMath } from "@qiew/frame/math";
 import { onDiagramThemeChange } from "@qiew/frame/mermaid";
 import { openInitial } from "@qiew/frame/reveal";
-import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
+import { type Deck, buildDeck, slideAt } from "./deck";
+import { renderSlides, resolveImages } from "./slides";
+import { createStage } from "./stage";
 
 setApp("shoqe");
 initToolbar();
@@ -37,51 +42,81 @@ const MD_EXT = /\.(shoqe|md|markdown|mdown|mkd)$/i;
 
 const md = createMarkdown();
 const empty = document.getElementById("empty")!;
-const page = document.getElementById("doc")!;
+const stageEl = document.getElementById("stage")!;
+const deckEl = document.getElementById("deck")!;
+const marks = document.getElementById("marks")!;
+
 let current: Doc | null = null;
+let deck: Deck | null = null;
+let index = 0;
 
-const diagrams = createDiagrams(page, "shoqe", refreshSearch);
-initSearch(page);
+const stage = createStage(stageEl, deckEl, () => showMarks());
+const diagrams = createDiagrams(deckEl, "shoqe", () => stage.fit());
 
-/**
- * The text without its front matter (the block between `---` lines at the very start), which is
- * not a slide. Its lines stay as empty lines, so line numbers stay those of the file. Reading what
- * it says comes with the slides (stage E3).
- */
-function withoutFrontMatter(text: string): string {
-  const lines = text.split("\n");
-  if (lines[0]?.replace(/^\uFEFF/, "").trim() !== "---") return text;
-  const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
-  if (end < 0) return text;
-  return lines.map((l, i) => (i <= end ? "" : l)).join("\n");
+const fileName = (path: string) => path.split(/[\\/]/).pop()!.replace(/\.shoqe(\.md)?$|\.(md|markdown|mdown|mkd)$/i, "");
+
+/** What the window says about the slide shown: hints the audience never sees (full screen). */
+function showMarks() {
+  const slide = deck?.slides[index];
+  const notes = [...(slide?.unknown ?? []).map((u) => `unbekannte Anweisung: ${u}`)];
+  if (index === 0) notes.unshift(...(deck?.meta.unknown ?? []).map((u) => `unbekannt im Front Matter: ${u}`));
+  if (stage.overflows(index)) notes.push("Folie läuft über");
+  marks.hidden = !notes.length;
+  marks.innerHTML = "";
+  for (const n of notes) {
+    const el = document.createElement("span");
+    el.textContent = n;
+    marks.append(el);
+  }
 }
 
-/** Slides so far: a line `---` that markdown-it reads as a rule (not in code, not a heading underline). */
-function countSlides(text: string): number {
-  const lines = text.split("\n");
-  const rules = md.parse(text, {}).filter((t) => t.type === "hr" && t.map && lines[t.map[0]].trim() === "---");
-  return text.trim() ? rules.length + 1 : 0;
+function go(i: number) {
+  if (!deck) return;
+  index = Math.max(0, Math.min(deck.slides.length - 1, i));
+  stage.show(index);
+  const title = deck.slides[index].title;
+  updateToolbar(current?.content ?? null, `${index + 1} / ${deck.slides.length}${title ? ` · ${title}` : ""}`);
+  showMarks();
 }
 
-function render(keepScroll: boolean) {
+/** After a reload: the slide shown before, found again by its title, else by its number. */
+function sameSlide(before: Deck | null, now: Deck): number {
+  const title = before?.slides[index]?.title;
+  if (!title) return index;
+  const hits = now.slides.map((s, i) => (s.title === title ? i : -1)).filter((i) => i >= 0);
+  return hits.length ? hits.reduce((a, b) => (Math.abs(b - index) < Math.abs(a - index) ? b : a)) : index;
+}
+
+function render(keep: boolean) {
   if (!current) return;
-  const scroll = keepScroll ? window.scrollY : 0;
-  if (!keepScroll) diagrams.reset();
-  const body = withoutFrontMatter(current.content);
-  page.innerHTML = sanitize(md.render(body));
+  const before = deck;
+  if (!keep) diagrams.reset();
+  deck = buildDeck(md, current.content, fileName(current.path));
+  renderSlides(md, deck, deckEl);
+  stage.setAspect(deck.meta.aspect);
   empty.hidden = true;
-  page.hidden = false;
-  updateToolbar(current.content, plural(countSlides(body), "Slide"));
-  window.scrollTo(0, scroll);
-  refreshSearch();
+  stageEl.hidden = false;
+  go(keep ? sameSlide(before, deck) : 0);
+  stage.fit();
+
+  // What comes later: images, diagrams, formulas and fonts change the room text needs.
+  const doc = current;
+  resolveImages(deckEl, doc.dir)
+    .then(() => {
+      deckEl.querySelectorAll("img").forEach((img) => {
+        if (!img.complete) img.addEventListener("load", () => stage.fit(img.closest<HTMLElement>(".slide")!), { once: true });
+      });
+      stage.fit();
+    })
+    .catch((err) => console.error(err));
   void diagrams.draw();
-  drawMath(page).then((any) => any && refreshSearch()).catch((err) => console.error(err));
+  drawMath(deckEl).then((any) => any && stage.fit()).catch((err) => console.error(err));
+  document.fonts.ready.then(() => stage.fit());
 }
 
 function showMessage(text: string, isError = false) {
-  page.hidden = true;
+  stageEl.hidden = true;
   updateToolbar(null, "");
-  closeSearch();
   empty.hidden = false;
   empty.textContent = text;
   empty.classList.toggle("error", isError);
@@ -94,20 +129,42 @@ async function open(path: string) {
     revealLaunchLine(revealLine);
   } catch (err) {
     current = null;
+    deck = null;
     showMessage(`Datei konnte nicht gelesen werden:\n${err}`, true);
   }
 }
 
-/** Shows the block that holds line `n` of the file. */
+/** Line `n` of the file (from 1): the slide it belongs to. */
 function revealLine(n: number) {
-  let hit: Element | null = null;
-  for (const el of page.querySelectorAll("[data-line]")) {
-    if (Number(el.getAttribute("data-line")) > n) break;
-    hit = el;
-  }
-  if (hit) revealElement(hit);
+  if (deck) go(slideAt(deck, n - 1));
 }
 onRevealRequest(revealLine);
+
+document.addEventListener("keydown", (e) => {
+  if (!deck || e.ctrlKey || e.altKey || e.metaKey || document.activeElement instanceof HTMLInputElement) return;
+  const to: Record<string, number> = {
+    ArrowRight: index + 1,
+    PageDown: index + 1,
+    " ": index + 1,
+    ArrowLeft: index - 1,
+    PageUp: index - 1,
+    Backspace: index - 1,
+    Home: 0,
+    End: deck.slides.length - 1,
+  };
+  if (!(e.key in to) || (e.key === " " && e.shiftKey)) return;
+  e.preventDefault();
+  go(to[e.key]);
+});
+
+// Links: web links go to the browser; nothing else leaves the presentation.
+deckEl.addEventListener("click", (e) => {
+  const a = (e.target as Element).closest("a");
+  if (!a) return;
+  e.preventDefault();
+  const href = a.getAttribute("href") ?? "";
+  if (/^(https?:|mailto:)/i.test(href)) void openUrl(href);
+});
 
 onDiagramThemeChange(() => {
   diagrams.reset();

@@ -14,24 +14,7 @@
 
         </div>
         <div class="tb-center">
-          <button class="tb-find needs-doc" id="search-btn" hidden title="Search (Ctrl+F)" aria-label="Search">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="tb-search-icon"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" /></svg>
-            <span class="tb-stats" id="stats" hidden></span>
-          </button>
-          <div class="tb-search" id="search" role="search" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="tb-search-icon"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" /></svg>
-            <input id="search-input" type="text" placeholder="Search" aria-label="Search in document" spellcheck="false" autocomplete="off" />
-            <span class="tb-search-count" id="search-count" aria-live="polite"></span>
-            <button class="tb-btn small" id="search-prev" title="Previous match (↑, Shift+Enter)" aria-label="Previous match">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
-            </button>
-            <button class="tb-btn small" id="search-next" title="Next match (↓, Enter)" aria-label="Next match">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </button>
-            <button class="tb-btn small" id="search-close" title="Close (Esc)" aria-label="Close search">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
-            </button>
-          </div>
+          <span class="tb-stats" id="stats" hidden></span>
         </div>
         <div class="tb-group tb-right">
           <div class="tb-part" id="doc-tools" hidden>
@@ -47,6 +30,9 @@
       </div>
     </header>
     <div id="empty" class="empty">Drop Presentation Here</div>
-    <article id="doc" class="deck-page" hidden></article>
+    <main id="stage" hidden>
+      <div id="deck"></div>
+      <div id="marks" class="marks" aria-live="polite" hidden></div>
+    </main>
   </body>
 </html>

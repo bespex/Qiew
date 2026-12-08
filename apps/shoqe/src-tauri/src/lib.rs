@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use qiew_frame::md_annotate;
 use qiew_frame::{AppInfo, Viewer};
 use serde::Serialize;
-use tauri::{AppHandle, State, WebviewWindow};
+use tauri::{AppHandle, Manager, State, WebviewWindow};
 
 static INFO: AppInfo = AppInfo {
     name: "Shoqe",
@@ -72,6 +72,28 @@ fn open_file(path: String, app: AppHandle, window: WebviewWindow, viewer: State<
     Ok(doc)
 }
 
+/// The endings of the images a slide may show.
+const IMAGES: &[&str] = &["svg", "png", "jpg", "jpeg", "webp", "gif"];
+
+fn is_image(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| IMAGES.iter().any(|i| e.eq_ignore_ascii_case(i)))
+}
+
+/// The images the presentation names (paths resolved against its folder by the frontend): each one
+/// that exists and is an image is granted to the webview on its own, nothing else (not the folder,
+/// as in Marq). Answers its real path, or `None` if it is missing or no image.
+#[tauri::command]
+fn resolve_assets(paths: Vec<String>, app: AppHandle) -> Vec<Option<String>> {
+    paths
+        .iter()
+        .map(|p| {
+            let real = fs::canonicalize(p).ok().filter(|r| r.is_file() && is_image(r))?;
+            app.asset_protocol_scope().allow_file(&real).ok()?;
+            Some(real.to_string_lossy().into_owned())
+        })
+        .collect()
+}
+
 #[tauri::command]
 fn initial_file(viewer: State<'_, Viewer>) -> Option<String> {
     viewer.initial_file()
@@ -83,6 +105,19 @@ fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
     viewer.show(&window);
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grants_images_only() {
+        assert!(is_image(Path::new("/a/b.SVG")));
+        assert!(is_image(Path::new("/a/b.jpeg")));
+        assert!(!is_image(Path::new("/a/b.md")));
+        assert!(!is_image(Path::new("/a/png")));
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if qiew_frame::handle_cli(&INFO) {
@@ -90,6 +125,7 @@ pub fn run() {
     }
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -98,6 +134,7 @@ pub fn run() {
             open_file,
             initial_file,
             show_window,
+            resolve_assets,
             qiew_frame::about::about_info,
             qiew_frame::about::open_about_link,
             qiew_frame::launch::take_line,

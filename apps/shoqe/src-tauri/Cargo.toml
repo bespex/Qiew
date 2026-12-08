@@ -18,7 +18,8 @@ tauri-build = { workspace = true }
 
 [dependencies]
 qiew-frame = { path = "../../../crates/frame" }
-tauri = { workspace = true }
+tauri = { workspace = true, features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
 tauri-plugin-dialog = { workspace = true }
 tauri-plugin-updater = { workspace = true }
 tauri-plugin-clipboard-manager = { workspace = true }

@@ -31,11 +31,15 @@
         "default-src": "'self'",
         "script-src": "'self'",
         "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' data:",
+        "img-src": "'self' asset: http://asset.localhost https: data:",
         "font-src": "'self' data:",
         "connect-src": "ipc: http://ipc.localhost",
         "object-src": "'none'",
         "frame-src": "'none'"
+      },
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
       }
     }
   },

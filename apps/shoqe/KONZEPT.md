@@ -1,6 +1,6 @@
 # Shoqe: Konzept
 
-Stand 2026-12-08. **Abgestimmt, noch nichts gebaut.** Die Entscheidungen stehen in Abschnitt 6, die Etappen in
+Stand 2026-12-08. **Abgestimmt, im Bau.** Die Entscheidungen stehen in Abschnitt 6, die Etappen in
 `ROADMAP.md` im Hauptordner. Shoqe zeigt Präsentationen, die als Markdown-Text
 geschrieben sind, und spielt sie ab: Folie für Folie, im Fenster oder im Vollbild. Shoqe ist ein Viewer wie die anderen
 Qiew-Apps: Es liest nur, folgt der Datei und schreibt nie hinein. Einzige Ausnahme sind Kommentarzeilen mit
@@ -284,9 +284,9 @@ apps/shoqe/
 - `stage.ts` berechnet `s = min(Breite / 1600, Höhe / 900)` des verfügbaren Platzes (ResizeObserver) und skaliert die
   Folie zentriert, mit Rand in der Hintergrundfarbe. Im Fenster ist der Platz unter der Werkzeugleiste, im Vollbild der
   ganze Bildschirm.
-- **Wie skaliert wird**, prüft ein kurzer Versuch in WebKitGTK: CSS `zoom` (Text wird in Endgröße gesetzt, scharf;
-  `getBoundingClientRect` stimmt, was die Kommentarebene vereinfacht) oder `transform: scale()`. Empfehlung: `zoom`,
-  wenn es in WebKitGTK sauber läuft.
+- **Wie skaliert wird:** gebaut ist `transform: scale()` auf dem ganzen Deck (`stage.ts`). In WebKitGTK ist der Text
+  damit in allen Größen scharf, und die Folien behalten ihre logischen Maße, was das Messen des Überlaufs einfach
+  macht. Für die Kommentarebene (E6) ist zu bedenken, dass `getBoundingClientRect` die skalierten Maße liefert.
 - **Überlauf:** Passt der Inhalt nicht in die Folie, wird die Schrift dieser Folie schrittweise verkleinert, bis auf
   70 %. Reicht das nicht, wird der Rest abgeschnitten, und im Fenster erscheint eine Marke „Folie läuft über“. So bemerkt
   der Autor, ob Mensch oder KI, das Problem schon beim Schreiben (Live-Reload) und nicht erst beim Vortrag.

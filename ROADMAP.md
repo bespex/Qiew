@@ -12,29 +12,15 @@ Ergebnis: Markdown-Pipeline und Kommentar-Kern liegen einheitlich im Rahmen (`pa
 
 ## E2: Gerüst
 
-Status: in Arbeit
+Status: erledigt
 
-Ziel: `apps/shoqe` startet, öffnet eine Datei, folgt ihr und ist im Dateimanager zugeordnet.
-
-Voraussetzung: E1
-
-- [~] Shoqe: Gerüst
-
-Prüfung: `shoqe example.shoqe.md` öffnet die Datei; Doppelklick im Dateimanager öffnet Shoqe.
+Ergebnis: `apps/shoqe` öffnet Präsentationen, folgt ihnen und ist über den MIME-Typ `text/x-shoqe` im Dateimanager zugeordnet.
 
 ## E3: Format und Darstellung
 
-Status: offen
+Status: erledigt
 
-Ziel: Präsentationen werden in Folien geteilt und mit Layouts, Bildern und Diagrammen skaliert gezeigt.
-
-Voraussetzung: E2
-
-- [ ] Shoqe: Deck aus Markdown
-- [ ] Shoqe: Folien darstellen
-- [ ] Shoqe: Skalieren und Überlauf
-
-Prüfung: Beispiel und Testpräsentationen sehen bei 1280 × 720, 1920 × 1080 und 4:3 gleich aus.
+Ergebnis: Präsentationen werden in Folien geteilt und mit Layouts, Kopf- und Fußzeile, Bildern, Diagrammen und Formeln in fester logischer Größe skaliert gezeigt; Überlauf verkleinert die Schrift bis 70 % und wird sonst markiert.
 
 ## E4: Seitenleiste
 
