@@ -22,6 +22,19 @@ Status: erledigt
 
 Ergebnis: Präsentationen werden in Folien geteilt und mit Layouts, Kopf- und Fußzeile, Bildern, Diagrammen und Formeln in fester logischer Größe skaliert gezeigt; Überlauf verkleinert die Schrift bis 70 % und wird sonst markiert.
 
+## E3b: Marp-kompatibles Format und Gestaltung
+
+Status: in Arbeit
+
+Ziel: Shoqe liest das Format wie Marp, setzt Farbangaben um und gestaltet Folien ohne Farbangaben elegant, je Farbschema.
+
+Voraussetzung: E3
+
+- [ ] Shoqe: Format wie Marp
+- [ ] Shoqe: Gestaltung der Folien
+
+Prüfung: Tests mit Marp-Beispielen grün; Beispiel und Testpräsentationen in allen vier Farbschemata im gewählten Entwurf.
+
 ## E4: Seitenleiste
 
 Status: offen
@@ -38,7 +51,7 @@ Status: offen
 
 Ziel: Ein Vortrag lässt sich im Vollbild halten, mit Tastatur, Presenter und Miniaturleiste.
 
-Voraussetzung: E3, E4
+Voraussetzung: E3b, E4
 
 - [ ] Shoqe: Abspielen
 - [ ] Shoqe: Miniaturleiste

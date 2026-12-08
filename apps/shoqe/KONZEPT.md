@@ -15,36 +15,41 @@ Gesten), `docs/ANNOTATE.md` (Freigaben).
 
 ## 1. Format und Syntax
 
-### Grundsatz
+### Grundsatz: Marp-kompatibel
 
-Eine Shoqe-Datei ist **gewöhnliches Markdown**. Ohne Shoqe liest sie sich wie ein Dokument: auf GitHub, in jedem Editor
-und in Marq. Folien werden durch `---` getrennt. Alles Weitere steht im Front Matter oder in HTML-Kommentaren. Beides
-zeigt GitHub nicht an (das Front Matter als kleine Tabelle), und im Rohtext steht es am Rand der Folie, nicht im Text.
+Eine Shoqe-Datei ist **gewöhnliches Markdown** und folgt der Syntax von **Marp** (Marpit und marp-core), dem
+verbreitetsten offenen Werkzeug für Präsentationen aus Markdown. Einen förmlichen Standard gibt es nicht; Marp ist die
+Referenz (Entscheidung F12, 2026-12-08). Daraus folgen drei Regeln:
+
+1. **Wo Marp eine Schreibweise hat, gilt sie**, mit derselben Bedeutung. Keine eigenen Namen für dasselbe.
+2. **Eigenes nur, wo Marp nichts hat** (Spalten, Kapitelfolien), und so, dass Marp es ohne Schaden übergeht: als Klasse
+   oder als Kommentar.
+3. **Was unseren Regeln widerspricht, wird gelesen und übergangen:** Themes und eigenes CSS (`theme` außer `plain`,
+   `style`). Siehe F4.
+
+Ohne Shoqe liest sich die Datei wie ein Dokument (GitHub, Editor, Marq), in Marp und in der Marp-Vorschau von VS Code als
+Präsentation, dort nur ohne Spalten und ohne Shoqes Gestaltung.
 
 ### Dateiendung: `.shoqe.md`
 
-| | `.shoqe.md` (Vorschlag) | `.shoqe` |
-|---|---|---|
-| Editor, GitHub | Markdown-Hervorhebung und Vorschau ohne weiteres Zutun | Klartext, ohne Hervorhebung |
-| Marq | blättert hinein und zeigt die Datei als Dokument | sieht sie nicht |
-| Linux-Zuordnung | eigener MIME-Typ über das längere Glob-Muster (s. u.) | eigener MIME-Typ, einfach |
-
-Empfehlung: `.shoqe.md`. Zusätzlich wird `.shoqe` erkannt (gleicher MIME-Typ). Shoqe öffnet auch jede andere `.md`-Datei,
-die man ihm gibt (Ablegen, „Öffnen mit“). Sie wird dann an `---` in Folien geteilt.
+`.shoqe.md`, daneben `.shoqe` (gleicher MIME-Typ, F2). Shoqe öffnet auch jede andere Markdown-Datei, die man ihm gibt,
+also auch Marp-Präsentationen (`*.md` mit `marp: true`).
 
 ### Aufbau einer Datei
 
 ````markdown
 ---
-shoqe: 1
+marp: true
 title: Qiew – ein Viewer je Dateityp
 author: Bert Speckels
-date: 8. Dezember 2026
-aspect: 16:9
+size: 16:9
 lang: de
+paginate: true
 header: Qiew Suite
-footer: "{author} | {title} | {n} / {total}"
+footer: "**be spex** · Dezember 2026"
 ---
+
+<!-- _paginate: skip -->
 
 # Qiew
 ## Ein Viewer je Dateityp
@@ -57,21 +62,21 @@ footer: "{author} | {title} | {n} / {total}"
 - tun eine Sache
 - schreiben nie in die Datei
 
+<!-- Hier kurz die eigene Erfahrung erzählen. -->
+
 ---
 
-<!-- layout: image-left 45 -->
+![bg left:40%](bilder/schichten.svg)
 
 ## Aufbau
-
-![Schichten der Suite](bilder/schichten.svg)
 
 - **Rahmen**: Werkzeugleiste, Farbschemata, Suche
 - **App**: Parser und Darstellung
 
 ---
 
-<!-- layout: columns 40/60 -->
-<!-- footer: none -->
+<!-- _class: columns 40/60 -->
+<!-- _footer: "" -->
 
 ## Datenfluss
 
@@ -85,78 +90,126 @@ flowchart TD
 1. Datei lesen
 2. In Folien teilen
 3. Darstellen und skalieren
+
+---
+
+<!-- _class: invert lead -->
+
+# Danke
 ````
 
 ### Folien trennen
 
-- Eine Zeile, die nur `---` enthält, beginnt eine neue Folie. Wie in Markdown üblich steht davor eine **Leerzeile**.
-  Ohne sie wäre `Text` ↵ `---` eine Setext-Überschrift, und so bleibt es auch.
+- **Jede Trennlinie** beginnt eine neue Folie: `---`, `***`, `___`, `- - -` (wie Marp). Vor `---` steht eine
+  **Leerzeile**, sonst ist `Text` ↵ `---` eine Setext-Überschrift und bleibt es. `***` und `___` brauchen keine.
+- Nur Trennlinien auf oberster Ebene zählen, nicht in Listen, Zitaten oder Code (ergibt sich aus dem Teilen auf
+  Token-Ebene, Abschnitt 3).
 - Das Front Matter am Dateianfang ist keine Folie.
-- `***` und `___` bleiben gewöhnliche Trennlinien **innerhalb** einer Folie.
-- In Codeblöcken zählt `---` nicht. Das ergibt sich von selbst, weil auf Token-Ebene getrennt wird (Abschnitt 3).
 
-### Front Matter (optional)
+### Front Matter
 
-Flache Liste `schlüssel: wert`, Werte wahlweise in Anführungszeichen. Kein vollständiges YAML: Verschachtelung und Listen
-braucht das Format nicht.
+Flache Liste `schlüssel: wert` (die YAML-Teilmenge, die Präsentationen nutzen), Werte wahlweise in Anführungszeichen.
+Alle lokalen Anweisungen (unten) dürfen hier stehen; sie gelten dann als Vorgabe ab der ersten Folie.
 
-| Schlüssel | Bedeutung | Vorgabe |
+| Schlüssel | Bedeutung | Vorgabe | Herkunft |
+|---|---|---|---|
+| `marp` | `true` schaltet in VS Code die Marp-Vorschau ein; Shoqe braucht es nicht, empfohlen | – | Marp |
+| `size` | `16:9`, `4:3`; zusätzlich `16:10` | `16:9` | marp-core, `16:10` Shoqe |
+| `lang` | Sprache, für die Silbentrennung | Systemsprache | Marpit |
+| `theme` | `plain`: ohne Shoqes Gestaltung (Abschnitt „Aussehen“); jeder andere Name wird übergangen | Shoqes Gestaltung | Marpit, Wert `plain` Shoqe |
+| `title`, `author`, `date` | Fenstertitel, Übersicht, Metadaten | Dateiname, leer | Shoqe (Marp übergeht sie) |
+| `headingDivider`, `math`, `style` | gelesen und übergangen (später, Abschnitt 5) | – | Marpit, marp-core |
+
+### Anweisungen (Directives) wie Marp
+
+Als HTML-Kommentar `<!-- schlüssel: wert -->` irgendwo in der Folie, mehrere auch in einem Kommentar (je Zeile eine),
+oder im Front Matter. Wie in Marp gilt:
+
+- **Ohne Unterstrich** gilt eine Anweisung für **diese und alle folgenden Folien**, bis sie neu gesetzt wird.
+- **Mit Unterstrich** (`_class`, `_footer` …) gilt sie **nur für diese Folie** (Marp: „spot directive“).
+
+| Anweisung | Wirkung | Herkunft |
 |---|---|---|
-| `shoqe` | Version des Formats; macht die Datei auch ohne Endung als Präsentation erkennbar | `1` |
-| `title`, `author`, `date` | für Platzhalter, Fenstertitel und die Übersicht | Dateiname, leer |
-| `aspect` | `16:9`, `16:10` oder `4:3` | `16:9` |
-| `lang` | Sprache, für die Silbentrennung | Systemsprache |
-| `header` | Kopfzeile aller Folien | leer |
-| `footer` | Fußzeile aller Folien | `{n} / {total}` rechts |
+| `paginate` | Seitenzahl unten rechts: `true` zeigt und zählt, `false` verbirgt und zählt, `hold` zeigt ohne zu zählen, `skip` verbirgt ohne zu zählen | Marpit |
+| `header`, `footer` | Kopf- bzw. Fußzeile, ein Markdown-Text (fett, Code, Link, kleine Bilder wie ein Logo: `![h:24](logo.svg)`); `""` lässt sie weg | Marpit |
+| `class` | Klassen der Folie, durch Leerzeichen getrennt (Tabelle unten) | Marpit |
+| `backgroundColor`, `color` | Hintergrund- und Textfarbe der Folie (CSS-Farbe) | Marpit |
+| `backgroundImage`, `backgroundSize`, `backgroundPosition`, `backgroundRepeat` | Hintergrund als CSS-Wert (`url(…)`, Verlauf); Vorgaben `cover`, `center`, `no-repeat` | Marpit |
 
-**Kopf- und Fußzeile** haben drei Felder (links, Mitte, rechts), getrennt durch ` | `. Ein Wert ohne ` | ` steht links.
-`\|` ist ein wörtlicher Strich. Erlaubt sind Inline-Markdown (fett, Code, Link) und die Platzhalter `{title}`,
-`{author}`, `{date}`, `{n}` (Nummer der Folie) und `{total}` (Zahl der Folien).
+Werte werden geprüft: Farben und Hintergründe nur als CSS-Wert ohne `;`, `{`, `}` oder `expression`; Bildadressen wie
+alle Bilder (Abschnitt 3).
 
-### Anweisungen für eine Folie
+### Klassen
 
-HTML-Kommentare **am Anfang der Folie**, vor dem ersten Inhalt, je einer pro Zeile:
+| Klasse | Wirkung | Herkunft |
+|---|---|---|
+| `lead` | Inhalt mittig, für Titel, Zitat, Kernaussage | marp-core (Theme Gaia) |
+| `invert` | die Folie im Gegenstück des Farbschemas (hell ↔ dunkel) | marp-core |
+| `section` | Kapitelfolie; Alt+↑/↓ springt von einer zur nächsten | Shoqe |
+| `columns [40/60]` | Überschrift über die ganze Breite, darunter Spalten, getrennt durch `<!-- column -->`; Breiten in Prozent, auch drei (`30/30/40`), sonst gleich breit | Shoqe |
 
-| Anweisung | Wirkung |
+Andere Klassen werden übergangen. Ohne Klasse: Überschrift oben, Inhalt darunter. **Eine Folie nur aus Überschriften**
+wird als Titelfolie gezeigt; Titel- und Kapitelfolien kommen so ohne Anweisung aus.
+
+`<!-- column -->` ist für Marp ein gewöhnlicher Kommentar (dort eine leere Sprechernotiz) und schadet nicht.
+
+### Bilder wie Marp
+
+| Schreibweise | Wirkung |
 |---|---|
-| `<!-- layout: <name> [aufteilung] -->` | Layout dieser Folie (Tabelle unten) |
-| `<!-- header: <text> -->`, `<!-- header: none -->` | Kopfzeile nur für diese Folie ersetzen oder weglassen |
-| `<!-- footer: <text> -->`, `<!-- footer: none -->` | dasselbe für die Fußzeile |
-| `<!-- column -->` | im Layout `columns`: hier beginnt die nächste Spalte (steht im Text, nicht am Anfang) |
+| `![Alt](bild.png)` | Bild im Text; allein in einem Absatz füllt es den Platz, der bleibt, ohne verzerrt zu werden |
+| `![w:300px](…)`, `![h:200px](…)`, `![width:300px height:200px](…)` | feste Größe in Pixeln der Folie (CSS-Längen, nicht `vw`/`vh`) |
+| `![bg](…)` | Hintergrundbild über die ganze Folie; `cover` (Vorgabe), `contain` bzw. `fit`, `auto`, `50%` |
+| `![bg left](…)`, `![bg right:40%](…)` | Bild auf einer Seite über die volle Höhe, der Inhalt daneben; ohne Angabe die Hälfte |
 
-- Anweisungen beginnen nie mit `@`. So sind sie sicher von Kommentaren (`<!-- @ai: … -->`) zu unterscheiden.
-- Unbekannte Schlüssel oder Werte: Die Folie wird normal gezeigt. Im Fenster erscheint eine dezente Marke „unbekannte
-  Anweisung: …“, im Vollbild nichts.
-
-### Layouts
-
-| Name | Aussehen | Markup im Text |
-|---|---|---|
-| `default` | Überschrift oben, Inhalt darunter | keines |
-| `title` | alles zentriert, groß; ohne Kopf- und Fußzeile | keines |
-| `section` | Zwischentitel, zentriert; Alt+↑/↓ springt von einem zum nächsten | keines |
-| `center` | Inhalt mittig, z. B. ein Zitat oder eine Kernaussage | keines |
-| `columns [40/60]` | Überschrift über die ganze Breite, darunter Spalten; auch drei (`30/30/40`) | `<!-- column -->` zwischen den Spalten |
-| `image-left [45]`, `image-right [45]` | erstes Bild oder Diagramm der Folie in einer eigenen Spalte über die volle Höhe, Überschrift und Text daneben; die Zahl ist die Breite des Bildes in Prozent | keines |
-
-**Ohne `layout`** gilt `default`. Besteht eine Folie nur aus Überschriften, wird sie wie `title` gezeigt. So kommen
-Titel- und Kapitelfolien ganz ohne Anweisung aus.
-
-### Bilder und Diagramme
-
-- `![Alt-Text](bilder/a.svg)`: Der Pfad ist relativ zur Präsentationsdatei, auch mit `../`. Absolute Pfade (`/…`) und
-  `https:` gehen ebenfalls. Gezeigt werden SVG, PNG, JPG, WebP und GIF.
-- Ein Bild füllt seinen Platz, ohne verzerrt zu werden: Es wird so groß wie möglich, ohne über den Rand der Folie oder
-  seiner Spalte hinauszugehen. Größenangaben im Text braucht es für Version 1 nicht.
-- ```` ```mermaid ````-Blöcke werden mit derselben Zeichnung wie in Marq und Maiqe gezeichnet (`@qiew/frame/mermaid`)
-  und wie Bilder eingepasst. Im Fenster öffnet ein Knopf am Diagramm die Datei in Maiqe, an genau diesem Diagramm.
+- Pfade relativ zur Präsentationsdatei, auch mit `../`; absolute Pfade und `https:` gehen ebenfalls. SVG, PNG, JPG,
+  WebP, GIF. Ein fehlendes Bild zeigt einen Rahmen mit dem Pfad.
+- Version 1 zeigt je Folie ein Hintergrundbild und ein Seitenbild (Marp ohne „advanced backgrounds“ ebenso); Filter
+  (`![blur sepia](…)`) werden übergangen.
+- ```` ```mermaid ````-Blöcke zeichnet dieselbe Zeichnung wie in Marq und Maiqe; sie werden wie Bilder eingepasst. Ein
+  Diagramm neben dem Text steht in einer Spalte (`columns`); `![bg left]` nimmt nur Bilddateien, wie in Marp.
 - `<picture>` mit eigenem Bild für das dunkle Schema geht wie in Marq.
-- Ein fehlendes Bild zeigt einen Rahmen mit dem Pfad, damit man es bemerkt.
+
+### Sprechernotizen wie Marp
+
+**Jeder HTML-Kommentar, der keine Anweisung ist**, ist eine Notiz zu seiner Folie (Marpit). Ausgenommen sind Kommentare
+für die KI und den Nutzer (`<!-- @ai: … -->`, `@me`, `@you`, Abschnitt 3) und `<!-- column -->`. Version 1 blendet
+Notizen aus; die Referentenansicht (Abschnitt 5) zeigt sie. Weil ein beliebiger Kommentar eine Notiz sein darf, meldet
+Shoqe unbekannte Schlüssel nicht; nur ungültige Werte bekannter Anweisungen (`size: 21:9`) bekommen im Fenster eine
+dezente Marke.
+
+### Aussehen
+
+Ohne jede Farbangabe sieht eine Präsentation **fertig gestaltet** aus. Shoqe leitet die Gestaltung aus den drei Farben
+des Farbschemas ab, das der Nutzer gewählt hat (Hintergrund, Schrift, Akzent), für hell, dunkel, Sepia, Nord und jedes
+spätere Schema (F13, gewählt aus den Entwürfen in `.scratch/shoqe-look/`, Variante A2c mit heller Titelfolie):
+
+- **Inhaltsfolien** im Grundton des Schemas, oben eine schmale Akzentlinie über die ganze Breite, vor `h2` eine kleine
+  Marke in der Akzentfarbe, Aufzählungszeichen und Nummern in der Akzentfarbe.
+- **Kopf- und Fußzeile** als Band über die ganze Breite, im Ton der Folie, nur etwas dunkler, mit einem leichten
+  Schatten zum Inhalt hin. Schrift klein und gedämpft, die Seitenzahl in der Akzentfarbe.
+- **Titelfolie** (eine Folie nur aus Überschriften, oder `lead`): zart in der Akzentfarbe getönt, der Titel in der
+  Akzentfarbe, Untertitel in der Schriftfarbe.
+- **Kapitelfolie** (`section`): etwas kräftiger getönt, eine kleine Kapitelnummer in der Akzentfarbe über dem Titel.
+- Tauglich für Beamer: keine Verläufe über die Fläche, Kontrast nach WCAG AA.
+
+`theme` wählt die Variante (in Marp wählt `theme` die Gestaltung eines Vortrags):
+
+| `theme:` | Wirkung |
+|---|---|
+| fehlt, `shoqe` | Gestaltung wie oben |
+| `shoqe-line` | Kopf- und Fußzeile ohne Band, nur mit Haarlinie innerhalb der Ränder (Entwurf A1) |
+| `plain` | ohne Gestaltung: Farben des Schemas, keine Linien, Bänder, Tönungen |
+| anderer Name | übergangen, wie fehlt |
+
+Die Angaben der Präsentation (`backgroundColor`, `color`, Hintergründe, `invert`) setzen nur die Farben der Folie und
+gehen der Gestaltung vor; Band und Linie leiten sich dann aus diesen Farben ab. Fehlt die Textfarbe, wählt Shoqe sie
+nach dem Kontrast zum Hintergrund (F4).
 
 ### Was im Format absichtlich fehlt
 
-Übergänge, Animationen, Folien-CSS im Text, Positionsangaben in Pixeln. Was Version 1 nicht hat, aber vorgesehen ist,
-steht in Abschnitt 5.
+Themes und eigenes CSS (`theme`, `style`), Übergänge, Animationen, Positionsangaben. Was Version 1 nicht hat, aber
+vorgesehen ist, steht in Abschnitt 5.
 
 ---
 
@@ -206,7 +259,7 @@ Prüfung: Marqs Tests bleiben grün, und Marq verhält sich unverändert (Patch-
 | Alt+←/→ | zurück/vor durch geöffnete Links | entfällt in Version 1 (Links auf andere Präsentationen sind selten) |
 | Alt+↑/↓ | nächste/vorige Überschrift | nächste/vorige Kapitelfolie (`section`) |
 | Strg+Umschalt+O | Gliederung | Miniaturleiste (beides nutzt die Seitenleiste des Rahmens) |
-| Farbschema | wählt der Nutzer | wählt der Nutzer; eine Präsentation legt keines fest (F4) |
+| Farbschema | wählt der Nutzer | wählt der Nutzer; Shoqe gestaltet die Folien passend dazu, eine Präsentation darf Farben setzen (F4) |
 | Kommentare im Vollbild | – | unsichtbar: Beim Vortrag sieht das Publikum keine Marken |
 
 ### Tasten (Vorschlag, gehört in `packages/frame/src/keys.ts`)
@@ -236,7 +289,7 @@ apps/shoqe/
   index.html
   src/main.ts          Öffnen, Live-Reload, Werkzeugleiste, Zusammenbau
   src/deck.ts          reine Funktionen: Text → Deck (Front Matter, Folien, Anweisungen, Spalten); Tests
-  src/frontmatter.ts   flaches Front Matter lesen, Platzhalter einsetzen; Tests
+  src/frontmatter.ts   flaches Front Matter lesen; Tests
   src/slides.ts        Deck → DOM der Folien (Layouts, Kopf/Fuß, Bilder, Mermaid)
   src/stage.ts         Skalieren, Einpassen, Überlauf, Vollbild, Schwarzbild
   src/nav.ts           aktuelle Folie, Tasten, Sprung zu Zeile n
@@ -256,12 +309,13 @@ apps/shoqe/
 2. **Front Matter abtrennen** (`frontmatter.ts`): Die Zeilen werden gezählt, damit die Zeilennummern der Folien die der
    Datei bleiben.
 3. **Einmal parsen, auf Token-Ebene teilen** (`deck.ts`): markdown-it parst den ganzen Text einmal. Eine Folie endet an
-   einem `hr`-Token, dessen Quellzeile genau `---` ist. Das bringt drei Dinge von selbst mit: `---` in Codeblöcken zählt
-   nicht, Setext-Überschriften bleiben Überschriften, und jedes Token behält seine echte Zeilennummer (`tok.map`). Das
-   brauchen `--line` und die Kommentare.
-4. **Anweisungen herausziehen:** `html_block`-Tokens am Anfang einer Folie, die einer bekannten Anweisung entsprechen,
-   werden zu `Slide.layout`, `header` und `footer` und nicht mitgerendert. `<!-- column -->` teilt die Tokens der Folie
-   in Spalten. Bei `image-*` wandert das erste Bild bzw. Diagramm in die Bildspalte.
+   jedem `hr`-Token auf oberster Ebene (wie Marp). Das bringt drei Dinge von selbst mit: Trennlinien in Code, Listen und
+   Zitaten zählen nicht, Setext-Überschriften bleiben Überschriften, und jedes Token behält seine echte Zeilennummer
+   (`tok.map`). Das brauchen `--line` und die Kommentare.
+4. **Anweisungen herausziehen:** `html_block`-Tokens, die bekannte Anweisungen enthalten, werden zu den Werten der Folie
+   und nicht mitgerendert; Anweisungen ohne `_` gehen an die folgenden Folien weiter. Andere Kommentare außer
+   `@`-Kommentaren werden zu Notizen. `<!-- column -->` teilt die Tokens der Folie in Spalten. Bilder mit `bg` im
+   Alt-Text werden zu Hintergrund oder Seitenbild der Folie.
 5. **Rendern** je Folie und Bereich mit `md.renderer.render(tokens, …)` (Pipeline aus dem Rahmen), dann DOMPurify.
    Ergebnis: `.slide > header, .slide-body > .col…, footer`. **Alle Folien liegen im DOM**, sichtbar ist nur die
    aktuelle. Damit sind Miniaturen, Sprünge und später die Suche einfach. Bei üblichen Größen (unter 200 Folien) ist das
@@ -278,10 +332,11 @@ apps/shoqe/
 
 ### Skalierung
 
-- Jede Folie hat eine **feste logische Größe**: 1600 × 900 bei 16:9, 1440 × 900 bei 16:10, 1200 × 900 bei 4:3. Alles darin
-  ist in diesen Pixeln gesetzt (Grundschrift etwa 36 px, `h1` 72 px, `h2` 54 px, Code 28 px). Eine Folie sieht deshalb
-  auf jedem Bildschirm und Beamer **gleich** aus, nur größer oder kleiner.
-- `stage.ts` berechnet `s = min(Breite / 1600, Höhe / 900)` des verfügbaren Platzes (ResizeObserver) und skaliert die
+- Jede Folie hat eine **feste logische Größe**, die von Marp: 1280 × 720 bei 16:9, 960 × 720 bei 4:3, dazu 1280 × 800
+  bei 16:10. Alles darin ist in diesen Pixeln gesetzt (Grundschrift 28 px), auch Größenangaben wie `![w:300px]`, die so in
+  Shoqe und Marp gleich groß sind. Eine Folie sieht deshalb auf jedem Bildschirm und Beamer **gleich** aus, nur größer
+  oder kleiner.
+- `stage.ts` berechnet `s = min(Breite / 1280, Höhe / 720)` des verfügbaren Platzes (ResizeObserver) und skaliert die
   Folie zentriert, mit Rand in der Hintergrundfarbe. Im Fenster ist der Platz unter der Werkzeugleiste, im Vollbild der
   ganze Bildschirm.
 - **Wie skaliert wird:** gebaut ist `transform: scale()` auf dem ganzen Deck (`stage.ts`). In WebKitGTK ist der Text
@@ -341,6 +396,7 @@ apps/shoqe/
 | **E1 Rahmen vorbereiten** | Markdown-Pipeline und Kommentar-Kern aus Marq im Rahmen | Marqs Tests grün, Marq von Hand unverändert, `npm run check` grün |
 | **E2 Gerüst** | `apps/shoqe` startet, öffnet eine Datei, folgt ihr, MIME und Desktop-Eintrag | `shoqe example.shoqe.md`, Doppelklick im Dateimanager öffnet Shoqe |
 | **E3 Format und Darstellung** | `deck.ts` mit Tests, Layouts, Kopf- und Fußzeile, Bilder, Mermaid, Skalierung, Überlauf | Beispiel und Testpräsentationen sehen bei 1280 × 720, 1920 × 1080 und 4:3 gleich aus |
+| **E3b Marp-kompatibles Format** | Format wie Marp (Abschnitt 1), Farbanweisungen, Shoqes Gestaltung je Farbschema | Tests mit Marp-Beispielen; Entwurf der Gestaltung vom Nutzer gewählt und umgesetzt |
 | **E4 Seitenleiste** | Hülle von Marqs Gliederung (öffnen, anheften, merken) als Baustein im Rahmen; den Inhalt liefert die App | Marqs Gliederung unverändert, aber aus dem Rahmen |
 | **E5 Abspielen** | Tasten, Miniaturleiste, Vollbild, Schwarzbild, Live-Reload behält die Folie, `--line` | Vortrag mit Presenter durchspielen |
 | **E6 Kommentieren** | `--annotate` wie Marq, Z9 | Tests Z1–Z9; von Hand wie die Prüfliste in `docs/ANNOTATE.md` |
@@ -356,17 +412,17 @@ kommen mit der gemeinsamen Pipeline ohne Mehraufwand mit.
 
 **Später, nach Nutzen geordnet:**
 
-1. **Sprechernotizen und Referentenansicht:** zweites Fenster auf dem Laptop mit aktueller und nächster Folie, Notizen
-   und Uhr; die Folien laufen auf dem Beamer. Die Schreibweise der Notizen ist noch nicht festgelegt (F10, Idee in
-   `IDEAS.md`).
+1. **Referentenansicht:** zweites Fenster auf dem Laptop mit aktueller und nächster Folie, den Notizen (Kommentare wie in
+   Marp, Abschnitt 1) und Uhr; die Folien laufen auf dem Beamer.
 2. **Export** als PDF (eine Folie je Seite) und als eigenständiges HTML, wie Marqs Export, mit eingebetteten Bildern.
 3. **Suche** (Strg+F) über alle Folien, springt zur Folie mit dem Treffer.
 4. **Mermaid-Dateien als Bild:** `![](ablauf.mmd)` zeichnet die Datei, damit Diagramme mit Maiqe geteilt werden können.
 5. **Aufblitzen** der Folie, die sich beim Live-Reload geändert hat; Bilder neu laden, wenn sich die Bilddatei ändert.
-6. **Schrittweises Aufdecken** von Listenpunkten (`<!-- reveal: list -->`).
-7. **Hintergrundbild** über die ganze Folie (`layout: image-full`), Bildgröße im Alt-Text (`![Plan|60%](…)`).
-8. **Eigenes Aussehen je Präsentation** (`style: deck.css` im Front Matter, nur CSS).
-9. **Teilen an Überschriften** statt an `---`, für einfache Markdown-Dateien ohne Trennlinien.
+6. **Schrittweises Aufdecken** wie Marp: Listen mit `*` bzw. `1)` decken ihre Punkte einzeln auf. Vorher prüfen, ob das
+   Autoren überrascht, die `*` und `-` beliebig verwenden.
+7. **Teilen an Überschriften** wie Marp (`headingDivider: 2`), für Markdown-Dateien ohne Trennlinien.
+8. **Mehr von Marps Bildern:** mehrere Hintergründe nebeneinander, Filter (`![sepia]`), `<!-- fit -->` in Überschriften.
+9. **Eigenes CSS je Präsentation** (`style`), auf die Folien begrenzt, falls Shoqes Gestaltung nicht reicht.
 
 ---
 
@@ -377,9 +433,12 @@ kommen mit der gemeinsamen Pipeline ohne Mehraufwand mit.
 - **F1 Repository:** Shoqe lebt nur im Monorepo, in `apps/shoqe`, wie alle Qiew-Programme. Ein eigenes Repository gibt es
   nicht. Das versehentlich angelegte `bespex/Shoqe` wird gelöscht.
 - **F2 Endung:** `.shoqe.md`, daneben `.shoqe`. Einfache `.md`-Dateien spielt Shoqe ab, wenn man sie ihm gibt.
-- **F3 Anweisungen:** HTML-Kommentare, Spaltenwechsel mit `<!-- column -->`.
-- **F4 Farbschema:** Es gilt immer das Schema des Nutzers. Eine Präsentation legt keines fest.
-- **F5 Folie:** Logische Größe 1600 × 900, Grundschrift 36 px, Vorgabe 16:9.
+- **F3 Anweisungen:** HTML-Kommentare wie Marp (F12), Spaltenwechsel mit `<!-- column -->`.
+- **F4 Farbschema** (neu gefasst): Grundlage ist das Farbschema des Nutzers, Shoqe gestaltet die Folien dazu passend (F13).
+  Eine Präsentation darf mit Marps Anweisungen `backgroundColor`, `color`, Hintergrundbildern und `class: invert` je
+  Folie oder für alle Farben setzen; fehlt die Textfarbe, wählt Shoqe sie nach dem Kontrast. Themes und eigenes CSS
+  bleiben außen vor.
+- **F5 Folie:** Logische Größe wie Marp, 1280 × 720 bei 16:9 (statt zuerst 1600 × 900), Grundschrift 28 px, Vorgabe 16:9.
 - **F8 Umbau in Marq:** Ja, unter einer Bedingung: Pipeline und Kommentar-Kern bleiben **gemeinsam und einheitlich**.
   Shoqe bekommt darin keine eigenen Schalter, Sonderfälle oder Abzweigungen. Alles, was nur Folien betrifft (Teilen in
   Folien, Anweisungen, Spalten, Layouts, Skalierung), liegt in Shoqe und arbeitet auf dem, was die gemeinsame Pipeline
@@ -392,5 +451,12 @@ kommen mit der gemeinsamen Pipeline ohne Mehraufwand mit.
 - **F7 Übersicht:** eine anheftbare Leiste mit Miniaturen am Rand, kein Raster. Dafür wandert vorher nur die **Hülle** von Marqs Gliederung als
   „Seitenleiste“ in den Rahmen (Etappe E4); die Miniaturen liefert Shoqe. Der größere Ausbau zum „Navigationsfeld im
   Rahmen“ (Zähler, Kommentarliste, Dirq) ist eine eigene Aufgabe und keine Voraussetzung für Shoqe.
-- **F10 Sprechernotizen:** Version 1 legt keine Schreibweise fest. Sprechernotizen und Referentenansicht stehen als Idee
-  in `IDEAS.md`.
+- **F10 Sprechernotizen** (neu gefasst mit F12): Schreibweise wie Marp, jeder Kommentar, der keine Anweisung und kein
+  `@`-Kommentar ist. Version 1 blendet sie aus; die Referentenansicht kommt später (Idee in `IDEAS.md`).
+- **F12 Marp-kompatibel:** Wo Marp eine Schreibweise hat, gilt sie mit derselben Bedeutung; Eigenes nur, wo Marp nichts
+  hat, und so, dass Marp es übergeht (Abschnitt 1). Das ersetzt die eigenen Namen des ersten Entwurfs (`layout`,
+  `aspect`, Kopf- und Fußzeile mit drei Feldern und Platzhaltern, `shoqe: 1`).
+- **F13 Gestaltung:** Ohne Farbangaben sind die Folien elegant gestaltet, abgeleitet aus den Farben des Schemas.
+  Gewählt: Kopf- und Fußzeile als etwas dunkleres Band mit leichtem Schatten, helle getönte Titelfolie (Entwurf A2c
+  mit heller Titelfolie). `theme: shoqe-line` gibt die Variante mit Haarlinie, `theme: plain` schaltet die Gestaltung
+  ab (Abschnitt 1, „Aussehen“).
