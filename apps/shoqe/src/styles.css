@@ -1,0 +1,21 @@
+@import "@qiew/frame/base.css";
+
+/*
+ * Groundwork: until the slides are built (stage E3), the presentation is shown as one page,
+ * through the shared Markdown pipeline, with a line where each slide begins.
+ */
+.deck-page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 40px 80px;
+  font: 16px/1.6 var(--sans);
+}
+.deck-page h1, .deck-page h2, .deck-page h3 { line-height: 1.25; }
+.deck-page hr { border: 0; border-top: 2px dashed var(--border); margin: 40px 0; }
+.deck-page code { font: 0.9em var(--mono); }
+.deck-page pre { padding: 12px 16px; background: var(--surface); border-radius: 8px; overflow: auto; }
+.deck-page img { max-width: 100%; }
+.deck-page a { color: var(--accent); }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+.mermaid-error { color: #cf222e; white-space: pre-wrap; }
+.mermaid-open { display: none; }

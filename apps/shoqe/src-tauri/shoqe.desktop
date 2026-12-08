@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Shoqe
+GenericName=Presentation Viewer
+GenericName[de]=Präsentations-Viewer
+Comment=Presentation viewer for Markdown, read-only – by be-spex
+Comment[de]=Präsentations-Viewer für Markdown, nur lesend – by be-spex
+Keywords=presentation;slides;markdown;shoqe;viewer;be-spex;bespex;spex;
+Keywords[de]=präsentation;folien;vortrag;markdown;shoqe;betrachter;be-spex;bespex;spex;
+Exec=shoqe %f
+TryExec=shoqe
+Icon=shoqe
+Terminal=false
+Categories=Office;Presentation;Viewer;
+MimeType=text/x-shoqe;
+StartupWMClass=shoqe

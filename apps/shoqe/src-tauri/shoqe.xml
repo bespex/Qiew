@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Names the files Shoqe shows: presentations written in Markdown. The longer pattern with the
+     higher weight wins over *.md; as a kind of Markdown, "Open with" still offers Markdown apps. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-shoqe">
+    <comment>Shoqe presentation</comment>
+    <comment xml:lang="de">Shoqe-Präsentation</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="*.shoqe.md" weight="60"/>
+    <glob pattern="*.shoqe"/>
+  </mime-type>
+</mime-info>

@@ -12,13 +12,13 @@ Ergebnis: Markdown-Pipeline und Kommentar-Kern liegen einheitlich im Rahmen (`pa
 
 ## E2: Gerüst
 
-Status: offen
+Status: in Arbeit
 
 Ziel: `apps/shoqe` startet, öffnet eine Datei, folgt ihr und ist im Dateimanager zugeordnet.
 
 Voraussetzung: E1
 
-- [ ] Shoqe: Gerüst
+- [~] Shoqe: Gerüst
 
 Prüfung: `shoqe example.shoqe.md` öffnet die Datei; Doppelklick im Dateimanager öffnet Shoqe.
 

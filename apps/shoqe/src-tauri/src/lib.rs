@@ -1,0 +1,114 @@
+//! Shoqe – presentations written in Markdown, shown slide by slide. Groundwork: it opens a file,
+//! follows it and hands its text to the frontend; what the app is to become is in KONZEPT.md.
+//!
+//! Zero-Touch-Policy: this backend never writes to the files it shows; they are only read, the
+//! watcher merely observes. The one exception to come: comments with `--annotate`, the same as in
+//! Marq ([`md_annotate`]). As an AppImage, an accepted update replaces the image file.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use qiew_frame::md_annotate;
+use qiew_frame::{AppInfo, Viewer};
+use serde::Serialize;
+use tauri::{AppHandle, State, WebviewWindow};
+
+static INFO: AppInfo = AppInfo {
+    name: "Shoqe",
+    bin: "shoqe",
+    version: env!("CARGO_PKG_VERSION"),
+    say: "shoke",
+    ipa: "ʃoʊk",
+    generic_name: "Presentation Viewer",
+    comment: "Read-only viewer for presentations written in Markdown",
+    categories: "Office;Presentation;Viewer;",
+    mime_types: &["text/x-shoqe"],
+    open_with: &["text/markdown"],
+    mime_definition: Some(include_str!("../shoqe.xml")),
+    files: "Shoqe-Präsentationen (.shoqe.md, .shoqe)",
+    extensions: &[".shoqe.md", ".shoqe"],
+    features: &[
+        "Shows a presentation written in Markdown; slides are separated by ---.",
+        "Follows the file while you or an assistant write it.",
+        "Copy the source, four colour schemes.",
+    ],
+    usage: &[],
+    options: &[],
+};
+
+#[derive(Clone, Serialize)]
+struct Document {
+    path: String,
+    dir: String,
+    content: String,
+    /// Started with `--annotate` for this file: comments may be added, ticked and removed.
+    annotate: bool,
+    /// The file can be written (only asked when `annotate`).
+    writable: bool,
+}
+
+fn load(path: &Path) -> Result<Document, String> {
+    let content = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let annotate = md_annotate::allowed(path);
+    Ok(Document {
+        annotate,
+        writable: annotate && md_annotate::writable(path),
+        path: path.to_string_lossy().into_owned(),
+        dir: path.parent().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default(),
+        content,
+    })
+}
+
+/// Reads a presentation and starts watching it for changes.
+#[tauri::command]
+fn open_file(path: String, app: AppHandle, window: WebviewWindow, viewer: State<'_, Viewer>) -> Result<Document, String> {
+    let path: PathBuf = fs::canonicalize(&path).map_err(|e| format!("{path}: {e}"))?;
+    let doc = load(&path)?;
+    viewer.watch(&app, &path, load);
+
+    if let Some(name) = path.file_name() {
+        let _ = window.set_title(&format!("{} – Shoqe", name.to_string_lossy()));
+    }
+    Ok(doc)
+}
+
+#[tauri::command]
+fn initial_file(viewer: State<'_, Viewer>) -> Option<String> {
+    viewer.initial_file()
+}
+
+/// The frontend is ready to be seen (colour scheme applied, first file shown).
+#[tauri::command]
+fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
+    viewer.show(&window);
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    if qiew_frame::handle_cli(&INFO) {
+        return;
+    }
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .manage(Viewer::default())
+        .invoke_handler(tauri::generate_handler![
+            open_file,
+            initial_file,
+            show_window,
+            qiew_frame::about::about_info,
+            qiew_frame::about::open_about_link,
+            qiew_frame::launch::take_line,
+            qiew_frame::siblings::has_viewer,
+            qiew_frame::siblings::open_in_viewer
+        ])
+        .setup(|app| {
+            qiew_frame::setup(app, &INFO);
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building Shoqe")
+        .run(|app, event| qiew_frame::on_run_event(app, &event));
+}
