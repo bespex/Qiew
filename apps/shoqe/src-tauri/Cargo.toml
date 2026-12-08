@@ -1,6 +1,6 @@
 [package]
 name = "shoqe"
-version = "0.2.1"
+version = "0.3.0"
 description = "Presentation viewer for Markdown, read-only – be spex"
 authors.workspace = true
 edition.workspace = true
