@@ -333,10 +333,9 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   background: none;
   color: var(--muted);
   font: 11px/1 var(--sans);
-  text-align: right;
   cursor: pointer;
 }
-.thumb-no { flex: 1; padding-top: 2px; }
+.thumb-no { flex: 1; padding-top: 2px; text-align: right; }
 .thumb-frame {
   position: relative;
   flex: none;
@@ -361,5 +360,10 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   transform: scale(calc(var(--tw) / var(--dw)));
   transform-origin: 0 0;
   pointer-events: none;
+  /* The copy inherits as the stage does, not from the button it sits in */
+  text-align: start;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
 }
 .thumb-room .slide { visibility: visible; }
