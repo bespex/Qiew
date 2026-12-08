@@ -1,0 +1,50 @@
+/* A side panel at the right edge, below the toolbar (sidepanel.ts). Pinned, the page makes room. */
+:root { --side-w: 260px; --side-pad: 0px; } /* --side-w: set by sidepanel.ts, dragged */
+body.side-open.side-pinned { --side-pad: var(--side-w); padding-right: var(--side-w); }
+/* The toolbar keeps the whole width, its buttons stay at the right edge. */
+body.side-open.side-pinned .toolbar { margin-right: calc(-1 * var(--side-w)); }
+
+.sidepanel {
+  display: none;
+  position: fixed;
+  z-index: 11;
+  top: calc(var(--title-h, 0px) + 40px); /* below the toolbar */
+  bottom: 0;
+  right: 0;
+  width: var(--side-w);
+  box-sizing: border-box;
+  flex-direction: column;
+  background: var(--bg);
+  border-left: 1px solid var(--border-soft);
+  font: 13px/1.35 var(--sans);
+  user-select: none;
+}
+body.side-open .sidepanel { display: flex; }
+body.side-open:not(.side-pinned) .sidepanel { box-shadow: -4px 0 16px rgb(0 0 0 / 22%); }
+.sidepanel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  flex: none;
+  padding: 0 8px 0 12px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.sidepanel-actions { display: flex; gap: 2px; }
+.sidepanel-pin[aria-pressed="true"] { color: var(--accent); background: var(--surface); }
+.sidepanel-body { flex: 1; overflow-y: auto; padding: 0 0 16px; }
+/* The grip at the left edge: drag for the width */
+.sidepanel-resize { position: absolute; z-index: 1; top: 0; bottom: 0; left: -3px; width: 7px; cursor: col-resize; touch-action: none; }
+.sidepanel-resize:hover, body.side-resizing .sidepanel-resize { background: linear-gradient(to right, transparent 2px, var(--accent) 2px, var(--accent) 4px, transparent 4px); }
+body.side-resizing { cursor: col-resize; user-select: none; }
+
+/* A narrow window has no room to give: the panel floats, also when pinned. */
+@media (max-width: 800px) {
+  body.side-open.side-pinned { padding-right: 0; --side-pad: 0px; }
+  body.side-open.side-pinned .toolbar { margin-right: 0; }
+  body.side-open .sidepanel { box-shadow: -4px 0 16px rgb(0 0 0 / 25%); }
+}

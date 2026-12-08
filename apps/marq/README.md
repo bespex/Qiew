@@ -64,7 +64,8 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   export carries formulas as MathML, which browsers show themselves.
 - **Outline** – the headings as a table of contents in a side panel (Ctrl+Shift+O); a click jumps to the
   section, the section being read is marked. Pinned, the panel makes room beside the page and is open at the next
-  start; otherwise it floats over the page.
+  start; otherwise it floats over the page. Drag its left edge to make it wider (a double click gives the default
+  back).
 - **Wide content** – the text keeps its reading column; tables, images and diagrams that do not fit break out of
   it, up to the window width. Ctrl+Shift+B switches the whole page to full width.
 - **Links work** – links to other Markdown files open in place, at the heading they name (`notes.md#setup`);

@@ -1,4 +1,5 @@
 @import "@qiew/frame/base.css";
+@import "@qiew/frame/sidepanel.css";
 @import "@qiew/frame/annotate.css";
 
 /* Map the view onto github-markdown-css' variables (selector outranks its
@@ -34,8 +35,7 @@ body.fullwidth .markdown-body { max-width: none; }
 body.fullwidth .toolbar-inner { max-width: none; }
 
 /* Wide content (tables, images, diagrams) breaks out of the column, centred, up to the window. */
-:root { --outline-pad: 0px; --avail: calc(100vw - 64px - var(--outline-pad)); }
-body.outline-open.outline-pinned { --outline-pad: var(--outline-w); }
+:root { --avail: calc(100vw - 64px - var(--side-pad)); }
 .markdown-body .breakout {
   position: relative;
   left: 50%;
@@ -107,47 +107,10 @@ body.outline-open.outline-pinned { --outline-pad: var(--outline-w); }
 }
 
 /* ---------------------------------------------------------------------------
-   Outline: side panel with the headings. The page makes room for it.
+   Outline: the headings in the frame's side panel (sidepanel.css).
    --------------------------------------------------------------------------- */
-:root { --outline-w: 260px; }
 .markdown-body :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 52px; }
-.outline {
-  display: none;
-  position: fixed;
-  z-index: 11;
-  top: 40px; /* below the toolbar */
-  bottom: 0;
-  right: 0;
-  width: var(--outline-w);
-  box-sizing: border-box;
-  flex-direction: column;
-  background: var(--bg);
-  border-left: 1px solid var(--border-soft);
-  font: 13px/1.35 var(--sans);
-  user-select: none;
-}
-body.outline-open.outline-pinned { padding-right: var(--outline-w); }
-/* The toolbar keeps the whole width, its buttons stay at the right edge. */
-body.outline-open.outline-pinned .toolbar { margin-right: calc(-1 * var(--outline-w)); }
-body.outline-open:not(.outline-pinned) .outline { box-shadow: -4px 0 16px rgb(0 0 0 / 22%); }
-.outline-actions { display: flex; gap: 2px; }
-#outline-pin[aria-pressed="true"] { color: var(--accent); background: var(--surface); }
-body.outline-open .outline { display: flex; }
-.outline-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  flex: none;
-  padding: 0 8px 0 12px;
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.outline-list { flex: 1; overflow-y: auto; padding: 0 0 16px; }
-.outline-list a {
+.outline a {
   display: block;
   padding: 4px 12px;
   color: var(--fg);
@@ -157,13 +120,8 @@ body.outline-open .outline { display: flex; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.outline-list a:hover { background: var(--surface); }
-.outline-list a.active { color: var(--accent); border-left-color: var(--accent); background: var(--surface); }
-@media (max-width: 800px) {
-  body.outline-open.outline-pinned { padding-right: 0; --outline-pad: 0px; }
-  body.outline-open.outline-pinned .toolbar { margin-right: 0; }
-  body.outline-open .outline { box-shadow: -4px 0 16px rgb(0 0 0 / 25%); }
-}
+.outline a:hover { background: var(--surface); }
+.outline a.active { color: var(--accent); border-left-color: var(--accent); background: var(--surface); }
 
 /* ---------------------------------------------------------------------------
    Comments (<!-- @ai: … --> in the file): a mark per comment in the left

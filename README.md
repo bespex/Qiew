@@ -91,8 +91,8 @@ tools/screenshots/     takes the screenshots for the READMEs and the website
 
 The frame is what makes a new viewer cheap:
 
-- `packages/frame`: colour schemes (`views`), toolbar and copy (`toolbar`), About box (`about`), export button (`export`), search (`search`), page and
-  toolbar styles (`base.css`); for source views also the markup fragments (`fragment`), folding (`fold`),
+- `packages/frame`: colour schemes (`views`), toolbar and copy (`toolbar`), About box (`about`), export button (`export`), search (`search`), the side panel
+  of Marq's outline and Shoqe's slides (`sidepanel`), page and toolbar styles (`base.css`); for source views also the markup fragments (`fragment`), folding (`fold`),
   the viewer itself – open, drop, live reload, history – (`viewer`), the split view with editor and result
   (`split`) and their styles (`source.css`). An app adds its parser and highlighter.
 - `crates/frame`: the command line (`launch`), window placement and widening, file watcher, reading text in any encoding, export

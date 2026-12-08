@@ -18,6 +18,9 @@
         </div>
         <div class="tb-group tb-right">
           <div class="tb-part" id="doc-tools" hidden>
+            <button class="tb-btn" id="thumbs-btn" title="Slides" aria-label="Slides" aria-expanded="false" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="5" rx="1" /><rect x="3.5" y="14.5" width="7" height="5" rx="1" /><path d="M14 7h6.5M14 17h6.5" /></svg>
+            </button>
             <button class="tb-btn" id="fullscreen-btn" title="Full Screen" aria-label="Full Screen">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" /></svg>
             </button>
@@ -34,7 +37,7 @@
     </header>
     <div id="empty" class="empty">Drop Presentation Here</div>
     <main id="stage" hidden>
-      <div id="deck" class="no-hyphens"></div>
+      <div id="deck" class="deck no-hyphens"></div>
       <div id="marks" class="marks" aria-live="polite" hidden></div>
     </main>
   </body>

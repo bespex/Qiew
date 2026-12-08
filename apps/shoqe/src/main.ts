@@ -25,6 +25,7 @@ import { openInitial } from "@qiew/frame/reveal";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
 import { type Deck, buildDeck, slideAt } from "./deck";
 import { initPlay } from "./play";
+import { initThumbs } from "./thumbs";
 import { afterGo, afterRender, initAnnotate, placeMarks, typing } from "./annotate-ui";
 import { markDark, renderSlides, resolveImages } from "./slides";
 import { createStage } from "./stage";
@@ -62,7 +63,9 @@ let rendered = "";
 const stage = createStage(stageEl, deckEl, () => {
   placeMarks(deckEl);
   showMarks();
+  thumbs.update();
 });
+const thumbs = initThumbs(deckEl, document.getElementById("thumbs-btn") as HTMLButtonElement, (i) => go(i));
 const diagrams = createDiagrams(deckEl, "shoqe", () => stage.fit());
 
 initNotes(deckEl);
@@ -101,6 +104,7 @@ function go(i: number) {
   if (!deck) return;
   index = Math.max(0, Math.min(deck.slides.length - 1, i));
   stage.show(index);
+  thumbs.show(index);
   afterGo();
   const title = deck.slides[index].title;
   updateToolbar(current?.content ?? null, `${index + 1} / ${deck.slides.length}${title ? ` · ${title}` : ""}`);
@@ -151,6 +155,7 @@ function render(keep: boolean) {
 
 function showMessage(text: string, isError = false) {
   stageEl.hidden = true;
+  thumbs.update(false);
   updateToolbar(null, "");
   empty.hidden = false;
   empty.textContent = text;

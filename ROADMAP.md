@@ -53,7 +53,12 @@ Status: erledigt
 
 Ergebnis: Vorträge laufen im Vollbild mit Presenter-Tasten, Schwarzbild, Mausrad und Klick, ohne Bildschirmschoner und ohne Kommentare oder Hinweise für das Publikum.
 
+## E4: Seitenleiste
+
+Status: erledigt
+
+Ergebnis: Die Seitenleiste kommt aus dem Rahmen, in der Breite ziehbar; Marqs Gliederung nutzt sie, Shoqe zeigt darin alle Folien als Miniaturen.
+
 ## Später
 
-- E4 Seitenleiste: die Hülle von Marqs Gliederung als Baustein im Rahmen (T4), darauf die Miniaturleiste in Shoqe (T12).
 - Sprechernotizen und Referentenansicht, Export als PDF und HTML, Suche über alle Folien (siehe `apps/shoqe/KONZEPT.md`, Abschnitt 5).

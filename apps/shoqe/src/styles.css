@@ -1,5 +1,6 @@
 @import "@qiew/frame/base.css";
 @import "@qiew/frame/annotate.css";
+@import "@qiew/frame/sidepanel.css";
 
 /* ---- the stage: the room below the toolbar; the deck is scaled into it (stage.ts) ---- */
 html, body { height: 100%; overflow: hidden; }
@@ -10,10 +11,12 @@ html, body { height: 100%; overflow: hidden; }
   overflow: hidden;
 }
 #stage[hidden] { display: none; }
+/* A pinned side panel (the slides) takes its room from the stage */
+#stage { right: var(--side-pad); }
 #deck { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
 /* ---- presenting (play.ts): full screen, black screen ---- */
-body.playing .toolbar { display: none; }
+body.playing :is(.toolbar, .sidepanel) { display: none; }
 body.playing #stage { inset: 0; background: #000; }
 /* What is for the author, never for the audience: marks, hints, buttons on the slide */
 body.playing :is(.marks, .notes, .note-card, .annotate-layer, .margin-bar, .mermaid-open) { display: none !important; }
@@ -225,12 +228,12 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
 .col { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 
 /* ---- Shoqe's look (KONZEPT.md, 1, "Aussehen"); `theme: plain` goes without ---- */
-#deck { counter-reset: section; }
+.deck { counter-reset: section; }
 .kind-section { counter-increment: section; }
-#deck:not([data-theme="plain"]) .slide::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 6px; background: var(--accent); }
-#deck:not([data-theme="plain"]) .slide li::marker { color: var(--accent); }
-#deck:not([data-theme="plain"]) .slide ol > li::marker { font-weight: 700; }
-#deck:not([data-theme="plain"]) .kind-default .slide-body > :is(h1, h2):first-child::before {
+.deck:not([data-theme="plain"]) .slide::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 6px; background: var(--accent); }
+.deck:not([data-theme="plain"]) .slide li::marker { color: var(--accent); }
+.deck:not([data-theme="plain"]) .slide ol > li::marker { font-weight: 700; }
+.deck:not([data-theme="plain"]) .kind-default .slide-body > :is(h1, h2):first-child::before {
   content: "";
   display: inline-block;
   width: .3em;
@@ -240,11 +243,11 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   background: var(--accent);
   vertical-align: middle;
 }
-#deck:not([data-theme="plain"]) .bar .pg { color: var(--accent); }
-#deck:not([data-theme="plain"]) .kind-title { --sbg: color-mix(in srgb, var(--accent) 10%, var(--base-bg)); }
-#deck:not([data-theme="plain"]) .kind-title h1 { color: var(--accent); }
-#deck:not([data-theme="plain"]) .kind-section { --sbg: color-mix(in srgb, var(--accent) 14%, var(--base-bg)); }
-#deck:not([data-theme="plain"]) .kind-section .slide-body::before {
+.deck:not([data-theme="plain"]) .bar .pg { color: var(--accent); }
+.deck:not([data-theme="plain"]) .kind-title { --sbg: color-mix(in srgb, var(--accent) 10%, var(--base-bg)); }
+.deck:not([data-theme="plain"]) .kind-title h1 { color: var(--accent); }
+.deck:not([data-theme="plain"]) .kind-section { --sbg: color-mix(in srgb, var(--accent) 14%, var(--base-bg)); }
+.deck:not([data-theme="plain"]) .kind-section .slide-body::before {
   content: counter(section, decimal-leading-zero);
   color: var(--accent);
   font-size: .9em;
@@ -252,14 +255,14 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   letter-spacing: .08em;
 }
 /* Header and footer as a band over the full width, a little darker, with a soft shadow */
-#deck[data-theme="shoqe"] .bar { margin-inline: calc(-1 * var(--pad-x)); padding: 12px var(--pad-x); background: var(--band); }
-#deck[data-theme="shoqe"] .slide-header { margin-top: calc(6px - var(--pad-t)); box-shadow: 0 1px 0 color-mix(in oklab, var(--band), var(--sfg) 8%), 0 4px 10px -4px rgb(0 0 0 / .18); }
-#deck[data-theme="shoqe"] .slide-footer { margin-bottom: calc(-1 * var(--pad-b)); box-shadow: 0 -1px 0 color-mix(in oklab, var(--band), var(--sfg) 8%), 0 -4px 10px -4px rgb(0 0 0 / .18); }
-#deck[data-theme="shoqe"] .dark .slide-header { box-shadow: 0 1px 0 rgb(0 0 0 / .4), 0 4px 12px -4px rgb(0 0 0 / .55); }
-#deck[data-theme="shoqe"] .dark .slide-footer { box-shadow: 0 -1px 0 rgb(0 0 0 / .4), 0 -4px 12px -4px rgb(0 0 0 / .55); }
+.deck[data-theme="shoqe"] .bar { margin-inline: calc(-1 * var(--pad-x)); padding: 12px var(--pad-x); background: var(--band); }
+.deck[data-theme="shoqe"] .slide-header { margin-top: calc(6px - var(--pad-t)); box-shadow: 0 1px 0 color-mix(in oklab, var(--band), var(--sfg) 8%), 0 4px 10px -4px rgb(0 0 0 / .18); }
+.deck[data-theme="shoqe"] .slide-footer { margin-bottom: calc(-1 * var(--pad-b)); box-shadow: 0 -1px 0 color-mix(in oklab, var(--band), var(--sfg) 8%), 0 -4px 10px -4px rgb(0 0 0 / .18); }
+.deck[data-theme="shoqe"] .dark .slide-header { box-shadow: 0 1px 0 rgb(0 0 0 / .4), 0 4px 12px -4px rgb(0 0 0 / .55); }
+.deck[data-theme="shoqe"] .dark .slide-footer { box-shadow: 0 -1px 0 rgb(0 0 0 / .4), 0 -4px 12px -4px rgb(0 0 0 / .55); }
 /* Or with a hairline inside the margins */
-#deck[data-theme="shoqe-line"] .slide-header { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-#deck[data-theme="shoqe-line"] .slide-footer { padding-top: 10px; border-top: 1px solid var(--line); }
+.deck[data-theme="shoqe-line"] .slide-header { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.deck[data-theme="shoqe-line"] .slide-footer { padding-top: 10px; border-top: 1px solid var(--line); }
 
 .slide.overflow .slide-body { box-shadow: inset 0 -6px 0 -2px #cf222e; }
 
@@ -318,3 +321,45 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
 .annotate-layer > * { pointer-events: auto; }
 .annotate-layer .qa-input { position: absolute; max-width: none; margin: 0; }
 .margin-bar { position: absolute; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--accent) 45%, transparent); pointer-events: none; }
+
+/* ---- the slides in the side panel (thumbs.ts) ---- */
+.thumbs-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 0 8px; }
+.thumb {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 11px/1 var(--sans);
+  text-align: right;
+  cursor: pointer;
+}
+.thumb-no { flex: 1; padding-top: 2px; }
+.thumb-frame {
+  position: relative;
+  flex: none;
+  /* --tw: the picture's width (thumbs.ts, from the panel's width); --dw × --dh: the slide's size */
+  width: calc(var(--tw) * 1px);
+  height: calc(var(--tw) * var(--dh) / var(--dw) * 1px);
+  overflow: hidden;
+  border-radius: 3px;
+  outline: 1px solid var(--border-soft);
+}
+.thumb:hover .thumb-frame { outline-color: var(--muted); }
+.thumb.active .thumb-frame { outline: 2px solid var(--accent); }
+.thumb.active .thumb-no { color: var(--accent); font-weight: 600; }
+.thumb:focus-visible { outline: none; }
+.thumb:focus-visible .thumb-frame { outline: 2px solid var(--accent); outline-offset: 2px; }
+.thumb-room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--dw) * 1px);
+  height: calc(var(--dh) * 1px);
+  transform: scale(calc(var(--tw) / var(--dw)));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.thumb-room .slide { visibility: visible; }

@@ -14,9 +14,6 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
 ## Aufgaben
 - [ ] T3 Übergabe nur an ein laufendes Fenster
   - Eine Option (etwa `--if-running`), mit der `--reuse` das Dokument nur übergibt, wenn schon ein Fenster läuft, und sonst nichts öffnet. Damit kann CodeDeck eine laufende Runde fortlaufend nachschicken, ohne ein geschlossenes Fenster wieder aufzumachen (Voraussetzung für „Dirq: Live in Dirq“).
-- [ ] T4 Seitenleiste im Rahmen
-  - Die Hülle von Marqs Gliederung wandert als Baustein nach `packages/frame`: öffnen und schließen (Knopf, Strg+Umschalt+O, Esc), schweben oder angeheftet (die Seite macht Platz), Zustand für den nächsten Start merken, aktuellen Eintrag markieren. Den Inhalt liefert jede App selbst (Marq die Überschriften, Shoqe die Miniaturen). Marq nutzt die Hülle danach aus dem Rahmen, Patch-Release von Marq. Voraussetzung für die Miniaturleiste in Shoqe.
-  - Fertig, wenn: Marqs Gliederung verhält sich unverändert und kommt aus dem Rahmen.
 - [ ] T5 Navigationsfeld im Rahmen
   - Baut auf der „Seitenleiste im Rahmen“ auf: in Marq „Gliederung“, in Dirq „Dateien“, je Eintrag Zähler (Kommentare, Änderungen), unten ein Abschnitt „Kommentare“ (in Dirq nur mit `--annotate`, in Marq immer). Dirqs Dateiliste und Kommentarliste gehen darin auf.
 - [ ] T6 Dirq: Live in Dirq
@@ -34,8 +31,6 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - Eine Liste „Alle Kommentare“ zum Springen, als Abschnitt im Navigationsfeld (wie die Kommentarliste in Dirq; am besten als gemeinsamer Baustein, siehe „Navigationsfeld im Rahmen“).
   - Suche (`@qiew/frame/search`): Kommentartexte werden gefunden, auch wenn keine Karte offen ist.
   - README um diese Teile ergänzen.
-- [ ] T12 Shoqe: Miniaturleiste
-  - anheftbare Leiste mit Miniaturen der Folien am Rand, Strg+Umschalt+O, gebaut auf der „Seitenleiste im Rahmen“.
 - [~] T14 Shoqe: Alpha-Release
   - [x] `shoqe --format` gibt die Beschreibung des Formats aus (`apps/shoqe/FORMAT.md`)
   - [x] Prompt für CodeDeck: Regel, wenn Shoqe installiert ist, und `.shoqe.md` in Shoqe öffnen (in `.scratch/prompts/` von CodeDeck)
