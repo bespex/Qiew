@@ -1,6 +1,6 @@
 [package]
 name = "jayq"
-version = "0.4.2"
+version = "0.5.0"
 description = "JSON viewer with jq filters, read-only – be spex"
 authors.workspace = true
 edition.workspace = true
