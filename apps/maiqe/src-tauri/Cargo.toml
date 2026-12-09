@@ -1,6 +1,6 @@
 [package]
 name = "maiqe"
-version = "0.4.0"
+version = "0.5.0"
 description = "Mermaid diagram viewer, read-only – be spex"
 authors.workspace = true
 edition.workspace = true
