@@ -1,9 +1,12 @@
 /**
- * Paging through the Markdown files of the directory, like a photo viewer: the
- * control "‹ 3 / 12 ›" in the toolbar and ←/→. It is shown
- * only where there is more than one file.
+ * Paging through the files of the directory the app shows (Marq: Markdown, Cusq: CSV), like a
+ * photo viewer: the pager "‹ 3 / 12 ›" in the toolbar (`#sibling-tools`, base.css .tb-pager) and
+ * ←/→ where nothing scrolls sideways; with `alt`, Alt+←/→ as well (the keys for "the next file"
+ * where Alt+←/→ are not back and forward, as they are in Marq). Shown only where there is more
+ * than one file. The backend's `sibling_files` names them.
  */
 import { invoke } from "@tauri-apps/api/core";
+import { matches, combos } from "./keys";
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -56,13 +59,20 @@ function scrollsSideways(target: EventTarget | null): boolean {
   return root.scrollWidth > root.clientWidth;
 }
 
-export function initSiblings(open: (path: string) => void) {
+export function initSiblings(open: (path: string) => void, opts: { alt?: boolean } = {}) {
   show = open;
   $("prev-file-btn").addEventListener("click", () => page(-1));
   $("next-file-btn").addEventListener("click", () => page(1));
   // Files come and go while the window is in the background.
   window.addEventListener("focus", () => void updateSiblings(current));
   document.addEventListener("keydown", (e) => {
+    if (opts.alt && !e.defaultPrevented) {
+      const step = combos("prevFile").some((c) => matches(e, c)) ? -1 : combos("nextFile").some((c) => matches(e, c)) ? 1 : 0;
+      if (step) {
+        e.preventDefault();
+        return page(step);
+      }
+    }
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     const t = e.target;

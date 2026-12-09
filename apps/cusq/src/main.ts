@@ -13,6 +13,7 @@ import { setExportContent } from "@qiew/frame/export";
 import { plural } from "@qiew/frame/fragment";
 import { onRevealRequest, revealLaunchLine } from "@qiew/frame/launch";
 import { openInitial } from "@qiew/frame/reveal";
+import { initSiblings, updateSiblings } from "@qiew/frame/siblings";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
 import { DELIMITER_NAMES, type Delimiter, type Kind, compare, dateFormat, filterOf, kindOf, numberFormat, read, toCsv } from "./table";
 
@@ -596,14 +597,17 @@ async function open(path: string) {
   try {
     current = await invoke<Doc>("open_file", { path });
     if (current.content.trim() === "") {
+      void updateSiblings(current.path); // paging goes on past an empty file
       showMessage("Die Datei ist leer.");
       return;
     }
     render(false);
+    void updateSiblings(current.path);
     if (widthMode !== "window") await fitWindowToTable();
     revealLaunchLine(reveal);
   } catch (err) {
     current = null;
+    void updateSiblings(path);
     showMessage(`Datei konnte nicht gelesen werden:\n${err}`, true);
   }
 }
@@ -630,4 +634,7 @@ listen<Doc>("file-changed", ({ payload }) => {
 });
 listen<string>("open-file", ({ payload }) => open(payload));
 
+// The other CSV files of the folder, as in Marq: the pager in the toolbar, ←/→ (while the table
+// does not scroll sideways) and Alt+←/→ (user, 2026-12-10)
+initSiblings((path) => void open(path), { alt: true });
 openInitial(empty, open);

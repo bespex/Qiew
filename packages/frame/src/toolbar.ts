@@ -169,8 +169,12 @@ function initReload() {
   btn.innerHTML = RELOAD_ICON;
   btn.addEventListener("click", reloadDocument);
   const back = document.getElementById("back-btn");
+  // An app may name the part it goes first in (Cusq: beside "Clear filters", user 2026-12-10)
+  const here = left.querySelector("[data-reload-here]");
   if (back && left.contains(back)) {
     back.after(btn);
+  } else if (here) {
+    here.prepend(btn);
   } else {
     const part = el("div", "tb-part");
     part.append(btn);

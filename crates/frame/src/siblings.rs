@@ -15,6 +15,21 @@ use tauri::State;
 
 use crate::Viewer;
 
+/// The files in the directory of `path` that this app shows (its `extensions`), for paging through
+/// them; the frontend sorts them (packages/frame/src/siblings.ts). Hidden files are left out. Only
+/// names are read.
+#[tauri::command]
+pub fn sibling_files(path: String, info: State<'_, &'static crate::AppInfo>) -> Vec<String> {
+    let Some(entries) = Path::new(&path).parent().and_then(|dir| std::fs::read_dir(dir).ok()) else {
+        return Vec::new();
+    };
+    let shows = |p: &Path| {
+        let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+        !name.starts_with('.') && info.extensions.iter().any(|e| name.ends_with(&e.to_lowercase()))
+    };
+    entries.flatten().map(|e| e.path()).filter(|p| shows(p) && p.is_file()).map(|p| p.to_string_lossy().into_owned()).collect()
+}
+
 /// The binaries a viewer may hand over to.
 const VIEWERS: &[&str] = &["marq", "xaq", "jayq", "trisq", "hyqe", "cusq", "dirq", "maiqe"];
 

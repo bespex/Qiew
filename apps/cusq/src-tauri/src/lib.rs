@@ -98,7 +98,7 @@ pub fn run() {
             qiew_frame::about::open_about_link,
             qiew_frame::export::export_info,
             qiew_frame::export::export_file,
-            qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project
+            qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project, qiew_frame::siblings::sibling_files
         ])
         .setup(|app| {
             qiew_frame::setup(app, &INFO);

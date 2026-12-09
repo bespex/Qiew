@@ -15,7 +15,7 @@ import { openInitial } from "@qiew/frame/reveal";
 import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { effectiveView } from "@qiew/frame/views";
 import { initWide, layoutWide } from "./wide";
-import { initSiblings, updateSiblings } from "./siblings";
+import { initSiblings, updateSiblings } from "@qiew/frame/siblings";
 import { initOutline, updateOutline } from "./outline";
 import { initToolbar, setBackEnabled, updateToolbar } from "./toolbar";
 import { initNotes, installNotes, resetNotes, restoreNotes } from "@qiew/frame/md-annotate/notes";

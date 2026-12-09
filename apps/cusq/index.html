@@ -11,7 +11,21 @@
     <header class="toolbar" id="toolbar">
       <div class="toolbar-inner">
         <div class="tb-group tb-left">
-
+          <div class="tb-part" data-reload-here>
+            <button class="tb-btn needs-doc" id="clear-btn" hidden title="Clear filters and sorting" aria-label="Clear filters and sorting" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 8v5l-4 1v-6L4 5Z" /><path d="m17 16 4 4M21 16l-4 4" /></svg>
+            </button>
+          </div>
+          <div class="tb-part tb-pager" id="sibling-tools" hidden>
+            <span class="tb-pager-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z" /><path d="M14 3.5v4h4" /></svg></span>
+            <button class="tb-btn" id="prev-file-btn" title="Previous file in this folder (←, Alt+←)" aria-label="Previous file">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+            </button>
+            <span class="tb-stats sibling-count" id="sibling-count" aria-live="polite"></span>
+            <button class="tb-btn" id="next-file-btn" title="Next file in this folder (→, Alt+→)" aria-label="Next file">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+          </div>
         </div>
         <div class="tb-center">
           <button class="tb-find needs-doc" id="search-btn" hidden title="Search (Ctrl+F)" aria-label="Search">
@@ -34,10 +48,12 @@
           </div>
         </div>
         <div class="tb-group tb-right">
-          <div class="tb-part needs-doc" id="view-tools" hidden>
+          <div class="tb-part needs-doc" id="table-tools" hidden>
             <button class="tb-btn" id="header-btn" title="First row is the header" aria-label="First row is the header" aria-pressed="true">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M4 10h16M10 10v9" /></svg>
             </button>
+          </div>
+          <div class="tb-part needs-doc" id="view-tools" hidden>
             <button class="tb-btn" id="wrap-btn" title="Wrap long cells" aria-label="Wrap long cells" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4" /><path d="m15 16-2 2 2 2M4 18h5" /></svg>
             </button>
@@ -46,9 +62,6 @@
             </button>
             <button class="tb-btn" id="full-btn" title="Columns as wide as their content" aria-label="Columns as wide as their content" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h8" /><path d="m5 9-3 3 3 3M19 9l3 3-3 3" /></svg>
-            </button>
-            <button class="tb-btn" id="clear-btn" title="Clear filters and sorting" aria-label="Clear filters and sorting" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 8v5l-4 1v-6L4 5Z" /><path d="m17 16 4 4M21 16l-4 4" /></svg>
             </button>
           </div>
           <div class="tb-part" id="doc-tools" hidden>
