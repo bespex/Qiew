@@ -1878,7 +1878,7 @@ dependencies = [
 
 [[package]]
 name = "hyqe"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "dom_query 0.29.0",
  "notify",
@@ -5684,7 +5684,7 @@ dependencies = [
 
 [[package]]
 name = "trisq"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "base64 0.22.1",
  "notify",
