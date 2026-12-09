@@ -12,7 +12,7 @@
  *   it only shows, and a click keeps it open (as in Marq),
  * - F8 / Shift+F8: the next / previous comment (also from the bar at the foot, frame projectbar.ts,
  *   which counts them); Ctrl+Alt+M: a new comment on the element pointed at, also where there are
- *   comments already (the bar's button: on the one pointed at last).
+ *   comments already.
  *
  * The page lives in a frame of its own origin; the bridge in it (src-tauri/src/bridge.js) tells
  * which element is pointed at and where the elements are, by their `data-hyqe-at` offsets. What
@@ -90,8 +90,6 @@ let written: (content: string, comments: Comment[]) => void;
 /** The page in the frame has anchors (it is the file shown, not a page one went to from it). */
 let anchored = false;
 let hover: Hover | null = null;
-/** The element pointed at last, kept when the pointer leaves the page (for the bar's "Write a comment"). */
-let lastPointed: { at: number; ws: boolean } | null = null;
 /** Where the element pointed at is now (it moves when the page scrolls). */
 let hoverRect: Rect | null = null;
 const rects = new Map<number, Rect | null>();
@@ -539,14 +537,6 @@ const barComments: Comments = {
     return doc.comments.map((c) => ({ open: !c.status, ai: c.kind === "ai", text: c.text, line: lineAt(doc.content, c.at) }));
   },
   jump: (back) => jump(back),
-  get write() {
-    return mode() === "yes"
-      ? () => {
-          const at = hover ?? lastPointed;
-          if (at) openInput(at.at, at.ws);
-        }
-      : null;
-  },
   inDocument: true,
 };
 
@@ -608,7 +598,6 @@ export function onPageMessage(data: Record<string, unknown>): boolean {
       if (t) {
         clearTimeout(hideTimer);
         hover = t;
-        lastPointed = { at: t.at, ws: t.ws };
         hoverRect = null;
         drawHover();
       } else hideHoverLater();
@@ -665,7 +654,6 @@ export function initAnnotate(page: HTMLIFrameElement, current: () => Shown | nul
 export function resetAnnotate() {
   anchored = false;
   hover = null;
-  lastPointed = null;
   hoverRect = null;
   rects.clear();
   clearMarks();

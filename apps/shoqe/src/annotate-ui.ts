@@ -343,7 +343,7 @@ function commentsNow(): Comment[] {
   return listed;
 }
 
-/** Ctrl+Alt+M and the bar's button: a new comment on the block pointed at, else the first of the slide. */
+/** Ctrl+Alt+M: a new comment on the block pointed at, else the first of the slide. */
 function writeHere() {
   const b = (pointed?.el.isConnected && pointed.el.closest(".slide.current") && pointed) || firstOnSlide();
   if (b) openInput({ block: b.ref, anchor: b.el });
@@ -353,9 +353,6 @@ function writeHere() {
 const barComments: Comments = {
   all: () => commentsNow().map((c) => ({ open: !c.status, ai: c.type === "ai", text: c.text, line: c.line + 1 })),
   jump: (back) => (playing() ? null : jump(back)),
-  get write() {
-    return allowed() === "yes" ? writeHere : null;
-  },
   inDocument: true,
 };
 

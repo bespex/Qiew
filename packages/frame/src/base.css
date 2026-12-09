@@ -165,6 +165,41 @@ body.dragging #doc { opacity: .35; }
 }
 
 /*
+ * Going through things – the files of a folder or a patch, the changes, the comments – is one
+ * piece everywhere: a symbol for what one goes through (in the accent colour; comments in the AI's,
+ * .ai), the arrows around which one of how many ("3 / 7", the current one bold). ‹ › go across
+ * (files), ˄ ˅ within the document (changes, comments), as the keys do.
+ */
+.tb-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: var(--q-surface);
+  border: 1px solid color-mix(in srgb, var(--sx-line) 70%, transparent);
+}
+.tb-pager-sym {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 26px;
+  border-right: 1px solid color-mix(in srgb, var(--sx-line) 80%, transparent);
+  color: var(--sx-accent);
+}
+/* Its frame sets it apart: no dividing line inside it, a little room instead */
+.tb-part.tb-pager::before { display: none !important; }
+.tb-part:not([hidden]) ~ .tb-part.tb-pager:not([hidden]) { margin-left: 6px; }
+.tb-pager.ai .tb-pager-sym { color: var(--sx-ai, var(--sx-accent)); }
+.tb-pager-sym svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tb-pager .tb-btn { width: 22px; height: 24px; border-radius: 5px; }
+.tb-pager .tb-btn svg { width: 14px; height: 14px; stroke-width: 2; }
+.tb-pager .tb-btn:hover { background: color-mix(in srgb, var(--sx-ink) 8%, transparent); }
+.tb-pager .tb-stats { display: inline; min-width: 42px; padding: 0 2px; text-align: center; }
+.tb-pager .tb-stats b { color: var(--sx-ink); font-weight: 600; }
+
+/*
  * The centre: what is shown. Where there is search, the stats sit in a quiet
  * field with a magnifier that becomes the search field in the same place.
  */
@@ -450,9 +485,8 @@ dialog.about dd { margin: 0; }
 
 /* ---------------------------------------------------------------------------
    The bar at the foot (projectbar.ts): comments, the project and the references
-   for the AI – what is there only because of how the viewer was opened. Slimmer
-   than the toolbar and faintly in the AI's colour, so it reads as the part that
-   belongs to the work with CodeDeck.
+   for the AI – what is there only because of how the viewer was opened. The same
+   surface as the toolbar, a little slimmer.
    --------------------------------------------------------------------------- */
 .pbar {
   position: fixed;
@@ -467,8 +501,13 @@ dialog.about dd { margin: 0; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: color-mix(in srgb, var(--sx-ai, var(--sx-accent)) 4%, var(--sx-bg));
-  border-top: 1px solid var(--q-line-soft);
+  /* The toolbar's surface and edge, its shadow turned upwards */
+  background: color-mix(in srgb, var(--sx-bg) 97%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 -1px 0 color-mix(in srgb, var(--sx-ink) 7%, transparent),
+    0 -2px 4px -1px var(--sx-shadow),
+    0 -8px 18px -10px var(--sx-shadow);
   font: 12.5px/1 var(--sans);
   user-select: none;
 }
@@ -490,23 +529,7 @@ dialog.about dd { margin: 0; }
   margin: 0 8px;
   background: var(--sx-line);
 }
-.pb-count {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--sx-ink-2);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.pb-count:hover { background: var(--q-surface); color: var(--sx-ink); }
-.pb-count svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.pb-count b { color: var(--sx-ink); font-weight: 600; }
+.pbar .pb-count { border: 0; background: transparent; font: inherit; cursor: pointer; }
 .pb-where { color: var(--sx-ink-2); white-space: nowrap; overflow: hidden; }
 .pb-project { flex: none; color: var(--sx-ink); font-weight: 600; margin-right: 7px; }
 .pb-project:empty { display: none; }
@@ -532,7 +555,7 @@ dialog.about dd { margin: 0; }
 /* "Copy reference with comments": the quote mark, a little smaller, with a bubble at its foot */
 .pb-with { position: relative; display: grid; place-items: center; width: 18px; height: 18px; }
 .pbar .tb-btn .pb-quote { width: 14px; height: 14px; transform: translate(-2px, -2px); }
-.pb-badge { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--sx-ai, var(--sx-accent)) 4%, var(--sx-bg)); }
+.pb-badge { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 3px; background: var(--sx-bg); }
 .pbar .tb-btn .pb-badge svg { width: 11px; height: 11px; stroke-width: 2; }
 .pbar .tb-btn.done .pb-with { display: none; }
 @media print {

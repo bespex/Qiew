@@ -291,7 +291,5 @@ body.export tr.gap-row button, body.export .cm-row, body.export .cm-elsewhere { 
 .meta.compact .summary, .meta.compact .trailers { display: none; }
 .focus-note { margin: 0 0 10px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--sx-warn) 14%, var(--sx-bg)); font-size: 12.5px; }
 
-/* The two navigations in the toolbar: a symbol, the arrows, where one is (x / y) */
-.tb-nav .tb-nav-icon { width: 16px; height: 16px; margin: 0 1px 0 4px; fill: none; stroke: var(--sx-ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tb-nav .tb-stats { min-width: 3.2em; text-align: center; }
+/* The two navigations in the toolbar are the frame's pager (base.css .tb-pager) */
 #one-btn[aria-pressed="true"] { color: var(--sx-accent-ink); background: var(--q-surface); }

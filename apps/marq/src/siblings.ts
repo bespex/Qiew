@@ -25,7 +25,7 @@ function draw() {
   const i = current === null ? -1 : files.indexOf(current);
   $("sibling-tools").hidden = i < 0 || files.length < 2;
   if (i < 0) return;
-  $("sibling-count").textContent = `${i + 1} / ${files.length}`;
+  $("sibling-count").innerHTML = `<b>${i + 1}</b> / ${files.length}`;
   $("sibling-count").title = name(files[i]);
   ($("prev-file-btn") as HTMLButtonElement).disabled = i === 0;
   ($("next-file-btn") as HTMLButtonElement).disabled = i === files.length - 1;

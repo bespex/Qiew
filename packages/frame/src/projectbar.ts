@@ -2,8 +2,10 @@
  * The bar at the foot of the window (docs/BEDIENKONZEPT.md, 2; user, 2026-12-09): what is there
  * only because of how the viewer was opened, so the toolbar above keeps to the file.
  *
- * - left: the comments of the document, when it has some or may take some (write one, how many,
- *   previous / next with Shift+F8 / F8), then the project and where the file lies in it,
+ * - left: the comments of the document, when it has some: the frame's pager (the bubble, previous /
+ *   next with Shift+F8 / F8, which one of how many), then the project and where the file lies in it.
+ *   No button to write one: nothing down here shows where it would go; one comments at the place
+ *   itself ("+" in the margin, Ctrl+Alt+M),
  * - right: "Copy reference" for the chat of an AI session and, while there are open comments for
  *   the AI, "Copy reference with comments".
  *
@@ -37,8 +39,6 @@ export interface Comments {
   all(): BarComment[];
   /** Goes to the next (or previous) one; the index in `all()` it went to, if the app knows it. */
   jump(back: boolean): number | null | void;
-  /** Writes a new comment where the reader is; null where comments may not be written. */
-  write: (() => void) | null;
   /**
    * Whether the comments are written into the document (Marq, Hyqe): the reference then asks the
    * AI to delete each once done. Dirq's go to CodeDeck and are only listed.
@@ -51,7 +51,6 @@ export interface Comments {
 }
 
 const ICON = {
-  write: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M12 7.5v5M9.5 10h5"/></svg>`,
   up: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`,
   down: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
   list: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>`,
@@ -146,17 +145,23 @@ function build() {
   const left = el("div", "pb-group pb-left");
   const right = el("div", "pb-group pb-right");
 
+  // The pager, as for files and changes in the toolbar (base.css .tb-pager): the bubble in the AI's
+  // colour, since comments are what goes to the AI
   const cm = el("div", "pb-part");
   cm.id = "pb-comments";
-  const write = button("pb-write", ICON.write, withKey("Write a comment", "comment"), () => comments?.write?.());
-  const count = el("button", "pb-count");
+  const pager = el("div", "tb-pager ai");
+  pager.id = "pb-pager";
+  const sym = el("span", "tb-pager-sym", BUBBLE_ICON);
+  sym.ariaHidden = "true";
+  const prev = button("pb-prev", ICON.up, withKey("Previous comment", "prevComment"), () => go(true));
+  const count = el("button", "tb-stats pb-count");
   count.id = "pb-count";
   count.type = "button";
   count.addEventListener("click", () => (comments?.list ? comments.list() : go(false)));
-  const prev = button("pb-prev", ICON.up, withKey("Previous comment", "prevComment"), () => go(true));
   const next = button("pb-next", ICON.down, withKey("Next comment", "nextComment"), () => go(false));
+  pager.append(sym, prev, count, next);
   const list = button("pb-list", ICON.list, "Show the list of comments", () => comments?.list?.());
-  cm.append(write, count, prev, next, list);
+  cm.append(pager, list);
 
   const where = el("div", "pb-part pb-where");
   where.id = "pb-where";
@@ -192,20 +197,17 @@ function go(back: boolean) {
 function draw() {
   if (!bar) return;
   const all = comments?.all() ?? [];
-  const writable = !!comments?.write;
-  const showComments = all.length > 0 || writable;
+  const showComments = all.length > 0;
   const open = all.filter((c) => c.open).length;
 
   part("pb-comments").hidden = !showComments;
-  part("pb-write").hidden = !writable;
   const count = part("pb-count");
-  count.hidden = !all.length;
   if (at != null && at >= all.length) at = null;
-  count.innerHTML = `${BUBBLE_ICON}<span>${at != null ? `<b>${at + 1}</b> / ${all.length}` : all.length}</span>`;
+  // Before the first jump there is no "current" one yet
+  count.innerHTML = `<b>${at != null ? at + 1 : "–"}</b> / ${all.length}`;
   count.title =
     `${all.length === 1 ? "1 comment" : `${all.length} comments`}${open < all.length ? `, ${open} open` : ""}` +
     (comments?.list ? " – show the list" : ` – go to the next (${keyLabel("nextComment")})`);
-  part("pb-prev").hidden = part("pb-next").hidden = !all.length;
   part("pb-list").hidden = !comments?.list || !all.length;
 
   const where = part("pb-where");

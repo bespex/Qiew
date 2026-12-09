@@ -1084,11 +1084,11 @@ function spy() {
   spyFrame = requestAnimationFrame(() => {
     const list = changes();
     const at = Math.max(0, currentChange(list));
-    document.getElementById("chg-count")!.textContent = list.length ? `${at + 1} / ${list.length}` : "";
+    document.getElementById("chg-count")!.innerHTML = list.length ? `<b>${at + 1}</b> / ${list.length}` : "";
     // The file shown: the one file, or the one whose part is at the top of the view
     const active = focus && patch ? patch.files.findIndex((f) => key(f) === focus) : currentFile();
     const files = patch?.files.length ?? 0;
-    document.getElementById("file-count")!.textContent = files ? `${active + 1} / ${files}` : "";
+    document.getElementById("file-count")!.innerHTML = files ? `<b>${active + 1}</b> / ${files}` : "";
     $btn("file-prev").disabled = active <= 0;
     $btn("file-next").disabled = active >= files - 1;
     listEl.querySelectorAll<HTMLElement>("a.f").forEach((a) => a.classList.toggle("active", Number(a.dataset.i) === active));
@@ -1168,8 +1168,7 @@ function ordered(): Comment[] {
 let barAt: string | null = null;
 
 /**
- * The comments in the bar at the foot (frame projectbar.ts): how many, previous / next (F8), write
- * one, the list, and whether they reach CodeDeck. Only with --annotate.
+ * The comments in the bar at the foot (frame projectbar.ts): how many, previous / next (F8), the list, and whether they reach CodeDeck. Only with --annotate.
  */
 const barComments: Comments = {
   all: () =>
@@ -1184,9 +1183,6 @@ const barComments: Comments = {
     barAt = list[i].id;
     goToComment(barAt);
     return i;
-  },
-  get write() {
-    return annotating() ? commentHere : null;
   },
   inDocument: false,
   list: () => showCommentsInPanel(),

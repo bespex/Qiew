@@ -11,7 +11,7 @@
  * - Ctrl+Alt+M: a new comment on the block under the pointer (else the first one in view), also
  *   where there are comments already,
  * - F8 / Shift+F8: the next / previous comment, its card open (also without --annotate); the same
- *   from the bar at the foot (frame projectbar.ts), which counts them and offers writing one.
+ *   from the bar at the foot (frame projectbar.ts), which counts them.
  *
  * Button and card live outside the page, on a layer of their own: a live reload (the AI changing
  * the file while one types) renders the page anew but keeps what was typed; the card then finds
@@ -324,7 +324,7 @@ function commentsNow(): Comment[] {
   return listed;
 }
 
-/** Ctrl+Alt+M and the bar's button: a new comment on the block pointed at last, else the first in view. */
+/** Ctrl+Alt+M: a new comment on the block pointed at last, else the first in view. */
 function writeHere() {
   const b = (pointed?.el.isConnected && pointed) || firstInView();
   if (b) openInput({ block: b.ref, anchor: b.el });
@@ -334,9 +334,6 @@ function writeHere() {
 const barComments: Comments = {
   all: () => commentsNow().map((c) => ({ open: !c.status, ai: c.type === "ai", text: c.text, line: c.line + 1 })),
   jump: (back) => jump(back),
-  get write() {
-    return allowed() === "yes" ? writeHere : null;
-  },
   inDocument: true,
 };
 

@@ -18,8 +18,8 @@ html .markdown-body {
   --focus-outlineColor: var(--sx-accent);
 }
 
-/* "3 / 12" between the arrows; stays, unlike the stats, in a narrow window. */
-.tb-stats.sibling-count { display: inline; min-width: 5ch; text-align: center; }
+/* "3 / 12" between the arrows (base.css .tb-pager); stays, unlike the stats, in a narrow window. */
+.tb-pager .tb-stats.sibling-count { display: inline; }
 
 /* ---------------------------------------------------------------------------
    Reading column: comfortable line length and spacing.

@@ -130,7 +130,7 @@ that program, which hands it to the AI with your next prompt.
 A comment that could not be sent says "not sent" and offers "Send again"; the comment list offers to send all
 of them again. Esc does not close the window while comments have reached nobody: the first Esc shows them, a second
 one closes anyway. The bar at the foot of the window shows how many there are (a click opens the list), goes from one
-to the next (▲▼, F8 / Shift+F8), writes one (the bubble with +) and says whether they reach CodeDeck ("to CodeDeck";
+to the next (˄ ˅, F8 / Shift+F8) and says whether they reach CodeDeck ("to CodeDeck";
 orange with "not sent", a click sends them again).
 
 ```sh
