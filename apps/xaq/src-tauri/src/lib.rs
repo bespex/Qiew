@@ -34,7 +34,7 @@ static INFO: AppInfo = AppInfo {
         "Shows XML re-indented, syntax-coloured and foldable, whatever the file looked like.",
         "Mapping view: the XML, an XSLT stylesheet and the transformed result side by side.",
         "Shows files that are not well-formed as written, with the parser's message.",
-        "Search (Ctrl+F), copy, four colour schemes; exports the formatted XML.",
+        "Search (Ctrl+F), copy, eleven colour themes; exports the formatted XML.",
     ],
     usage: &[],
     options: &[],
@@ -82,7 +82,7 @@ fn initial_file(viewer: State<'_, Viewer>) -> Option<String> {
     viewer.initial_file()
 }
 
-/// The frontend is ready to be seen (colour scheme applied, first file shown).
+/// The frontend is ready to be seen (colour theme applied, first file shown).
 #[tauri::command]
 fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
     viewer.show(&window);
@@ -90,7 +90,7 @@ fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Identifier until 0.3 (de.lab.xaq, de.lab.xtaq); keeps settings and the colour scheme.
+    // Identifier until 0.3 (de.lab.xaq, de.lab.xtaq); keeps settings and the colour theme.
     #[cfg(target_os = "linux")]
     qiew_frame::migrate::from_old_identifiers("net.spex.xaq", &["de.lab.xaq", "de.lab.xtaq"]);
     if qiew_frame::handle_cli(&INFO) {

@@ -1,0 +1,55 @@
+From 3f2a9c1 Mon Sep 17 00:00:00 2001
+From: Trail Team <trail@example.org>
+Date: Thu, 12 Nov 2026 08:15:00 +0100
+Subject: [PATCH] Notes: add the third stage and a weather rule
+
+---
+ Trail-Notes.md | 12 ++++++++----
+ stages.json    |  5 +++++
+ 2 files changed, 13 insertions(+), 4 deletions(-)
+
+diff --git a/Trail-Notes.md b/Trail-Notes.md
+index 1a2b3c4..5d6e7f8 100644
+--- a/Trail-Notes.md
++++ b/Trail-Notes.md
+@@ -3,14 +3,18 @@
+ Hiking the **Harz** in late autumn: what to pack, where to stop and how the
+ weather behaves above 1,000 m.
+ 
+-## Packing
++## Packing list
+ 
+ 1. Waterproof shell and a warm mid-layer
+ 2. Boots with a good grip – the roots are slippery
+-3. Thermos
++3. Thermos with something hot
++4. Map, even if the phone works
+ 
+-> The summit is often in the clouds.
++> The summit is in the clouds on most days. Plan the view as a bonus,
++> not as the goal.
+ 
+ ## Stages
+ 
+ | Stage | Distance | Climb | Time |
+ | --- | ---: | ---: | ---: |
+ | Bad Harzburg – Torfhaus | 14 km | 560 m | 4 h |
+ | Torfhaus – Brocken | 9 km | 380 m | 3 h |
+-| Brocken – Schierke | 7 km | – | 2 h |
++| Brocken – Schierke | 7 km | – | 2 h |
++| Schierke – Wernigerode | 16 km | – | 4 h |
+diff --git a/stages.json b/stages.json
+index 0000000..a1b2c3d 100644
+--- a/stages.json
++++ b/stages.json
+@@ -1,3 +1,8 @@
+ [
+   { "from": "Bad Harzburg", "to": "Torfhaus", "km": 14 },
++  { "from": "Torfhaus", "to": "Brocken", "km": 9 },
++  { "from": "Brocken", "to": "Schierke", "km": 7 },
++  { "from": "Schierke", "to": "Wernigerode", "km": 16 },
++  { "from": "Wernigerode", "to": "Ilsenburg", "km": 11 },
+   { "end": true }
+ ]
+--
+2.47.0

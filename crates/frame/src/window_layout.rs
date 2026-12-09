@@ -1,8 +1,10 @@
 //! Initial window placement: centred in the work area (without panels and
 //! taskbars) of the monitor under the mouse pointer, using 95 % of its height
 //! and a portrait reading width derived from that height – or the width an
-//! app asks for, where the document has a width of its own.
+//! app asks for, where the document has a width of its own. An app that shows
+//! something wide (Shoqe's slides) opens as a screen instead ([`Shape::Screen`]).
 
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
@@ -16,6 +18,34 @@ const HEIGHT_SHARE: f64 = 0.95;
 const ASPECT: f64 = 0.9;
 /// Never wider than this share of the work area (e.g. on portrait screens).
 const MAX_WIDTH_SHARE: f64 = 0.95;
+/// A window opened as a screen keeps this share of the work area free on every side.
+const SCREEN_MARGIN: f64 = 0.10;
+
+/// How an app's window opens.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Shape {
+    /// Portrait, for reading: the default.
+    Reading,
+    /// Like the screen it is on, with a margin of [`SCREEN_MARGIN`] on every side (Shoqe).
+    Screen,
+}
+
+static SHAPE: OnceLock<Shape> = OnceLock::new();
+
+/// Says how the app's window opens; call it before the window is shown (in `run`).
+pub fn open_as(shape: Shape) {
+    let _ = SHAPE.set(shape);
+}
+
+fn shape() -> Shape {
+    *SHAPE.get().unwrap_or(&Shape::Reading)
+}
+
+/// Outer size of a window opened as a screen in a work area of `area_w` × `area_h`.
+fn screen_size(area_w: f64, area_h: f64) -> (f64, f64) {
+    let keep = 1.0 - 2.0 * SCREEN_MARGIN;
+    ((area_w * keep).round(), (area_h * keep).round())
+}
 
 fn target_monitor(window: &WebviewWindow) -> Option<Monitor> {
     window
@@ -68,10 +98,14 @@ fn place(window: &WebviewWindow, preferred: Option<f64>, placement: Option<Place
     let area = monitor.work_area();
     let (area_w, area_h) = (area.size.width as f64, area.size.height as f64);
 
-    let outer_h = (area_h * HEIGHT_SHARE).round();
-    let inner_h = outer_h - frame_height(window) as f64;
     let scale = window.scale_factor().unwrap_or(1.0);
-    let width = preferred.map_or(outer_h * ASPECT, |w| w * scale).min(area_w * MAX_WIDTH_SHARE).round();
+    let (width, outer_h) = if shape() == Shape::Screen && preferred.is_none() {
+        screen_size(area_w, area_h)
+    } else {
+        let outer_h = (area_h * HEIGHT_SHARE).round();
+        (preferred.map_or(outer_h * ASPECT, |w| w * scale).min(area_w * MAX_WIDTH_SHARE).round(), outer_h)
+    };
+    let inner_h = outer_h - frame_height(window) as f64;
 
     let size = placement.size.unwrap_or(PhysicalSize::new(width as u32, inner_h as u32));
     let _ = window.set_size(size);
@@ -170,4 +204,15 @@ fn move_to(window: &WebviewWindow, position: PhysicalPosition<i32>) {
     let _ = window.run_on_main_thread(move || {
         let _ = w.set_position(position);
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_screen_window_keeps_a_tenth_free_on_every_side() {
+        assert_eq!(screen_size(1920.0, 1050.0), (1536.0, 840.0));
+        assert_eq!(screen_size(2560.0, 1400.0), (2048.0, 1120.0));
+    }
 }

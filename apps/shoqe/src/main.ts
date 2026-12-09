@@ -1,7 +1,7 @@
 /*
  * Shoqe – presentations written in Markdown, shown slide by slide (KONZEPT.md). Putting it together:
  * open and follow the file, build the deck (deck.ts), the slides (slides.ts) and the stage that
- * scales them (stage.ts). Toolbar, colour schemes, the About box, the Markdown pipeline and the
+ * scales them (stage.ts). Toolbar, colour themes, the About box, the Markdown pipeline and the
  * diagrams come from the frame, the same as in Marq.
  *
  * Going from slide to slide here is the bare minimum (arrows, Page keys, Home/End); playing a talk
@@ -29,6 +29,8 @@ import { initThumbs } from "./thumbs";
 import { afterGo, afterRender, initAnnotate, placeMarks, typing } from "./annotate-ui";
 import { markDark, renderSlides, resolveImages } from "./slides";
 import { createStage } from "./stage";
+import { type Look, applyLook, effective, initLookMenu, loadOverride, lookDark } from "./look";
+import { onViewChange } from "@qiew/frame/views";
 
 setApp("shoqe");
 initToolbar();
@@ -59,6 +61,8 @@ let deck: Deck | null = null;
 let index = 0;
 /** The text the slides were rendered from last (a comment card finds its block again from it). */
 let rendered = "";
+/** Theme and form of the slides: the presentation's, or what the viewer chose for it (look.ts). */
+let look: Look = { form: "shoqe", colors: null };
 
 const stage = createStage(stageEl, deckEl, () => {
   placeMarks(deckEl);
@@ -66,7 +70,14 @@ const stage = createStage(stageEl, deckEl, () => {
   thumbs.update();
 });
 const thumbs = initThumbs(deckEl, document.getElementById("thumbs-btn") as HTMLButtonElement, (i) => go(i));
-const diagrams = createDiagrams(deckEl, "shoqe", () => stage.fit());
+const diagrams = createDiagrams(deckEl, "shoqe", () => stage.fit(), () => lookDark(look));
+const lookMenu = initLookMenu({
+  shown: () => (current && deck ? { path: current.path, content: current.content, meta: deck.meta } : null),
+  changed: () => {
+    diagrams.reset();
+    render(true);
+  },
+});
 
 initNotes(deckEl);
 // Commenting (with --annotate): what was written is shown at once, without waiting for the reload.
@@ -126,7 +137,10 @@ function render(keep: boolean) {
   if (!keep) diagrams.reset();
   resetNotes();
   deck = buildDeck(md, current.content, fileName(current.path));
+  look = effective(deck.meta, loadOverride(current.path));
+  applyLook(deckEl, look);
   renderSlides(md, deck, deckEl);
+  lookMenu.update();
   stage.setSize(deck.meta.size);
   empty.hidden = true;
   stageEl.hidden = false;
@@ -170,6 +184,7 @@ async function open(path: string) {
   } catch (err) {
     current = null;
     deck = null;
+    lookMenu.update();
     showMessage(`Datei konnte nicht gelesen werden:\n${err}`, true);
   }
 }
@@ -260,11 +275,18 @@ deckEl.addEventListener("click", (e) => {
   }
 });
 
-// Dark or light slides follow the colour scheme (the band of header and footer, the text on a background colour).
-new MutationObserver(() => markDark(deckEl)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-view"] });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => markDark(deckEl));
+// Slides without a theme of their own follow the viewer's: their colours, which of them are dark
+// (the text on a background colour), the pictures in the side panel and, light or dark, the diagrams.
+onViewChange(() => {
+  if (!deck || look.colors) return;
+  applyLook(deckEl, look);
+  markDark(deckEl);
+  thumbs.update();
+  lookMenu.update();
+});
 
 onDiagramThemeChange(() => {
+  if (look.colors) return;
   diagrams.reset();
   render(true);
 });

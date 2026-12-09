@@ -51,7 +51,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **Side by side or unified** – switch in the toolbar; the choice is kept. Changed words are marked inside
   changed lines; removed and added blocks line up row by row.
 - **Syntax colours** – code is coloured by its language (from the file name: Rust, TypeScript, Java, XML,
-  Python, Go, SQL, YAML, Dockerfile, Gradle, Protobuf, Nginx and many more), in every colour scheme and in
+  Python, Go, SQL, YAML, Dockerfile, Gradle, Protobuf, Nginx and many more), in every colour theme and in
   the HTML export. The old and the new side are coloured apart, so a comment that spans a hunk boundary stays
   a comment; changed words stay marked on top. Unknown languages and very large files stay plain.
 - **A header for the patch** – subject, author, date and commit, the message, trailers (`Co-Authored-By`,
@@ -88,7 +88,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **More lines around a change** – only with `--repo`: between the hunks "20 more", "All" and "Whole file", the
   lines read from the repository, with the right numbers on both sides and in colour.
 
-Like every Qiew viewer: read-only (comments are messages to another program, not changes to the file), one file at a time, Esc closes the window, live reload, copy, About box, four colour schemes, and the
+Like every Qiew viewer: read-only (comments are messages to another program, not changes to the file), one file at a time, Esc closes the window, live reload, copy, About box, the eleven colour themes of the be spex kit, and the
 question whether it should become the default viewer.
 
 ## Usage

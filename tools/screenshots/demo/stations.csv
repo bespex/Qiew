@@ -1,0 +1,11 @@
+id,name,altitude,online,temp,wind,gust,dir
+BRK,Brocken,1141,true,-2.5,61,88,W
+TOR,Torfhaus,811,true,1.0,34,52,WSW
+WRM,Wurmberg,971,true,-0.8,45,70,W
+ACK,Achtermann,925,false,,,,
+SAN,Sankt Andreasberg,620,true,2.4,22,35,SW
+BRL,Braunlage,560,true,3.1,18,29,SW
+SCH,Schierke,620,true,2.0,25,41,W
+ILS,Ilsenburg,250,true,5.6,12,20,SSW
+WRN,Wernigerode,240,true,6.1,10,18,S
+BHZ,Bad Harzburg,300,true,5.2,14,24,SW

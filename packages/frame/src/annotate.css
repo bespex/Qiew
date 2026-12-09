@@ -9,35 +9,35 @@
   height: 18px;
   padding: 0;
   font: 600 15px/16px var(--sans, system-ui);
-  color: var(--muted);
-  background: var(--bg);
-  border: 1px solid var(--border);
+  color: var(--sx-ink-2);
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-line);
   border-radius: 50%;
   cursor: pointer;
 }
 .qa-plus.qa-icon { display: grid; place-items: center; }
 .qa-plus.qa-icon svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .qa-plus:hover,
-.qa-plus:focus-visible { color: var(--accent); border-color: var(--accent); }
+.qa-plus:focus-visible { color: var(--sx-accent-ink); border-color: var(--sx-accent); }
 
 /* ---- the mark of an existing comment ---- */
-.qa-mark { display: block; width: 16px; height: 16px; color: var(--note, var(--accent)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qa-mark { display: block; width: 16px; height: 16px; color: var(--note, var(--sx-accent)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .qa-mark-body { fill: currentColor; fill-opacity: 0.16; }
 .qa-mark.done { opacity: 0.45; }
 
 /* ---- the input card ---- */
 /* Clearly not part of the document: tinted in the comment's colour, a coloured frame, lifted by a shadow. */
 .qa-input {
-  --qa-tint: color-mix(in srgb, var(--note, var(--accent)) 9%, var(--bg));
+  --qa-tint: color-mix(in srgb, var(--note, var(--sx-accent)) 9%, var(--sx-bg));
   box-sizing: border-box;
   max-width: 760px;
   margin: 4px 0;
   padding: 8px 12px 10px;
   font: 13px/1.45 var(--sans, system-ui);
-  color: var(--fg);
+  color: var(--sx-ink);
   background: var(--qa-tint);
-  border: 1px solid color-mix(in srgb, var(--note, var(--accent)) 55%, var(--border));
-  border-left: 4px solid var(--note, var(--accent));
+  border: 1px solid color-mix(in srgb, var(--note, var(--sx-accent)) 55%, var(--sx-line));
+  border-left: 4px solid var(--note, var(--sx-accent));
   border-radius: 8px;
   box-shadow: 0 6px 22px rgb(0 0 0 / 22%), 0 1px 3px rgb(0 0 0 / 12%);
   white-space: normal;
@@ -45,7 +45,7 @@
 .qa-input.busy { opacity: 0.6; pointer-events: none; }
 .qa-input-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .qa-input-head .qa-bubble svg { width: 15px; height: 15px; }
-.qa-title { font-weight: 600; font-size: 12.5px; color: var(--fg); }
+.qa-title { font-weight: 600; font-size: 12.5px; color: var(--sx-ink); }
 .qa-chips { display: flex; gap: 4px; margin-left: auto; }
 .qa-chip {
   padding: 1px 8px;
@@ -56,7 +56,7 @@
   border-radius: 10px;
   cursor: pointer;
 }
-.qa-chip[aria-checked="true"] { color: var(--bg); background: var(--note); border-color: var(--note); }
+.qa-chip[aria-checked="true"] { color: var(--sx-bg); background: var(--note); border-color: var(--note); }
 .qa-input textarea {
   display: block;
   box-sizing: border-box;
@@ -65,57 +65,57 @@
   resize: vertical;
   padding: 6px 8px;
   font: 13px/1.45 var(--sans, system-ui);
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid color-mix(in srgb, var(--note, var(--accent)) 35%, var(--border));
+  color: var(--sx-ink);
+  background: var(--sx-bg);
+  border: 1px solid color-mix(in srgb, var(--note, var(--sx-accent)) 35%, var(--sx-line));
   border-radius: 6px;
 }
-.qa-input textarea:focus { outline: 2px solid var(--note, var(--accent)); outline-offset: -1px; }
+.qa-input textarea:focus { outline: 2px solid var(--note, var(--sx-accent)); outline-offset: -1px; }
 .qa-actions { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-.qa-keys { margin-right: auto; color: var(--muted); font-size: 12px; }
+.qa-keys { margin-right: auto; color: var(--sx-ink-2); font-size: 12px; }
 .qa-actions button {
   padding: 3px 10px;
   font: inherit;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--border);
+  color: var(--sx-ink);
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-line);
   border-radius: 6px;
   cursor: pointer;
 }
-.qa-actions button.qa-remove { color: #cf222e; }
-.qa-actions button.qa-remove.confirm { color: #fff; background: #cf222e; border-color: #cf222e; }
-.qa-actions button.qa-primary { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-.qa-note-line { padding: 4px 0 0; color: var(--muted); font-size: 12px; }
-.qa-error { padding: 4px 0 0; color: #cf222e; font-size: 12px; white-space: pre-wrap; }
+.qa-actions button.qa-remove { color: var(--sx-danger); }
+.qa-actions button.qa-remove.confirm { color: var(--sx-on-danger); background: var(--sx-danger); border-color: var(--sx-danger); }
+.qa-actions button.qa-primary { color: var(--sx-on-accent); background: var(--sx-accent-fill); border-color: var(--sx-accent-fill); }
+.qa-note-line { padding: 4px 0 0; color: var(--sx-ink-2); font-size: 12px; }
+.qa-error { padding: 4px 0 0; color: var(--sx-danger); font-size: 12px; white-space: pre-wrap; }
 
 /* ---- the note ---- */
 .qa-note {
   max-width: 760px;
   padding: 4px 12px 6px 10px;
   font: 13px/1.45 var(--sans, system-ui);
-  color: var(--fg);
-  border-left: 3px solid var(--note, var(--accent));
+  color: var(--sx-ink);
+  border-left: 3px solid var(--note, var(--sx-accent));
   white-space: normal;
 }
 .qa-note.done { opacity: 0.6; }
-.qa-note.warn { border-left-color: #bf8700; }
+.qa-note.warn { border-left-color: var(--sx-warn); }
 .qa-note.lost { opacity: 0.6; border-left-style: dashed; }
-.qa-head { display: flex; align-items: center; gap: 8px; min-height: 20px; color: var(--muted); font-size: 12px; }
-.qa-label { font: 600 12px var(--mono); color: var(--note, var(--accent)); }
-.qa-bubble { display: flex; color: var(--note, var(--accent)); }
+.qa-head { display: flex; align-items: center; gap: 8px; min-height: 20px; color: var(--sx-ink-2); font-size: 12px; }
+.qa-label { font: 600 12px var(--mono); color: var(--note, var(--sx-accent)); }
+.qa-bubble { display: flex; color: var(--note, var(--sx-accent)); }
 .qa-bubble svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
 .qa-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; }
-.qa-badge { padding: 0 6px; font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
-.qa-badge.warn { color: #bf8700; border-color: color-mix(in srgb, #bf8700 50%, transparent); }
-.qa-badge button { padding: 0 4px; font: inherit; color: var(--fg); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.qa-badge { padding: 0 6px; font-size: 11px; color: var(--sx-ink-2); border: 1px solid var(--sx-line); border-radius: 8px; white-space: nowrap; }
+.qa-badge.warn { color: var(--sx-warn); border-color: color-mix(in srgb, var(--sx-warn) 50%, transparent); }
+.qa-badge button { padding: 0 4px; font: inherit; color: var(--sx-ink); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .qa-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .qa-tools { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity 0.12s; }
 .qa-note:hover .qa-tools,
 .qa-tools:focus-within,
 .qa-tools button.confirm { opacity: 1; }
-.qa-tools button { display: flex; padding: 2px; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer; }
+.qa-tools button { display: flex; padding: 2px; color: var(--sx-ink-2); background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer; }
 .qa-tools button:hover,
-.qa-tools button:focus-visible { color: var(--fg); background: var(--surface); }
-.qa-tools button.confirm { color: #fff; background: #cf222e; }
+.qa-tools button:focus-visible { color: var(--sx-ink); background: var(--q-surface); }
+.qa-tools button.confirm { color: var(--sx-on-danger); background: var(--sx-danger); }
 .qa-tools svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { .qa-tools { transition: none; } }

@@ -1,3 +1,5 @@
+import { THEMES as KIT } from "@bespex/themes";
+
 /*
  * The front matter of a presentation and the values of directives, as in Marp (KONZEPT.md, 1): a
  * flat list `key: value` between two `---` lines at the very start of the file. Not full YAML:
@@ -12,9 +14,37 @@ export const SIZES: Record<Size, { width: number; height: number }> = {
   "16:10": { width: 1280, height: 800 },
 };
 
-/** Shoqe's own looks; any other theme name is passed over. */
+/** The form of Shoqe's look: band (`shoqe`), hairline (`shoqe-line`) or none (`plain`). */
 export type Theme = "shoqe" | "shoqe-line" | "plain";
-const THEMES = new Set<Theme>(["shoqe", "shoqe-line", "plain"]);
+
+/** The colour themes of the be spex kit a presentation can name for its slides. */
+export const SLIDE_THEMES: readonly string[] = KIT.map((t) => t.id);
+
+/** Whether a kit theme is a dark one. */
+export const isDarkTheme = (id: string) => KIT.find((t) => t.id === id)?.scheme === "dark";
+
+/**
+ * Reads `theme:`: a kit theme for the colours and a form, in one line and any order
+ * (`fjord`, `fjord line`, `plain`, `shoqe-line`). Words Shoqe does not know are passed over, like
+ * Marp's own themes: without a kit theme the slides follow the viewer's theme.
+ */
+export function parseTheme(value: string): { form: Theme; colors: string | null } {
+  let form: Theme = "shoqe";
+  let colors: string | null = null;
+  for (const word of value.toLowerCase().split(/\s+/).filter(Boolean)) {
+    if (word === "line" || word === "shoqe-line") form = "shoqe-line";
+    else if (word === "plain") form = "plain";
+    else if (word === "shoqe") form = "shoqe";
+    else if (SLIDE_THEMES.includes(word)) colors = word;
+  }
+  return { form, colors };
+}
+
+/** The value of `theme:` for a form and colours, as Shoqe writes it; null when both are the default. */
+export function themeValue(form: Theme, colors: string | null): string | null {
+  if (colors) return form === "shoqe" ? colors : `${colors} ${form === "plain" ? "plain" : "line"}`;
+  return form === "shoqe" ? null : form;
+}
 
 export interface Meta {
   title: string;
@@ -22,7 +52,10 @@ export interface Meta {
   date: string;
   size: Size;
   lang: string;
+  /** The form of the look (`theme:`). */
   theme: Theme;
+  /** The kit theme for the slides' colours (`theme:`); null: the viewer's theme. */
+  colors: string | null;
   /** Values Shoqe cannot use, for a quiet hint in the window. */
   invalid: string[];
 }
@@ -77,7 +110,7 @@ export function applyGlobal(meta: Meta, key: string, value: string): boolean {
   else if (k === "size") {
     if (value in SIZES) meta.size = value as Size;
     else meta.invalid.push(`size: ${value}`);
-  } else if (k === "theme") meta.theme = THEMES.has(value as Theme) ? (value as Theme) : "shoqe";
+  } else if (k === "theme") ({ form: meta.theme, colors: meta.colors } = parseTheme(value));
   return true;
 }
 
@@ -87,7 +120,7 @@ export function applyGlobal(meta: Meta, key: string, value: string): boolean {
  * count as written at the start of the first slide. `name` stands in for a missing title.
  */
 export function readFrontMatter(text: string, name = ""): { meta: Meta; directives: Directive[]; body: string } {
-  const meta: Meta = { title: name, author: "", date: "", size: "16:9", lang: "", theme: "shoqe", invalid: [] };
+  const meta: Meta = { title: name, author: "", date: "", size: "16:9", lang: "", theme: "shoqe", colors: null, invalid: [] };
   const directives: Directive[] = [];
   const lines = text.split("\n");
   if (lines[0]?.replace(/^﻿/, "").trim() !== "---") return { meta, directives, body: text };

@@ -4,7 +4,7 @@
 
 Shoqe shows a presentation that is a Markdown file, in the format of [Marp](https://marp.app): slides
 separated by `---`, directives in HTML comments. Without a theme or a line of CSS the slides come out
-designed, from the colour scheme you chose, and they scale to any window. The file still reads as a
+designed, from the colour theme you chose, and they scale to any window. The file still reads as a
 document anywhere else, and it plays in Marp too. Shoqe follows the file while you or an assistant
 write it.
 
@@ -97,11 +97,17 @@ Markdown file it is given, Marp presentations included.
 
 - **Marp's format** – where Marp has a way to write something, Shoqe uses it with the same meaning. Its own
   additions (columns, chapter slides) are classes and comments that Marp passes over.
-- **Designed from the colour scheme** – an accent line, header and footer as a slightly darker band, a tinted
-  title slide, numbered chapter slides, in all four colour schemes and any added later. `theme: shoqe-line` uses
-  hairlines instead of bands, `theme: plain` no decoration. Colours a presentation sets win; without a text
-  colour Shoqe picks a readable one.
-- **Same on every screen** – a slide has a fixed size (1280 × 720, as in Marp) and is scaled to the window.
+- **Designed from a colour theme** – an accent line, header and footer as a slightly darker band, a tinted
+  title slide, numbered chapter slides. The colours come from one of the eleven colour themes of the be spex kit:
+  the one the presentation names (`theme: fjord`), else the viewer's, so a talk can look the same everywhere.
+  Colorful shows its four colours in turn instead of one accent. `line` uses hairlines instead of bands
+  (`theme: fjord line`), `plain` no decoration. Colours a presentation sets win; without a text colour Shoqe
+  picks a readable one.
+- **Try a design, then keep it** – the menu Slide Design in the toolbar sets theme and form of the slides for this
+  file, without touching it (a dot on the button says so); toolbar and stage keep the viewer's theme. Write into
+  Presentation puts the choice into the file as its `theme:` line, the only line Shoqe changes.
+- **Same on every screen** – the window opens wide, centred on the screen with a tenth of it free on every side
+  (CodeDeck leaves the place to Shoqe); a slide has a fixed size (1280 × 720, as in Marp) and is scaled to the window.
   A slide with too much on it gets a smaller font, down to 70 %; beyond that the window marks it.
 - **Images and diagrams** – paths relative to the file, also `../`; ```` ```mermaid ```` blocks drawn like in Marq
   and Maiqe (a button opens the diagram in Maiqe); formulas with KaTeX. A missing image shows its path.
@@ -120,7 +126,7 @@ Markdown file it is given, Marp presentations included.
   block and changes nothing else; the slides stay as they were. Marks in the margin show the comments, F7 goes to the
   next one across the slides, a click ticks, changes or removes it.
 
-Like every Qiew viewer: read-only, one file at a time, copy the source, colour schemes, About box, and the
+Like every Qiew viewer: read-only, one file at a time, copy the source, the eleven colour themes of the be spex kit, About box, and the
 question whether it should become the default viewer for `.shoqe.md`.
 
 ## Usage

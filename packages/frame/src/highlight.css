@@ -4,37 +4,37 @@
  */
 .hljs-comment,
 .hljs-quote,
-.hljs-doctag { color: var(--x-com); font-style: italic; }
+.hljs-doctag { color: var(--sx-code-comment); font-style: italic; }
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-literal,
-.hljs-meta .hljs-keyword { color: var(--x-pi); }
+.hljs-meta .hljs-keyword { color: var(--sx-code-meta); }
 .hljs-string,
 .hljs-regexp,
 .hljs-template-tag,
 .hljs-template-variable,
 .hljs-meta .hljs-string,
-.hljs-addition { color: var(--x-val); }
+.hljs-addition { color: var(--sx-code-string); }
 .hljs-number,
 .hljs-symbol,
 .hljs-bullet,
 .hljs-variable.constant_,
-.hljs-link { color: var(--x-ent); }
+.hljs-link { color: var(--sx-code-entity); }
 .hljs-title,
 .hljs-section,
 .hljs-selector-id,
-.hljs-selector-class { color: var(--x-ns); }
+.hljs-selector-class { color: var(--sx-code-keyword); }
 .hljs-type,
 .hljs-built_in,
 .hljs-tag,
-.hljs-name { color: var(--x-tag); }
+.hljs-name { color: var(--sx-code-tag); }
 .hljs-attr,
 .hljs-attribute,
 .hljs-property,
 .hljs-params,
 .hljs-selector-attr,
-.hljs-selector-pseudo { color: var(--x-attr); }
-.hljs-meta { color: var(--x-pi); opacity: .85; }
+.hljs-selector-pseudo { color: var(--sx-code-attr); }
+.hljs-meta { color: var(--sx-code-meta); opacity: .85; }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 600; }
-.hljs-deletion { color: var(--del, #d1242f); }
+.hljs-deletion { color: var(--del, var(--sx-danger)); }

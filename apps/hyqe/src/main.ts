@@ -1,13 +1,12 @@
 /*
  * Hyqe – an HTML page as a browser shows it, in a frame of its own origin (the backend's
  * protocol.rs serves the files next to it), and its source one click away. Toolbar, search,
- * colour schemes and the About box come from the frame. With --annotate its elements take comments
+ * colour themes and the About box come from the frame. With --annotate its elements take comments
  * (annotate.ts).
  */
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import "./styles.css";
 import { initAnnotate, onPageMessage, refreshAnnotate, resetAnnotate, type Comment } from "./annotate";
@@ -17,6 +16,7 @@ import { onRevealRequest, revealLaunchLine, revealTextLine } from "@qiew/frame/l
 import { openInitial } from "@qiew/frame/reveal";
 import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
+import { AUTO, applyView, storedView } from "@qiew/frame/views";
 
 setApp("hyqe");
 initToolbar();
@@ -52,20 +52,22 @@ initSearch(source);
 
 // ---- colours -----------------------------------------------------------------------------
 
-/** The toolbar takes the page's background and a text colour that reads on it. */
+/**
+ * The toolbar takes the page's background: the kit's light or dark theme, whichever reads on it,
+ * with the page's colour as its ground. The source view and a page without a background colour
+ * show the theme chosen in the menu.
+ */
 function setColours(background: string | null) {
   const root = document.documentElement;
   const rgb = background?.match(/^rgba?\((\d+), (\d+), (\d+)/)?.slice(1).map(Number);
   if (!rgb || showSource) {
-    for (const name of ["--bg", "--fg", "--accent", "color-scheme"]) root.style.removeProperty(name);
+    root.style.removeProperty("--sx-bg");
+    applyView(storedView());
     return;
   }
   const dark = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.5;
-  root.style.setProperty("--bg", `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
-  root.style.setProperty("--fg", dark ? "#e2e4e9" : "#24292f");
-  root.style.setProperty("--accent", dark ? "#539bf5" : "#0969da");
-  root.style.setProperty("color-scheme", dark ? "dark" : "light");
-  getCurrentWindow().setTheme(dark ? "dark" : "light").catch(() => {});
+  applyView(dark ? AUTO.dark : AUTO.light);
+  root.style.setProperty("--sx-bg", `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
 }
 let pageBackground: string | null = null;
 

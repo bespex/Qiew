@@ -64,7 +64,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   `<!-- @ai: … -->` before that element, for an AI assistant (`@ai`), yourself (`@me`) or others (`@you`). The page
   looks exactly as before; nothing but the comment is written. Without `--annotate`, comments are only shown.
 
-Like every Qiew viewer: read-only (comments with `--annotate` aside), one file at a time, Esc closes the window, live reload, copy, About box, four colour schemes, and the
+Like every Qiew viewer: read-only (comments with `--annotate` aside), one file at a time, Esc closes the window, live reload, copy, About box, the eleven colour themes of the be spex kit, and the
 question whether it should become the default viewer.
 
 ## Usage

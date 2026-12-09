@@ -2,13 +2,13 @@
 @import "@qiew/frame/source.css";
 
 /* JSON tokens; the colours are the frame's syntax palette. */
-.x-p { color: var(--muted); }
-.x-com { color: var(--x-com); font-style: italic; }
-.j-key { color: var(--x-tag); }
-.j-str { color: var(--x-val); }
-.j-num { color: var(--x-attr); }
-.j-lit { color: var(--x-pi); }
-.j-esc { color: var(--x-ent); }
+.x-p { color: var(--sx-ink-2); }
+.x-com { color: var(--sx-code-comment); font-style: italic; }
+.j-key { color: var(--sx-code-tag); }
+.j-str { color: var(--sx-code-string); }
+.j-num { color: var(--sx-code-attr); }
+.j-lit { color: var(--sx-code-meta); }
+.j-esc { color: var(--sx-code-entity); }
 
 /* "jq" is spelled in lower case, also as a column heading. */
 #pane-editor .pane-title { text-transform: none; }

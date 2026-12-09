@@ -1,7 +1,7 @@
 /*
  * Dirq – a diff or patch file the way a diff tool shows it: the old and the new text side by
  * side (or unified), changed words marked, the files on the left, and the patch's own data
- * – subject, author, message – in a header. Toolbar, search, colour schemes and the About box
+ * – subject, author, message – in a header. Toolbar, search, colour themes and the About box
  * come from the frame.
  */
 import { invoke } from "@tauri-apps/api/core";
@@ -28,6 +28,7 @@ import { type Comment, type Target, addMessage, fileOf, markdownList, newId, rel
 import { type Gap, type Opened, blobLines, contextLines, gapsOf, hiddenIn, oldTotalOf, openMore, shownIn } from "./context";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { BUBBLE_ICON, SHARE_ICON, inputCard, marginButton, noteAction, noteHtml, sendComment as sendToCaller, type NoteView } from "@qiew/frame/annotate";
+import { effectiveView } from "@qiew/frame/views";
 
 setApp("dirq");
 initToolbar();
@@ -1105,10 +1106,10 @@ function exportHtml(): string {
       }
     })
     .join("\n");
-  const view = document.documentElement.dataset.view;
+  const view = effectiveView();
   const title = esc(patch.meta.subject ?? fileName(current.path));
   return (
-    `<!doctype html>\n<html lang="en"${view ? ` data-view="${view}"` : ""}><head><meta charset="utf-8">` +
+    `<!doctype html>\n<html lang="en" data-sx-theme="${view}"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head>` +
     `<body class="export"><div class="layout no-side"><main id="content">${metaHtml(patch, fileName(current.path))}` +
     patch.files.map((f, i) => fileHtml(f, i, true)).join("") +

@@ -35,7 +35,7 @@ static INFO: AppInfo = AppInfo {
         "Renders Markdown as a page: headings, lists, tables, quotes, code, images.",
         "Links to other Markdown files open in place, with back and forward; web links open in the browser.",
         "Draws Mermaid diagrams (```mermaid blocks) in place; each opens in Maiqe for zoom and export.",
-        "Search (Ctrl+F), copy the source, four colour schemes.",
+        "Search (Ctrl+F), copy the source, eleven colour themes.",
         "Pages through the Markdown files of a folder (←/→).",
         "Exports the page as one HTML file.",
     ],
@@ -119,7 +119,7 @@ fn initial_file(viewer: State<'_, Viewer>) -> Option<String> {
     viewer.initial_file()
 }
 
-/// The frontend is ready to be seen (colour scheme applied, first file shown).
+/// The frontend is ready to be seen (colour theme applied, first file shown).
 #[tauri::command]
 fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
     viewer.show(&window);
@@ -127,7 +127,7 @@ fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Identifier until 0.3 (de.lab.marq); keeps settings and the colour scheme.
+    // Identifier until 0.3 (de.lab.marq); keeps settings and the colour theme.
     #[cfg(target_os = "linux")]
     qiew_frame::migrate::from_old_identifiers("net.spex.marq", &["de.lab.marq"]);
     if qiew_frame::handle_cli(&INFO) {

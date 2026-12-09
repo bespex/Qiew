@@ -1,7 +1,7 @@
 /*
  * Cusq – a CSV or TSV file as a tidy table: sortable and filterable columns and a full text
  * search over all cells. Only the rows in view exist in the DOM, so large files stay quick.
- * Toolbar, colour schemes and the About box come from the frame.
+ * Toolbar, colour themes and the About box come from the frame.
  */
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";

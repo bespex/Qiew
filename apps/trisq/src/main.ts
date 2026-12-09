@@ -7,7 +7,7 @@ import { setApp } from "@qiew/frame/app";
 import { plural } from "@qiew/frame/fragment";
 import { openInitial } from "@qiew/frame/reveal";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { AUTO, applyView } from "@qiew/frame/views";
 
 setApp("trisq");
 initToolbar();
@@ -35,23 +35,20 @@ const PAGE_TIMEOUT = 2500;
 let pageShown: (() => void) | null = null; // waits for the preview's first report
 
 /**
- * The toolbar takes its colours from the component: the page's background,
- * and a text colour that reads on it. Without a page it follows the system.
+ * The toolbar takes its colours from the component: the kit's light or dark theme, whichever reads
+ * on the page's background, with that background as its ground. Without a page it follows the system.
  */
 function setColours(background: string | null) {
   const root = document.documentElement;
   const rgb = background?.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1).map(Number);
   if (!rgb) {
-    for (const name of ["--bg", "--fg", "--accent", "color-scheme"]) root.style.removeProperty(name);
+    root.style.removeProperty("--sx-bg");
+    applyView(null);
     return;
   }
   const dark = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.5;
-  root.style.setProperty("--bg", background);
-  root.style.setProperty("--fg", dark ? "#e2e4e9" : "#24292f");
-  root.style.setProperty("--accent", dark ? "#539bf5" : "#0969da");
-  root.style.setProperty("color-scheme", dark ? "dark" : "light");
-  // Lets the system window frame follow where the platform supports it.
-  getCurrentWindow().setTheme(dark ? "dark" : "light").catch(() => {});
+  applyView(dark ? AUTO.dark : AUTO.light);
+  root.style.setProperty("--sx-bg", background!);
 }
 
 /**

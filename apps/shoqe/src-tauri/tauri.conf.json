@@ -77,7 +77,7 @@
     },
     "createUpdaterArtifacts": true,
     "shortDescription": "Presentation viewer for Markdown, read-only – be spex",
-    "longDescription": "Shoqe shows presentations written as Markdown text, slide by slide, in the\nformat of Marp. Without a theme or CSS the slides are designed from the\ncolour scheme, and they scale to any window. The file still reads as a\ndocument anywhere else. It follows the file while you or an assistant\nwrite it, and with --annotate takes comments on the slides for the\nassistant. Present in full screen with a presenter remote, and see all\nslides at a glance in a side panel.\n\nOne of the Qiew viewers of be spex – apps for the way you work:\nhttps://bespex.github.io"
+    "longDescription": "Shoqe shows presentations written as Markdown text, slide by slide, in the\nformat of Marp. The slides are designed from one of the colour themes\nof the be spex kit, chosen in the file or in the app, and they scale to\nany window. The file still reads as a\ndocument anywhere else. It follows the file while you or an assistant\nwrite it, and with --annotate takes comments on the slides for the\nassistant. Present in full screen with a presenter remote, and see all\nslides at a glance in a side panel.\n\nOne of the Qiew viewers of be spex – apps for the way you work:\nhttps://bespex.github.io"
   },
   "plugins": {
     "updater": {

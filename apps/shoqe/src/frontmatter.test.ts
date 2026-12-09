@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDirective, parsePairs, readFrontMatter } from "./frontmatter";
+import { isDirective, parsePairs, parseTheme, readFrontMatter, themeValue } from "./frontmatter";
 
 describe("front matter", () => {
   it("reads the global values and blanks its lines", () => {
@@ -27,6 +27,29 @@ describe("front matter", () => {
     expect(readFrontMatter("---\nsize: 21:9\n---\n").meta.invalid).toEqual(["size: 21:9"]);
     expect(readFrontMatter("---\ntheme: gaia\n---\n").meta.theme).toBe("shoqe");
     expect(readFrontMatter("---\ntheme: plain\n---\n").meta.theme).toBe("plain");
+  });
+
+  it("takes a kit theme and a form from one line of theme", () => {
+    expect(readFrontMatter("---\ntheme: fjord\n---\n").meta).toMatchObject({ theme: "shoqe", colors: "fjord" });
+    expect(parseTheme("fjord line")).toEqual({ form: "shoqe-line", colors: "fjord" });
+    expect(parseTheme("plain Colorful")).toEqual({ form: "plain", colors: "colorful" });
+    expect(parseTheme("shoqe-line")).toEqual({ form: "shoqe-line", colors: null });
+    // Marp's own themes and "auto" are no kit theme for slides: the viewer's theme stays
+    expect(parseTheme("gaia")).toEqual({ form: "shoqe", colors: null });
+    expect(parseTheme("auto")).toEqual({ form: "shoqe", colors: null });
+  });
+
+  it("writes theme the way it reads it", () => {
+    expect(themeValue("shoqe", "fjord")).toBe("fjord");
+    expect(themeValue("shoqe-line", "fjord")).toBe("fjord line");
+    expect(themeValue("plain", "moon")).toBe("moon plain");
+    expect(themeValue("shoqe-line", null)).toBe("shoqe-line");
+    expect(themeValue("plain", null)).toBe("plain");
+    expect(themeValue("shoqe", null)).toBeNull();
+    for (const v of ["fjord", "fjord line", "moon plain", "shoqe-line", "plain"]) {
+      const { form, colors } = parseTheme(v);
+      expect(themeValue(form, colors)).toBe(v);
+    }
   });
 
   it("needs a closing line", () => {

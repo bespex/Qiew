@@ -1,6 +1,6 @@
 # TODO
 
-<!-- Nächste Kennungen: T17, I1. -->
+<!-- Nächste Kennungen: T31, I1. -->
 
 Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen betrifft ein Eintrag den gemeinsamen Rahmen (`crates/frame`, `packages/frame`).
 
@@ -12,6 +12,9 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - Zwei Fassungen eines Patches vergleichen („Was hat sich seit meinem letzten Review am Vorschlag geändert?“). Braucht zuerst ein Konzept, auch für CodeDeck: wann ein Stand als gesehen gilt und wogegen verglichen wird. Vorher prüfen, ob das Aufblitzen beim Live-Review schon genügt; dann entfällt es.
 
 ## Aufgaben
+- [ ] T30 Kit-Roadmap: Qiew als Nutzer der Farbthemen nachtragen
+  - Warum: Alle Qiew-Apps nutzen seit ihren Releases vom Dezember 2026 `@bespex/themes`; die Kit-Roadmap kennt das noch nicht (U2).
+  - Fertig, wenn: `../kit/ROADMAP.md` führt Qiew unter U2 (anderes Repository, vorher fragen).
 - [ ] T3 Übergabe nur an ein laufendes Fenster
   - Eine Option (etwa `--if-running`), mit der `--reuse` das Dokument nur übergibt, wenn schon ein Fenster läuft, und sonst nichts öffnet. Damit kann CodeDeck eine laufende Runde fortlaufend nachschicken, ohne ein geschlossenes Fenster wieder aufzumachen (Voraussetzung für „Dirq: Live in Dirq“).
 - [ ] T5 Navigationsfeld im Rahmen
@@ -31,3 +34,6 @@ Einzelne Apps stehen am Anfang des Eintrags (Dirq, Marq, …); ohne Kennzeichen 
   - Eine Liste „Alle Kommentare“ zum Springen, als Abschnitt im Navigationsfeld (wie die Kommentarliste in Dirq; am besten als gemeinsamer Baustein, siehe „Navigationsfeld im Rahmen“).
   - Suche (`@qiew/frame/search`): Kommentartexte werden gefunden, auch wenn keine Karte offen ist.
   - README um diese Teile ergänzen.
+- [ ] T17 Shoqe: Sprechernotizen, Export und Suche
+  - Sprechernotizen und Referentenansicht, Export als PDF und HTML, Suche über alle Folien.
+  - Siehe: apps/shoqe/KONZEPT.md, Abschnitt 5

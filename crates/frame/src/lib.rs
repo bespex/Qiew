@@ -104,7 +104,7 @@ const SHOW_FALLBACK: Duration = Duration::from_secs(3);
 /// looks for an update.
 ///
 /// The window starts hidden; the frontend shows it via [`Viewer::show`] once
-/// the colour scheme is applied and the first document rendered, so it
+/// the colour theme is applied and the first document rendered, so it
 /// appears at its final size and position without flashing the light default
 /// or the drop target.
 pub fn setup(app: &App, info: &'static AppInfo) {

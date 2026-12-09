@@ -7,26 +7,26 @@
  * click handlers and scripts.
  */
 import type { Mermaid } from "mermaid";
-import { VIEWS, effectiveView } from "./views";
+import { onViewChange, viewIsDark } from "./views";
 
 let loading: Promise<Mermaid> | null = null;
 const load = () => (loading ??= import("mermaid").then((m) => m.default));
 
-/** Whether diagrams are to be drawn for a dark background (follows the colour scheme). */
-export const diagramsDark = () => VIEWS.find((v) => v.id === effectiveView())!.dark;
+/** Whether diagrams are to be drawn for a dark background (follows the colour theme). */
+export const diagramsDark = viewIsDark;
 
 export type Drawn = { svg: string; error?: undefined } | { svg?: undefined; error: string };
 
 /**
  * Draws one diagram. `id` must be unique in the document for the time of drawing; Mermaid uses
- * it for the SVG's own element ids.
+ * it for the SVG's own element ids. `dark`: for a dark background (default: as the colour theme).
  */
-export async function drawDiagram(id: string, text: string): Promise<Drawn> {
+export async function drawDiagram(id: string, text: string, dark = diagramsDark()): Promise<Drawn> {
   const mermaid = await load();
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
-    theme: diagramsDark() ? "dark" : "default",
+    theme: dark ? "dark" : "default",
     // The window's own font: it is there, which the fonts Mermaid asks for by default need not be.
     fontFamily: getComputedStyle(document.body).fontFamily,
   });
@@ -40,7 +40,7 @@ export async function drawDiagram(id: string, text: string): Promise<Drawn> {
   }
 }
 
-/** Calls `redraw` when the colour scheme changes between light and dark. */
+/** Calls `redraw` when the colour theme changes between light and dark. */
 export function onDiagramThemeChange(redraw: () => void) {
   let dark = diagramsDark();
   const changed = () => {
@@ -48,6 +48,5 @@ export function onDiagramThemeChange(redraw: () => void) {
     dark = diagramsDark();
     redraw();
   };
-  new MutationObserver(changed).observe(document.documentElement, { attributes: true, attributeFilter: ["data-view"] });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", changed);
+  onViewChange(changed);
 }

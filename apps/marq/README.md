@@ -76,11 +76,11 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **Back and forward** – toolbar, context menu, Alt+←/→ or the mouse buttons take you back through the
   documents you followed.
 - **Copy the source** – one click puts the Markdown itself on the clipboard.
-- **Export as HTML** – the document as you see it, in one file with its images and the colour scheme you
+- **Export as HTML** – the document as you see it, in one file with its images and the colour theme you
   chose: for readers without a Markdown viewer.
 - **Live reload** – when another program changes the file (including atomic saves), Marq follows.
-- **Search and colour schemes** – Ctrl+F with match count; Soft Light, Soft Dark, Sepia and Slate / Nord, the
-  choice is kept.
+- **Search and colour themes** – Ctrl+F with match count; the eleven colour themes of the be spex kit, or
+  Automatic, the choice is kept.
 - **Comments on blocks** – `<!-- @ai: … -->`, `<!-- @me: … -->` and `<!-- @you: … -->` before a block are
   instructions for an AI, notes to yourself and notes for others. Marq shows them as small speech bubbles in the margin,
   in the colour of their type; pointing at a mark shows its text, F7 jumps to the next one. Started with
@@ -101,7 +101,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   Cinnamon, KDE and GNOME). Answering no also means it will not ask again; to be asked once more, delete
   `~/.config/net.spex.marq/default-handler-declined`.
 - **Toolbar:** back and, in a folder with several files, "‹ 3 / 12 ›" on the left; character and word count in the centre (a click there searches); on the right
-  full width and outline, then copy and export, and at the edge the menu with colour scheme and About.
+  full width and outline, then copy and export, and at the edge the menu with colour theme and About.
 - **Search:** Ctrl+F or a click on the count in the centre, then ↑/↓, Enter/Shift+Enter or F3; Esc closes.
 - **Back and forward:** Alt+←/→, the mouse buttons, the toolbar or the context menu.
 - **Previous and next file:** ←/→ (unless something there scrolls sideways) or the
@@ -118,7 +118,7 @@ npm run tauri --workspace apps/marq -- dev -- -- path/to/file.md
 
 Built with Tauri 2, TypeScript, markdown-it and github-markdown-css. Layout: `src/main.ts` (rendering, drag &
 drop, links), `src-tauri/src/lib.rs` (commands), `src-tauri/tauri.conf.json` (window, CSP, asset scope, file
-association). Toolbar, search, colour schemes, watcher and window handling come from the frame.
+association). Toolbar, search, colour themes, watcher and window handling come from the frame.
 
 ## License
 

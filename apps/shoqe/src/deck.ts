@@ -67,7 +67,7 @@ export interface Slide {
   look: Look;
   /** `section` and `lead` from the class; a slide of headings alone is a `title`. */
   kind: Kind;
-  /** Class `invert`: the slide in the counterpart of the colour scheme. */
+  /** Class `invert`: the slide in the counterpart of the colour theme. */
   invert: boolean;
   /** Class `columns`: the widths of the columns (as flex factors); empty without it. */
   split: number[];

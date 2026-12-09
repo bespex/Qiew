@@ -71,7 +71,7 @@ impl Viewer {
     }
 
     /// Places and shows the window that starts hidden; later calls do
-    /// nothing. Called by the frontend once colour scheme and first document
+    /// nothing. Called by the frontend once colour theme and first document
     /// are in place, so neither the light default nor the drop target flash
     /// up first (and by a fallback in [`crate::setup`]).
     pub fn show(&self, window: &WebviewWindow) {

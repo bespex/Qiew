@@ -72,7 +72,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   the text as written.
 - **Live reload** – when another program changes the file (including atomic saves), Jayq follows. Fold state
   survives.
-- **Search, copy, colour schemes** – Soft Light, Soft Dark, Sepia and Slate / Nord; the choice is kept.
+- **Search, copy, colour themes** – the eleven colour themes of the be spex kit, or Automatic; the choice is kept.
 - **Read-only** – the files shown are only read, never written. The only writes are saving a filter result or
   the formatted JSON to a file you choose and the AppImage replacing itself when you accept an update.
 

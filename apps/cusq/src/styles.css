@@ -2,7 +2,7 @@
 
 html, body { height: 100%; }
 body { display: flex; flex-direction: column; overflow: hidden; }
-.toolbar { flex: none; border-bottom-color: var(--border-soft); }
+.toolbar { flex: none; border-bottom-color: var(--q-line-soft); }
 
 /* The table scrolls by itself; only the rows in view exist (see main.ts). */
 #grid {
@@ -24,38 +24,38 @@ th, td {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-bottom: 1px solid var(--border-soft);
-  border-right: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--q-line-soft);
+  border-right: 1px solid var(--q-line-soft);
   box-sizing: border-box;
 }
 td.num, th.num { text-align: right; }
 td.n, th.n {
   width: 56px;
   text-align: right;
-  color: var(--muted);
-  background: var(--surface);
+  color: var(--sx-ink-2);
+  background: var(--q-surface);
   padding: 0 8px;
 }
-tbody tr:nth-child(even) td:not(.n) { background: color-mix(in srgb, var(--fg) 3%, var(--bg)); }
-tbody tr:hover td:not(.n) { background: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
-tbody tr.sel td { background: color-mix(in srgb, var(--accent) 18%, var(--bg)) !important; }
+tbody tr:nth-child(even) td:not(.n) { background: color-mix(in srgb, var(--sx-ink) 3%, var(--sx-bg)); }
+tbody tr:hover td:not(.n) { background: color-mix(in srgb, var(--sx-accent) 9%, var(--sx-bg)); }
+tbody tr.sel td { background: color-mix(in srgb, var(--sx-accent) 18%, var(--sx-bg)) !important; }
 tr.spacer td { padding: 0; border: 0; background: none !important; }
 
 thead th {
   position: sticky;
   z-index: 2;
-  background: var(--bg);
+  background: var(--sx-bg);
 }
 thead tr.names th { top: 0; font-weight: 600; cursor: pointer; user-select: none; position: sticky; }
-thead tr.names th:hover { background: var(--surface); }
-thead tr.names th .arrow { display: inline-block; width: 1em; color: var(--accent); }
+thead tr.names th:hover { background: var(--q-surface); }
+thead tr.names th .arrow { display: inline-block; width: 1em; color: var(--sx-accent-ink); }
 thead tr.names th.num .arrow { order: -1; }
 thead tr.filters th {
   top: 27px;
   padding: 2px 4px;
   height: 30px;
   font-weight: normal;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--sx-line);
 }
 thead tr.filters input {
   width: 100%;
@@ -63,15 +63,15 @@ thead tr.filters input {
   padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 4px;
-  background: var(--surface);
-  color: var(--fg);
+  background: var(--q-surface);
+  color: var(--sx-ink);
   font: inherit;
   font-size: 12px;
   outline: none;
 }
-thead tr.filters input:focus { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
-thead tr.filters input.bad { border-color: #d1242f; }
-thead tr.filters input::placeholder { color: var(--muted); opacity: .7; }
+thead tr.filters input:focus { border-color: color-mix(in srgb, var(--sx-accent) 60%, var(--sx-line)); }
+thead tr.filters input.bad { border-color: var(--sx-danger); }
+thead tr.filters input::placeholder { color: var(--sx-ink-2); opacity: .7; }
 thead th.n { z-index: 3; }
 
 /* The right edge of a column's name: drag for the width, double-click to fit the content. */
@@ -83,7 +83,7 @@ thead th.n { z-index: 3; }
   height: 100%;
   cursor: col-resize;
 }
-.grip:hover, body.resizing .grip:active { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.grip:hover, body.resizing .grip:active { background: color-mix(in srgb, var(--sx-accent) 35%, transparent); }
 body.resizing, body.resizing * { cursor: col-resize !important; user-select: none; }
 
 /* Wrapping cells: rows grow with their content, everything at the top (main.ts: LINE). */
@@ -100,11 +100,11 @@ body.wrap tbody td {
 body.wrap tbody tr.spacer td { padding: 0; height: auto; }
 
 mark {
-  background: color-mix(in srgb, #e3b341 55%, transparent);
+  background: var(--sx-mark);
   color: inherit;
   border-radius: 2px;
 }
 
 #search-prev, #search-next { display: none; }
-#view-tools .tb-btn[aria-pressed="true"] { color: var(--accent); background: var(--surface); }
-.launch-line td { background: color-mix(in srgb, var(--accent) 26%, var(--bg)) !important; }
+#view-tools .tb-btn[aria-pressed="true"] { color: var(--sx-accent-ink); background: var(--q-surface); }
+.launch-line td { background: color-mix(in srgb, var(--sx-accent) 26%, var(--sx-bg)) !important; }

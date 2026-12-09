@@ -1,6 +1,6 @@
 //! Export: the document as rendered, as one HTML file – for readers without
 //! a Markdown viewer. The frontend hands over what it shows (the rendered
-//! document, the styles and the colour scheme); this side puts the page
+//! document, the styles and the colour theme); this side puts the page
 //! together and embeds the images that lie next to the Markdown file.
 
 use std::path::Path;
@@ -16,7 +16,7 @@ struct Rendered {
     /// The rendered document; a local image has `src="qiew-embed:<n>"`.
     html: String,
     css: String,
-    /// The colour scheme, as the frame names it.
+    /// The colour theme, as the frame names it.
     view: String,
     /// The local images: the file, and the address as written in the document.
     images: Vec<Image>,
@@ -58,7 +58,7 @@ fn page(source: &Path, rendered: Rendered) -> String {
     let title = source.file_stem().unwrap_or_default().to_string_lossy();
     format!(
         "<!doctype html>\n\
-         <html lang=\"en\" data-view=\"{view}\">\n\
+         <html lang=\"en\" data-sx-theme=\"{view}\">\n\
          <head>\n\
          <meta charset=\"utf-8\">\n\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
@@ -95,7 +95,7 @@ mod tests {
             Rendered {
                 html: "<h1>Notes</h1><img src=\"qiew-embed:0\"><img src=\"qiew-embed:1\"><img src=\"https://example.org/a.png\">".into(),
                 css: "body { margin: 0 }".into(),
-                view: "nord".into(),
+                view: "fjord".into(),
                 images: vec![
                     Image { file: dir.join("img/dot.png").to_string_lossy().into(), src: "img/dot.png".into() },
                     Image { file: "/etc/hostname".into(), src: "../../etc/hostname".into() },
@@ -105,7 +105,7 @@ mod tests {
         assert!(html.contains("<img src=\"data:image/png;base64,iVBORw==\">"), "{html}");
         assert!(html.contains("<img src=\"../../etc/hostname\">"), "{html}");
         assert!(html.contains("https://example.org/a.png"));
-        assert!(html.contains("<html lang=\"en\" data-view=\"nord\">") && html.contains("<title>Notes</title>"));
+        assert!(html.contains("<html lang=\"en\" data-sx-theme=\"fjord\">") && html.contains("<title>Notes</title>"));
         assert!(html.contains("<article class=\"markdown-body\">\n<h1>Notes</h1>"));
         let _ = fs::remove_dir_all(dir);
     }

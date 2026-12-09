@@ -107,7 +107,7 @@ onDiagramThemeChange(() => {
 
 /**
  * What the HTML export is made of: the document as rendered, the styles and
- * the colour scheme. Local images are numbered; the backend embeds them.
+ * the colour theme. Local images are numbered; the backend embeds them.
  */
 function exportContent(): string {
   const shown = [...article.querySelectorAll("img")];

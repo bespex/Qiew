@@ -102,14 +102,14 @@ Front matter only (or a comment, for the whole file):
 | `size` | `16:9` (default, 1280 × 720), `4:3` (960 × 720), `16:10` (1280 × 800) |
 | `title`, `author`, `date` | metadata |
 | `lang` | language of the text, for hyphenation, e.g. `de` |
-| `theme` | `shoqe` (default look), `shoqe-line` (header and footer with hairlines), `plain` (no decoration); other names are ignored |
+| `theme` | colours and form of the slides, in one line: a colour theme of the be spex kit (`paper`, `frost`, `ink`, `colorful`, `graphite`, `fjord`, `forest`, `moon`, `elegance`, `studio`, `terminal`) and/or a form, `line` (header and footer with hairlines) or `plain` (no decoration); e.g. `theme: fjord`, `theme: fjord line`, `theme: plain`. Without a colour theme the slides follow the viewer's; `shoqe` and `shoqe-line` still work; other names are ignored |
 
 ## Classes
 
 | Class | Effect |
 |---|---|
 | `lead` | content centred: a key message, a quote |
-| `invert` | the slide in the counterpart of the colour scheme (light ↔ dark) |
+| `invert` | the slide on the theme's inverted ground (light ↔ dark) |
 | `section` | a chapter slide, numbered automatically |
 | `columns` | heading over the full width, then columns split by `<!-- column -->`; widths as `columns 40/60` or `columns 30/30/40`, else equal |
 
@@ -140,5 +140,6 @@ images. Formulas: `$…$` and `$$…$$` (KaTeX).
   beyond that it is cut off and Shoqe marks it in the window.
 - Split long content over several slides rather than shrinking it.
 - Diagrams and images beside text: `columns` or `![bg left:40%]`.
-- No theme, no CSS: Shoqe designs the slides from the viewer's colour scheme. Colour directives only
+- No CSS: Shoqe designs the slides from a colour theme, the one `theme:` names or else the viewer's.
+  Name one (`theme: fjord`) when the talk should look the same everywhere. Colour directives only
   where a slide needs to stand out.

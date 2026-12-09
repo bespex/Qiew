@@ -4,7 +4,9 @@
 //   node tools/screenshots/shoot.mjs [options]
 //
 //   --shot <name>    only this image (repeatable); default: all, see shots.mjs
-//   --theme <name>   theme to take (repeatable): light, dark, sepia, nord;
+//   --review         take the images in REVIEW instead (every app, to check the themes;
+//                    never for the website)
+//   --theme <name>   theme to take (repeatable): light, dark, a kit theme (fjord, …) or all;
 //                    default: light and dark
 //   --no-build       use the existing apps/<app>/dist instead of building first
 //   --readme         also copy the PNGs to apps/<app>/docs/images/
@@ -21,7 +23,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_THEMES, SHOTS, THEMES } from "./shots.mjs";
+import { DEFAULT_THEMES, KIT_THEMES, REVIEW, SHOTS, THEMES, isDark } from "./shots.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -29,11 +31,12 @@ const SCALE = 2;
 
 // ---- options ----------------------------------------------------------------
 const args = process.argv.slice(2);
-const opt = { shots: [], themes: [], build: true, readme: false, site: null, out: path.join(HERE, "out") };
+const opt = { shots: [], themes: [], review: false, build: true, readme: false, site: null, out: path.join(HERE, "out") };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === "--shot") opt.shots.push(args[++i]);
   else if (a === "--theme") opt.themes.push(args[++i]);
+  else if (a === "--review") opt.review = true;
   else if (a === "--no-build") opt.build = false;
   else if (a === "--readme") opt.readme = true;
   else if (a === "--site") opt.site = args[i + 1] && !args[i + 1].startsWith("--") ? args[++i] : path.resolve(ROOT, "../bespex.github.io");
@@ -41,9 +44,12 @@ for (let i = 0; i < args.length; i++) {
   else die(`unknown option ${a}`);
 }
 if (!opt.themes.length) opt.themes = DEFAULT_THEMES;
+opt.themes = opt.themes.flatMap((t) => (t === "all" ? KIT_THEMES : [t]));
+if (opt.review && (opt.readme || opt.site)) die("--review images are not for the READMEs or the website");
 for (const t of opt.themes) if (!THEMES[t]) die(`unknown theme ${t} (${Object.keys(THEMES).join(", ")})`);
-const shots = opt.shots.length ? SHOTS.filter((s) => opt.shots.includes(s.name)) : SHOTS;
-if (!shots.length) die(`no such image; available: ${SHOTS.map((s) => s.name).join(", ")}`);
+const pool = opt.review ? REVIEW : SHOTS;
+const shots = opt.shots.length ? pool.filter((s) => opt.shots.includes(s.name)) : pool;
+if (!shots.length) die(`no such image; available: ${pool.map((s) => s.name).join(", ")}`);
 
 function die(msg) {
   console.error(`shoot: ${msg}`);
@@ -155,7 +161,7 @@ const waitFor = async (cdp, expression, what, timeout = 8000) => {
 // ---- one image --------------------------------------------------------------
 async function take(cdp, base, shot, theme) {
   const view = shot.views?.[theme] ?? THEMES[theme];
-  const dark = ["soft-dark", "nord"].includes(view);
+  const dark = isDark(view);
   const mock = readFileSync(path.join(HERE, "mock-tauri.js"), "utf8");
   const setup = `window.__DEMO__ = ${JSON.stringify(demoFor(shot))};
 try { localStorage.setItem(${JSON.stringify(`${shot.app}.view`)}, ${JSON.stringify(view)}); } catch {}
@@ -166,7 +172,10 @@ ${mock}`;
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   await cdp.send("Emulation.setDeviceMetricsOverride", { width: shot.width, height: shot.height, deviceScaleFactor: SCALE, mobile: false });
   await cdp.send("Page.navigate", { url: base });
-  await waitFor(cdp, `(() => { const d = document.getElementById("doc"); return d && !d.hidden && d.textContent.trim().length > 0 })()`, "the document");
+  const ready = shot.ready
+    ? `!!document.querySelector(${JSON.stringify(shot.ready)})`
+    : `(() => { const d = document.getElementById("doc"); return d && !d.hidden && d.textContent.trim().length > 0 })()`;
+  await waitFor(cdp, ready, "the document");
 
   for (const step of shot.steps) {
     if (step.split) {
@@ -177,6 +186,8 @@ ${mock}`;
       await waitFor(cdp, `document.getElementById("duration").textContent.length > 0 || document.querySelector(".result-error")`, "the result");
     } else if (step.click) {
       await evaluate(cdp, `document.querySelector(${JSON.stringify(step.click)}).click()`);
+    } else if (step.key) {
+      await evaluate(cdp, `document.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(step.key)}, bubbles: true }))`);
     }
     await sleep(step.wait ?? 150);
   }

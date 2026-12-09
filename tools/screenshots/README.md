@@ -5,14 +5,14 @@ so they can be redone whenever the look of an app changes.
 
 ```sh
 node tools/screenshots/shoot.mjs                 # everything, light and dark, into tools/screenshots/out/
-node tools/screenshots/shoot.mjs --shot jayq-split --theme nord
+node tools/screenshots/shoot.mjs --shot jayq-split --theme fjord
 node tools/screenshots/shoot.mjs --readme --site # also into apps/<app>/docs/images/ and ../bespex.github.io/public/shots/
 ```
 
 | Option | |
 | --- | --- |
 | `--shot <name>` | only this image (repeatable); names are listed in `shots.mjs` |
-| `--theme <name>` | `light`, `dark`, `sepia` or `nord` (repeatable); default light and dark |
+| `--theme <name>` | `light` (Paper), `dark` (Graphite) or any theme of the kit, e.g. `fjord` (repeatable); default light and dark |
 | `--no-build` | use the existing `apps/<app>/dist` instead of building first |
 | `--readme` | also copy the PNGs to `apps/<app>/docs/images/` |
 | `--site [dir]` | also write WebP files (`cwebp`, package `webp`) to `<dir>/public/shots/` |
@@ -38,7 +38,7 @@ the system's colour preference, which the demo component `demo/TrailStats.tsx` f
 
 - Content: edit the files in `demo/` – only invented data, nothing private.
 - A new image: add an entry to `SHOTS` in `shots.mjs` (app, demo file, size, steps). `views` picks another
-  colour scheme for a theme, e.g. `{ dark: "nord" }`.
+  kit theme for a theme, e.g. `{ dark: "fjord" }`.
 - After a change of the look: run with `--readme --site`, check the images, then commit them in the repository
   of the app and of the website.
 

@@ -7,7 +7,7 @@ html, body { height: 100%; overflow: hidden; }
 #stage {
   position: fixed;
   inset: calc(var(--title-h) + 40px) 0 0 0;
-  background: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  background: color-mix(in srgb, var(--sx-ink) 7%, var(--sx-bg));
   overflow: hidden;
 }
 #stage[hidden] { display: none; }
@@ -40,25 +40,31 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   padding: 3px 8px;
   border-radius: 6px;
   font: 12px/1.3 var(--sans);
-  color: var(--bg);
-  background: color-mix(in srgb, #cf222e 80%, var(--fg));
+  color: var(--sx-on-danger);
+  background: var(--sx-danger);
   opacity: .9;
 }
 
 /* ---- a slide: fixed logical size (Marp's 1280 × 720), everything in its pixels (28px type) ----
- * Its colours are variables: --base-bg/--base-fg come from the colour scheme (swapped by `invert`),
- * --sbg/--sfg are the slide's (tinted for title and section slides, set by `backgroundColor` and
- * `color`, which win as inline styles). Everything else is derived from them. */
+ * Its colours come from the roles of the kit theme on the deck (look.ts: the presentation's or the
+ * viewer's): --base-* are the ground, its text and the accent (the inverted ones for `invert`),
+ * --sbg/--sfg the slide's (tinted for title and section slides, set by `backgroundColor` and `color`,
+ * which win as inline styles). --acc is the accent for bars and marks, --acc-ink for text. The rest
+ * is derived. */
 .slide {
-  --base-bg: var(--bg);
-  --base-fg: var(--fg);
+  --base-bg: var(--sx-bg);
+  --base-fg: var(--sx-ink);
+  --base-acc: var(--sx-accent);
+  --base-acc-ink: var(--sx-accent-ink);
   --sbg: var(--base-bg);
   --sfg: var(--base-fg);
-  --muted: color-mix(in srgb, var(--sfg) 64%, var(--sbg));
-  --line: color-mix(in srgb, var(--sfg) 16%, var(--sbg));
-  --border: color-mix(in srgb, var(--sfg) 20%, var(--sbg));
-  --border-soft: color-mix(in srgb, var(--sfg) 12%, var(--sbg));
-  --surface: color-mix(in srgb, var(--sfg) 7%, var(--sbg));
+  --acc: var(--base-acc);
+  --acc-ink: var(--base-acc-ink);
+  --s-muted: color-mix(in srgb, var(--sfg) 64%, var(--sbg));
+  --s-line: color-mix(in srgb, var(--sfg) 16%, var(--sbg));
+  --s-border: color-mix(in srgb, var(--sfg) 20%, var(--sbg));
+  --s-border-soft: color-mix(in srgb, var(--sfg) 12%, var(--sbg));
+  --s-surface: color-mix(in srgb, var(--sfg) 7%, var(--sbg));
   --band: color-mix(in oklab, var(--sbg), black 8%);
   --pad-t: 44px;
   --pad-x: 72px;
@@ -87,7 +93,8 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
 #deck.no-hyphens .slide { hyphens: manual; }
 .slide.current { visibility: visible; }
 .slide.dark { --band: color-mix(in oklab, var(--sbg), black 28%); }
-.slide.invert { --base-bg: var(--fg); --base-fg: var(--bg); }
+/* `invert`: the theme's inverted ground (dark in a light theme, light in a dark one) */
+.slide.invert { --base-bg: var(--sx-inv); --base-fg: var(--sx-on-inv); --base-acc: var(--sx-accent-inv); --base-acc-ink: var(--sx-accent-inv); }
 /* A background colour without a text colour: light or dark text, whichever reads (slides.ts marks .dark) */
 .slide.pick-fg { --sfg: #1f2328; }
 .slide.pick-fg.dark { --sfg: #f6f8fa; }
@@ -100,7 +107,7 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   gap: 24px;
   font-size: 15px;
   line-height: 1.4;
-  color: var(--muted);
+  color: var(--s-muted);
   flex: none;
 }
 .slide-header { grid-template-columns: 1fr; margin-bottom: 18px; }
@@ -133,25 +140,25 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
 .slide blockquote {
   margin: 0 0 .55em;
   padding: 0 0 0 .8em;
-  border-left: .14em solid var(--accent);
-  color: var(--muted);
+  border-left: .14em solid var(--acc);
+  color: var(--s-muted);
 }
-.slide a { color: var(--accent); text-underline-offset: .15em; }
-.slide code { hyphens: manual; font-family: var(--mono); font-size: .8em; padding: .05em .25em; border-radius: .2em; background: var(--surface); }
+.slide a { color: var(--acc-ink); text-underline-offset: .15em; }
+.slide code { hyphens: manual; font-family: var(--mono); font-size: .8em; padding: .05em .25em; border-radius: .2em; background: var(--s-surface); }
 .slide pre {
   margin: 0 0 .55em;
   padding: .5em .7em;
   border-radius: .3em;
-  background: var(--surface);
+  background: var(--s-surface);
   font-size: .75em;
   line-height: 1.4;
   overflow: hidden;
 }
 .slide pre code { padding: 0; background: none; font-size: 1em; }
 .slide table { align-self: flex-start; border-collapse: collapse; margin: 0 0 .55em; font-size: .85em; }
-.slide th, .slide td { padding: .25em .7em; border-bottom: 1px solid var(--border); text-align: left; }
+.slide th, .slide td { padding: .25em .7em; border-bottom: 1px solid var(--s-border); text-align: left; }
 .slide th { border-bottom-width: 2px; }
-.slide hr { border: 0; border-top: 2px solid var(--border-soft); margin: .4em 0; }
+.slide hr { border: 0; border-top: 2px solid var(--s-border-soft); margin: .4em 0; }
 .slide img { max-width: 100%; }
 
 /* Pictures (an image alone in a paragraph, a diagram) fill the room left, undistorted */
@@ -172,7 +179,7 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
    shows only if it cannot be drawn */
 .slide .mermaid-source { flex: none; visibility: hidden; }
 .slide .mermaid-block:has(.mermaid-error) .mermaid-source { visibility: visible; }
-.slide .mermaid-error { flex: none; color: #cf222e; font-size: 16px; white-space: pre-wrap; }
+.slide .mermaid-error { flex: none; color: var(--sx-danger); font-size: 16px; white-space: pre-wrap; }
 .slide .mermaid-open {
   position: absolute;
   top: 0;
@@ -181,10 +188,10 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--s-border);
   border-radius: 8px;
   background: var(--sbg);
-  color: var(--muted);
+  color: var(--s-muted);
   font: 14px var(--sans);
   cursor: pointer;
   visibility: hidden;
@@ -200,9 +207,9 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   min-width: 8em;
   min-height: 3em;
   padding: .3em .6em;
-  border: 3px dashed #cf222e;
+  border: 3px dashed var(--sx-danger);
   border-radius: .3em;
-  color: #cf222e;
+  color: var(--sx-danger);
   font-size: .6em;
 }
 
@@ -230,8 +237,8 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
 /* ---- Shoqe's look (KONZEPT.md, 1, "Aussehen"); `theme: plain` goes without ---- */
 .deck { counter-reset: section; }
 .kind-section { counter-increment: section; }
-.deck:not([data-theme="plain"]) .slide::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 6px; background: var(--accent); }
-.deck:not([data-theme="plain"]) .slide li::marker { color: var(--accent); }
+.deck:not([data-theme="plain"]) .slide::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 6px; background: var(--acc); }
+.deck:not([data-theme="plain"]) .slide li::marker { color: var(--acc); }
 .deck:not([data-theme="plain"]) .slide ol > li::marker { font-weight: 700; }
 .deck:not([data-theme="plain"]) .kind-default .slide-body > :is(h1, h2):first-child::before {
   content: "";
@@ -240,16 +247,16 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   height: .3em;
   margin: 0 .4em .12em 0;
   border-radius: .06em;
-  background: var(--accent);
+  background: var(--acc);
   vertical-align: middle;
 }
-.deck:not([data-theme="plain"]) .bar .pg { color: var(--accent); }
-.deck:not([data-theme="plain"]) .kind-title { --sbg: color-mix(in srgb, var(--accent) 10%, var(--base-bg)); }
-.deck:not([data-theme="plain"]) .kind-title h1 { color: var(--accent); }
-.deck:not([data-theme="plain"]) .kind-section { --sbg: color-mix(in srgb, var(--accent) 14%, var(--base-bg)); }
+.deck:not([data-theme="plain"]) .bar .pg { color: var(--acc-ink); }
+.deck:not([data-theme="plain"]) .kind-title { --sbg: color-mix(in srgb, var(--acc) 10%, var(--base-bg)); }
+.deck:not([data-theme="plain"]) .kind-title h1 { color: var(--acc-ink); }
+.deck:not([data-theme="plain"]) .kind-section { --sbg: color-mix(in srgb, var(--acc) 14%, var(--base-bg)); }
 .deck:not([data-theme="plain"]) .kind-section .slide-body::before {
   content: counter(section, decimal-leading-zero);
-  color: var(--accent);
+  color: var(--acc-ink);
   font-size: .9em;
   font-weight: 700;
   letter-spacing: .08em;
@@ -261,10 +268,35 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
 .deck[data-theme="shoqe"] .dark .slide-header { box-shadow: 0 1px 0 rgb(0 0 0 / .4), 0 4px 12px -4px rgb(0 0 0 / .55); }
 .deck[data-theme="shoqe"] .dark .slide-footer { box-shadow: 0 -1px 0 rgb(0 0 0 / .4), 0 -4px 12px -4px rgb(0 0 0 / .55); }
 /* Or with a hairline inside the margins */
-.deck[data-theme="shoqe-line"] .slide-header { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.deck[data-theme="shoqe-line"] .slide-footer { padding-top: 10px; border-top: 1px solid var(--line); }
+.deck[data-theme="shoqe-line"] .slide-header { padding-bottom: 10px; border-bottom: 1px solid var(--s-line); }
+.deck[data-theme="shoqe-line"] .slide-footer { padding-top: 10px; border-top: 1px solid var(--s-line); }
 
-.slide.overflow .slide-body { box-shadow: inset 0 -6px 0 -2px #cf222e; }
+/* ---- Bunt (theme colorful): colourful by its four areas and six series, not by one pink accent ----
+ * A strip of the four areas on top, the title slide in the first area, chapter slides in the areas in
+ * turn (data-area, slides.ts), headings and list markers in the series colours. */
+.deck[data-sx-theme="colorful"] .slide { --base-acc: var(--sx-series-1); --base-acc-ink: var(--sx-series-1); }
+.deck[data-sx-theme="colorful"] .slide.invert { --base-acc: var(--sx-area-4); --base-acc-ink: var(--sx-area-4); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .slide::before {
+  height: 8px;
+  background: linear-gradient(90deg, var(--sx-area-1) 0 25%, var(--sx-area-2) 25% 50%, var(--sx-area-3) 50% 75%, var(--sx-area-4) 75%);
+}
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .kind-title { --sbg: color-mix(in srgb, var(--sx-area-1) 16%, var(--base-bg)); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .kind-title h2 { color: var(--sx-series-4); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .kind-section {
+  --area: var(--sx-area-1);
+  --area-ink: var(--sx-series-1);
+  --sbg: color-mix(in srgb, var(--area) 22%, var(--base-bg));
+}
+/* in the order blue, mint, yellow, coral: the rosy one last and quieter, so Bunt does not read pink */
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .kind-section[data-area="2"] { --area: var(--sx-area-3); --area-ink: var(--sx-series-2); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .kind-section[data-area="3"] { --area: var(--sx-area-4); --area-ink: var(--sx-warn); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .kind-section[data-area="4"] { --area: var(--sx-area-2); --area-ink: var(--sx-series-3); --sbg: color-mix(in srgb, var(--area) 14%, var(--base-bg)); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .kind-section .slide-body::before { color: var(--area-ink); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .slide li:nth-child(4n+2)::marker { color: var(--sx-series-2); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .slide li:nth-child(4n+3)::marker { color: var(--sx-series-4); }
+.deck[data-sx-theme="colorful"]:not([data-theme="plain"]) .slide li:nth-child(4n+4)::marker { color: var(--sx-series-6); }
+
+.slide.overflow .slide-body { box-shadow: inset 0 -6px 0 -2px var(--sx-danger); }
 
 /* ---------------------------------------------------------------------------
    Comments (<!-- @ai: … --> in the file, annotate-ui.ts): a mark per comment in
@@ -300,27 +332,27 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   overflow-y: auto;
   padding: 6px 0;
   font: 13px/1.45 var(--sans);
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--border);
+  color: var(--sx-ink);
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-line);
   border-radius: 8px;
   box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
   transform: scale(calc(1 / var(--scale, 1)));
   transform-origin: 0 0;
   hyphens: manual;
 }
-.note-orphan { padding: 2px 12px 6px; color: var(--muted); font-size: 12px; }
-.note-foot { padding: 4px 8px 0; border-top: 1px solid var(--border-soft); margin-top: 4px; }
-.note-foot button { padding: 2px 6px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer; }
-.note-foot button:hover, .note-foot button:focus-visible { color: var(--fg); background: var(--surface); }
+.note-orphan { padding: 2px 12px 6px; color: var(--sx-ink-2); font-size: 12px; }
+.note-foot { padding: 4px 8px 0; border-top: 1px solid var(--q-line-soft); margin-top: 4px; }
+.note-foot button { padding: 2px 6px; font: inherit; font-size: 12px; color: var(--sx-ink-2); background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer; }
+.note-foot button:hover, .note-foot button:focus-visible { color: var(--sx-ink); background: var(--q-surface); }
 .note-card .qa-note { margin: 2px 0; }
-.note-hint { color: var(--muted); font-size: 12px; padding: 6px 12px 0; }
-.note-error { color: #cf222e; font-size: 12px; padding: 4px 12px 0; white-space: pre-wrap; }
+.note-hint { color: var(--sx-ink-2); font-size: 12px; padding: 6px 12px 0; }
+.note-error { color: var(--sx-danger); font-size: 12px; padding: 4px 12px 0; white-space: pre-wrap; }
 
 .annotate-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .annotate-layer > * { pointer-events: auto; }
 .annotate-layer .qa-input { position: absolute; max-width: none; margin: 0; }
-.margin-bar { position: absolute; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--accent) 45%, transparent); pointer-events: none; }
+.margin-bar { position: absolute; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--sx-accent) 45%, transparent); pointer-events: none; }
 
 /* ---- the slides in the side panel (thumbs.ts) ---- */
 .thumbs-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 0 8px; }
@@ -331,7 +363,7 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   padding: 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--sx-ink-2);
   font: 11px/1 var(--sans);
   cursor: pointer;
 }
@@ -344,13 +376,13 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   height: calc(var(--tw) * var(--dh) / var(--dw) * 1px);
   overflow: hidden;
   border-radius: 3px;
-  outline: 1px solid var(--border-soft);
+  outline: 1px solid var(--q-line-soft);
 }
-.thumb:hover .thumb-frame { outline-color: var(--muted); }
-.thumb.active .thumb-frame { outline: 2px solid var(--accent); }
-.thumb.active .thumb-no { color: var(--accent); font-weight: 600; }
+.thumb:hover .thumb-frame { outline-color: var(--sx-ink-2); }
+.thumb.active .thumb-frame { outline: 2px solid var(--sx-accent); }
+.thumb.active .thumb-no { color: var(--sx-accent-ink); font-weight: 600; }
 .thumb:focus-visible { outline: none; }
-.thumb:focus-visible .thumb-frame { outline: 2px solid var(--accent); outline-offset: 2px; }
+.thumb:focus-visible .thumb-frame { outline: 2px solid var(--sx-accent); outline-offset: 2px; }
 .thumb-room {
   position: absolute;
   left: 0;
@@ -367,3 +399,44 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
   white-space: normal;
 }
 .thumb-room .slide { visibility: visible; }
+
+/* ---- the menu "Slide Design" (look.ts): theme and form of the slides for this file ---- */
+#look-btn { position: relative; }
+#look-btn.overridden::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sx-accent);
+  box-shadow: 0 0 0 2px var(--sx-bg);
+}
+.look-dropdown { width: 336px; }
+/* "As in File" shows the file's colours, marked as not a theme of its own */
+.tb-theme.as-file .tb-sw { outline: 1px dashed var(--sx-line-strong); outline-offset: 2px; }
+.look-forms {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 2px 2px 6px;
+  border: 1px solid var(--sx-overlay-line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.look-forms button {
+  padding: 6px 4px;
+  border: 0;
+  border-left: 1px solid var(--sx-overlay-line);
+  background: transparent;
+  color: var(--sx-ink-2);
+  font: 12px var(--sans);
+  cursor: pointer;
+}
+.look-forms button:first-child { border-left: 0; }
+.look-forms button:hover { background: var(--sx-overlay-hover); color: var(--sx-ink); }
+.look-forms button[aria-checked="true"] { background: var(--sx-accent-soft); color: var(--sx-ink); font-weight: 600; }
+.look-write { flex-wrap: wrap; }
+.look-write code { margin-left: auto; color: var(--sx-ink-3); font: 11.5px var(--mono); }
+.look-write:disabled { opacity: .5; cursor: default; background: transparent; }
+.look-error { padding: 4px 10px 6px; color: var(--sx-danger); font-size: 12px; white-space: pre-wrap; }

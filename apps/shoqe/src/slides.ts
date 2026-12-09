@@ -2,7 +2,7 @@
  * Deck → the slides in the page (KONZEPT.md, 1 and 3): kinds and columns, header, footer and page
  * number, background and side pictures, the colours a presentation sets, all through the shared
  * Markdown pipeline. Every slide is in the page; the stage shows one (stage.ts). How slides look
- * comes from styles.css: Shoqe's look, derived from the colour scheme, unless `theme: plain`.
+ * comes from styles.css: Shoqe's look over the roles of a kit theme (look.ts puts it on the deck).
  */
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { ABSOLUTE, type Markdown, joinPath, sanitize } from "@qiew/frame/markdown";
@@ -66,17 +66,19 @@ function markPictures(root: HTMLElement) {
 /** Builds the slides of `deck` into `root`. */
 export function renderSlides(md: Markdown, deck: Deck, root: HTMLElement) {
   const { meta, slides } = deck;
-  root.dataset.theme = meta.theme;
+  let chapters = 0;
   root.innerHTML = slides
     .map((s, i) => {
       const cls = ["slide", `kind-${s.kind}`];
+      // Chapter slides go through the theme's four areas in turn (Bunt shows them, styles.css)
+      const area = s.kind === "section" ? ` data-area="${(chapters++ % 4) + 1}"` : "";
       if (s.invert) cls.push("invert");
       if (s.split.length > 1) cls.push("columns");
       if (s.side) cls.push(`side-${s.side.side}`);
       if (s.look.backgroundcolor && !s.look.color) cls.push("pick-fg");
       const footer = s.look.footer || s.page !== null;
       return (
-        `<section class="${cls.join(" ")}" style="${esc(slideStyle(s))}" data-index="${i}" data-line="${s.start + 1}" aria-label="${esc(s.title || `Slide ${i + 1}`)}">` +
+        `<section class="${cls.join(" ")}" style="${esc(slideStyle(s))}" data-index="${i}" data-line="${s.start + 1}"${area} aria-label="${esc(s.title || `Slide ${i + 1}`)}">` +
         (s.background ? pictureHtml("slide-bg", s.background) : "") +
         (s.side ? pictureHtml("slide-side", s.side) : "") +
         (s.look.header ? `<header class="bar slide-header"><div>${inlineHtml(md, s.look.header)}</div></header>` : "") +
@@ -92,7 +94,7 @@ export function renderSlides(md: Markdown, deck: Deck, root: HTMLElement) {
   markDark(root);
 }
 
-/** Marks the slides whose background is dark; again whenever the colour scheme changes. */
+/** Marks the slides whose background is dark; again whenever the colour theme changes. */
 export function markDark(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>(":scope > .slide").forEach((s) => {
     s.classList.toggle("dark", isDark(getComputedStyle(s).backgroundColor));

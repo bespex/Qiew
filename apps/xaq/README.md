@@ -72,7 +72,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **Any encoding** – UTF-8, UTF-16 or UTF-8 with BOM, or the charset from the XML declaration (otherwise
   Windows-1252).
 - **Live reload** – when another program changes the file (including atomic saves), Xaq follows.
-- **Search, copy, colour schemes** – Soft Light, Soft Dark, Sepia and Slate / Nord; the choice is kept.
+- **Search, copy, colour themes** – the eleven colour themes of the be spex kit, or Automatic; the choice is kept.
 - **Read-only** – the files shown are only read, never written. The only writes are saving a mapping result
   or the formatted XML to a file you choose and the AppImage replacing itself when you accept an update.
 

@@ -1,6 +1,6 @@
 /**
  * The window starts hidden (see the backend's `Viewer::show`). It is shown
- * once the colour scheme is applied and the first document rendered – or it
+ * once the colour theme is applied and the first document rendered – or it
  * is clear that none comes –, so neither the light default nor the drop
  * target flash up during startup.
  */

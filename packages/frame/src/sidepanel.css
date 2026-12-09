@@ -14,8 +14,8 @@ body.side-open.side-pinned .toolbar { margin-right: calc(-1 * var(--side-w)); }
   width: var(--side-w);
   box-sizing: border-box;
   flex-direction: column;
-  background: var(--bg);
-  border-left: 1px solid var(--border-soft);
+  background: var(--sx-bg);
+  border-left: 1px solid var(--q-line-soft);
   font: 13px/1.35 var(--sans);
   user-select: none;
 }
@@ -28,18 +28,18 @@ body.side-open:not(.side-pinned) .sidepanel { box-shadow: -4px 0 16px rgb(0 0 0 
   height: 40px;
   flex: none;
   padding: 0 8px 0 12px;
-  color: var(--muted);
+  color: var(--sx-ink-2);
   font-weight: 600;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .sidepanel-actions { display: flex; gap: 2px; }
-.sidepanel-pin[aria-pressed="true"] { color: var(--accent); background: var(--surface); }
+.sidepanel-pin[aria-pressed="true"] { color: var(--sx-accent-ink); background: var(--q-surface); }
 .sidepanel-body { flex: 1; overflow-y: auto; padding: 0 0 16px; }
 /* The grip at the left edge: drag for the width */
 .sidepanel-resize { position: absolute; z-index: 1; top: 0; bottom: 0; left: -3px; width: 7px; cursor: col-resize; touch-action: none; }
-.sidepanel-resize:hover, body.side-resizing .sidepanel-resize { background: linear-gradient(to right, transparent 2px, var(--accent) 2px, var(--accent) 4px, transparent 4px); }
+.sidepanel-resize:hover, body.side-resizing .sidepanel-resize { background: linear-gradient(to right, transparent 2px, var(--sx-accent) 2px, var(--sx-accent) 4px, transparent 4px); }
 body.side-resizing { cursor: col-resize; user-select: none; }
 
 /* A narrow window has no room to give: the panel floats, also when pinned. */

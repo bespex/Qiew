@@ -3,8 +3,8 @@ import { initEscapeClose } from "./close";
 import { showAbout } from "./about";
 import { appId } from "./app";
 import { initExport } from "./export";
-import { docScrollTop, onDocScroll } from "./scroll";
-import { VIEWS, applyView, effectiveView, onSystemThemeChange, saveView, storedView } from "./views";
+import { AUTO } from "@bespex/themes";
+import { VIEWS, applyView, onSystemThemeChange, saveView, storedView } from "./views";
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -21,7 +21,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
 
 /**
  * The menu at the right edge of the toolbar, the same in every app: the colour
- * scheme and the About box. An app that takes its colours from the document
+ * theme (a grid of tiles, each in its own theme) and the About box. An app that takes its colours from the document
  * (`data-no-themes` on the toolbar) has only the About box in it.
  */
 function initMenu() {
@@ -32,7 +32,7 @@ function initMenu() {
   const part = el("div", "tb-part tb-menu");
   const btn = el("button", "tb-btn");
   btn.id = "menu-btn";
-  btn.title = btn.ariaLabel = themes ? "Color Scheme and About" : "About";
+  btn.title = btn.ariaLabel = themes ? "Color Theme and About" : "About";
   btn.setAttribute("aria-haspopup", "menu");
   btn.setAttribute("aria-expanded", "false");
   btn.innerHTML = MENU_ICON;
@@ -48,28 +48,32 @@ function initMenu() {
     btn.setAttribute("aria-expanded", String(open));
   };
   const markChecked = () => {
-    const current = effectiveView();
+    const current = storedView() ?? "auto";
     menu.querySelectorAll<HTMLElement>("[data-value]").forEach((item) =>
       item.setAttribute("aria-checked", String(item.dataset.value === current)),
     );
   };
 
   if (themes) {
-    menu.append(el("div", "tb-menu-label", "Color Scheme"));
+    menu.classList.add("has-themes");
+    menu.append(el("div", "tb-menu-label", "Color Theme"));
+    const grid = el("div", "tb-themes");
+    grid.setAttribute("role", "group");
+    grid.ariaLabel = "Color Theme";
     for (const v of VIEWS) {
-      const item = el("button", "tb-item");
+      const item = el("button", "tb-theme");
       item.setAttribute("role", "menuitemradio");
       item.dataset.value = v.id;
-      item.innerHTML = `<span class="swatch" data-view="${v.id}"></span>${v.label}<span class="check">✓</span>`;
+      item.title = v.label;
+      item.innerHTML = `${swatch(v.id)}<span class="tb-theme-name">${v.label}</span>`;
       item.addEventListener("click", () => {
         saveView(v.id);
-        applyView(v.id);
+        applyView(v.id === "auto" ? null : v.id);
         markChecked();
-        setOpen(false);
       });
-      menu.append(item);
+      grid.append(item);
     }
-    menu.append(el("div", "tb-menu-sep"));
+    menu.append(grid, el("div", "tb-menu-sep"));
   }
   const about = el("button", "tb-item", `About ${document.title}`);
   about.setAttribute("role", "menuitem");
@@ -84,7 +88,7 @@ function initMenu() {
     setOpen(menu.hidden === true);
   });
   document.addEventListener("click", (e) => {
-    if (!menu.hidden && !(e.target as Element).closest(".tb-menu")) setOpen(false);
+    if (!menu.hidden && !e.composedPath().includes(part)) setOpen(false);
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !menu.hidden) {
@@ -103,6 +107,16 @@ function initMenu() {
       markChecked();
     }
   });
+}
+
+/**
+ * A tile showing a theme in its own colours: ground, accent bar, two lines of text, a button.
+ * "Automatic" shows the kit's light and dark theme side by side.
+ */
+export function swatch(id: string): string {
+  const inner = `<i></i><i></i><b></b>`;
+  if (id !== "auto") return `<span class="tb-sw" data-sx-theme="${id}">${inner}</span>`;
+  return `<span class="tb-sw auto"><span class="half" data-sx-theme="${AUTO.light}">${inner}</span><span class="half" data-sx-theme="${AUTO.dark}">${inner}</span></span>`;
 }
 
 /** Shows the button's check mark for a moment (copied, saved). */
@@ -124,18 +138,9 @@ function initCopy() {
   });
 }
 
-/** Separator line appears only once the document scrolls under the bar. */
-function initScrollShadow() {
-  const bar = $("toolbar");
-  const update = () => bar.classList.toggle("scrolled", docScrollTop() > 2);
-  onDocScroll(update);
-  update();
-}
-
 export function initToolbar() {
   initEscapeClose();
   initCopy();
-  initScrollShadow();
   initExport();
   initMenu();
 }

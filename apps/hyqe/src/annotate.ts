@@ -30,7 +30,7 @@ const KINDS = {
   you: { title: "für andere", colour: "#3fb950" },
 } as const;
 type Kind = keyof typeof KINDS;
-const colour = (kind: string) => `color-mix(in oklab, ${KINDS[kind as Kind]?.colour ?? "var(--accent)"} 70%, var(--fg))`;
+const colour = (kind: string) => `color-mix(in oklab, ${KINDS[kind as Kind]?.colour ?? "var(--sx-accent)"} 70%, var(--sx-ink))`;
 
 export interface Comment {
   at: number;

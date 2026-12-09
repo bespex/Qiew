@@ -1,7 +1,7 @@
 /*
  * Maiqe – the diagrams a Mermaid file describes, each on a card of its own with its own zoom,
  * and the text one click away. Mermaid is part of the app and draws offline. Toolbar, search,
- * colour schemes, the About box and the drawing itself (shared with Marq) come from the frame.
+ * colour themes, the About box and the drawing itself (shared with Marq) come from the frame.
  */
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -405,7 +405,7 @@ addEventListener("resize", () => {
   });
 });
 
-// The diagrams follow the colour scheme: redraw when it changes.
+// The diagrams follow the colour theme: redraw when it changes.
 onDiagramThemeChange(() => {
   lastGood = [];
   draw();

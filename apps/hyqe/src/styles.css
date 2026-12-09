@@ -7,7 +7,7 @@ body {
   flex-direction: column;
   overflow: hidden;
 }
-.toolbar { flex: none; border-bottom-color: var(--border-soft); }
+.toolbar { flex: none; border-bottom-color: var(--q-line-soft); }
 #page {
   flex: 1;
   min-height: 0;
@@ -30,13 +30,13 @@ body {
   tab-size: 2;
 }
 .plain[hidden], #page[hidden] { display: none; }
-.plain .t { color: var(--accent); }
-.plain .a { color: color-mix(in srgb, var(--accent) 55%, var(--fg)); }
-.plain .s { color: color-mix(in srgb, #2da44e 70%, var(--fg)); }
-.plain .c { color: var(--muted); font-style: italic; }
-.plain .d { color: var(--muted); }
+.plain .t { color: var(--sx-accent-ink); }
+.plain .a { color: color-mix(in srgb, var(--sx-accent) 55%, var(--sx-ink)); }
+.plain .s { color: color-mix(in srgb, var(--sx-ok) 70%, var(--sx-ink)); }
+.plain .c { color: var(--sx-ink-2); font-style: italic; }
+.plain .d { color: var(--sx-ink-2); }
 
-#source-btn[aria-pressed="true"] { color: var(--accent); background: var(--surface); }
+#source-btn[aria-pressed="true"] { color: var(--sx-accent-ink); background: var(--q-surface); }
 
 /* ---- Comments (annotate.ts): a layer over the frame; only its marks and cards take the pointer ---- */
 .hq-layer {
@@ -51,7 +51,7 @@ body {
 .hq-bar {
   width: 3px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--sx-accent);
   opacity: 0.7;
   pointer-events: none !important;
 }
@@ -59,8 +59,8 @@ body {
   padding: 1px 6px;
   font: 11px/16px var(--mono);
   white-space: pre;
-  color: var(--bg);
-  background: var(--accent);
+  color: var(--sx-on-accent);
+  background: var(--sx-accent-fill);
   border-radius: 4px;
   pointer-events: none !important;
 }
@@ -69,12 +69,12 @@ body {
   flex-direction: column;
   gap: 2px;
   padding: 2px;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  background: color-mix(in srgb, var(--sx-bg) 80%, transparent);
   border: 1px solid transparent;
   border-radius: 9px;
   cursor: pointer;
 }
-.hq-marks:hover, .hq-marks.active { border-color: var(--border); background: var(--bg); }
+.hq-marks:hover, .hq-marks.active { border-color: var(--sx-line); background: var(--sx-bg); }
 .hq-marks.orphan .qa-mark-body { stroke-dasharray: 3 3; }
 .hq-card {
   box-sizing: border-box;
@@ -82,21 +82,21 @@ body {
   max-height: 60%;
   overflow: auto;
   padding: 6px 0;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--border);
+  color: var(--sx-ink);
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-line);
   border-radius: 8px;
   box-shadow: 0 6px 22px rgb(0 0 0 / 22%), 0 1px 3px rgb(0 0 0 / 12%);
 }
 .hq-card .qa-note { margin: 2px 8px; }
-.hq-orphan, .hq-hint { padding: 2px 12px 4px; color: var(--muted); font: 12px var(--sans, system-ui); }
+.hq-orphan, .hq-hint { padding: 2px 12px 4px; color: var(--sx-ink-2); font: 12px var(--sans, system-ui); }
 .hq-foot { padding: 4px 12px 0; }
 .hq-foot button {
   padding: 2px 8px;
   font: 12px var(--sans, system-ui);
-  color: var(--accent);
+  color: var(--sx-accent-ink);
   background: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--sx-line);
   border-radius: 6px;
   cursor: pointer;
 }

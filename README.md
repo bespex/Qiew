@@ -17,14 +17,15 @@ double-click, show it nicely, follow the file when it changes – and never writ
 | [Cusq](apps/cusq/README.md) | CSV/TSV as a table | sort, filter, full-text search |
 | [Dirq](apps/dirq/README.md) | diffs and patches, side by side | metadata header, word-level changes |
 | [Maiqe](apps/maiqe/README.md) | Mermaid diagrams, one card each | zoom, text view |
-| [Shoqe](apps/shoqe/README.md) | presentations written in Markdown (Marp's format), slide by slide – alpha | designed from the colour scheme, scales to any window |
+| [Shoqe](apps/shoqe/README.md) | presentations written in Markdown (Marp's format), slide by slide – alpha | designed from the colour theme, scales to any window |
 
 
 All of them: copy, live reload, file association, Esc closes the window (when nothing else, such as the search or a
 menu, takes it), and the same toolbar: navigation on the left, what is shown in
 the centre, on the right the app's view switches, then copy and export, and at the edge
-the menu with colour scheme and About. Marq, Xaq and Jayq also search (Ctrl+F) and have four colour
-schemes; Trisq takes its colours and its width from the component.
+the menu with colour theme and About. Every viewer offers the eleven colour themes of the be spex kit
+(`@bespex/themes`, the same set as in CodeDeck and Tasqlet), Automatic follows the system's light or dark
+setting; Marq, Xaq and Jayq also search (Ctrl+F). Trisq takes its colours and its width from the component.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/jayq/docs/images/jayq-split-dark.png">
@@ -91,7 +92,7 @@ tools/screenshots/     takes the screenshots for the READMEs and the website
 
 The frame is what makes a new viewer cheap:
 
-- `packages/frame`: colour schemes (`views`), toolbar and copy (`toolbar`), About box (`about`), export button (`export`), search (`search`), the side panel
+- `packages/frame`: colour themes from the be spex kit (`views`, the menu in `toolbar`), toolbar and copy (`toolbar`), About box (`about`), export button (`export`), search (`search`), the side panel
   of Marq's outline and Shoqe's slides (`sidepanel`), page and toolbar styles (`base.css`); for source views also the markup fragments (`fragment`), folding (`fold`),
   the viewer itself – open, drop, live reload, history – (`viewer`), the split view with editor and result
   (`split`) and their styles (`source.css`). An app adds its parser and highlighter.

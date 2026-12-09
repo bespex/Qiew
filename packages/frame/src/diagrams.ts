@@ -17,7 +17,7 @@ const hasMaiqe = () => (maiqe ??= invoke<boolean>("has_viewer", { bin: "maiqe" }
 export interface Diagrams {
   /** Draws the diagram placeholders in the page; a newer call overtakes an older one. */
   draw(): Promise<void>;
-  /** Forgets the last drawings that worked (another file, another colour scheme). */
+  /** Forgets the last drawings that worked (another file, another colour theme). */
   reset(): void;
 }
 
@@ -28,13 +28,14 @@ export interface Diagrams {
  * (a comment written elsewhere on the page) shows no placeholder in between. `prefix` keeps Mermaid's
  * element ids apart; `drawn` runs after a pass has finished (to lay out or search again).
  * A button on a diagram opens the same file in Maiqe, at that diagram (the backend needs
- * `has_viewer` and `open_in_viewer`).
+ * `has_viewer` and `open_in_viewer`). `dark` says whether to draw for a dark background, where the
+ * page has colours of its own (Shoqe's slides); by default the colour theme decides.
  */
-export function createDiagrams(root: HTMLElement, prefix: string, drawn: () => void = () => {}): Diagrams {
+export function createDiagrams(root: HTMLElement, prefix: string, drawn: () => void = () => {}, dark?: () => boolean): Diagrams {
   let pass = 0;
   /** The last drawing of every diagram that worked, by its place in the page. */
   let lastGood: (string | undefined)[] = [];
-  /** The drawings that worked, by their source (for the colour scheme they were drawn in). */
+  /** The drawings that worked, by their source (for the colour theme they were drawn in). */
   let bySource = new Map<string, string>();
   const KEEP = 64;
 
@@ -74,7 +75,7 @@ export function createDiagrams(root: HTMLElement, prefix: string, drawn: () => v
           continue;
         }
         const source = sources[i];
-        const { svg, error } = await drawDiagram(`${prefix}-${mine}-${i}`, source);
+        const { svg, error } = await drawDiagram(`${prefix}-${mine}-${i}`, source, dark?.());
         if (mine !== pass) return;
         if (svg) {
           lastGood[i] = svg;

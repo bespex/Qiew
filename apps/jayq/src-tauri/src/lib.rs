@@ -33,7 +33,7 @@ static INFO: AppInfo = AppInfo {
         "Shows JSON and JSON Lines as a coloured, foldable tree; values stay exactly as written.",
         "Filter view: the JSON, a jq filter and its result side by side (jq is built in).",
         "Names line and column if the file is not valid JSON.",
-        "Search (Ctrl+F), copy, four colour schemes; exports the formatted JSON.",
+        "Search (Ctrl+F), copy, eleven colour themes; exports the formatted JSON.",
     ],
     usage: &[],
     options: &[],
@@ -81,7 +81,7 @@ fn initial_file(viewer: State<'_, Viewer>) -> Option<String> {
     viewer.initial_file()
 }
 
-/// The frontend is ready to be seen (colour scheme applied, first file shown).
+/// The frontend is ready to be seen (colour theme applied, first file shown).
 #[tauri::command]
 fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
     viewer.show(&window);

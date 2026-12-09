@@ -116,7 +116,7 @@ Alle lokalen Anweisungen (unten) dürfen hier stehen; sie gelten dann als Vorgab
 | `marp` | `true` schaltet in VS Code die Marp-Vorschau ein; Shoqe braucht es nicht, empfohlen | – | Marp |
 | `size` | `16:9`, `4:3`; zusätzlich `16:10` | `16:9` | marp-core, `16:10` Shoqe |
 | `lang` | Sprache, für die Silbentrennung | Systemsprache | Marpit |
-| `theme` | `plain`: ohne Shoqes Gestaltung (Abschnitt „Aussehen“); jeder andere Name wird übergangen | Shoqes Gestaltung | Marpit, Wert `plain` Shoqe |
+| `theme` | Farbthema des Kits und Form in einer Zeile (Abschnitt „Aussehen“); jeder andere Name wird übergangen | Theme des Betrachters, Band | Marpit, Werte Shoqe |
 | `title`, `author`, `date` | Fenstertitel, Übersicht, Metadaten | Dateiname, leer | Shoqe (Marp übergeht sie) |
 | `headingDivider`, `math`, `style` | gelesen und übergangen (später, Abschnitt 5) | – | Marpit, marp-core |
 
@@ -168,7 +168,7 @@ wird als Titelfolie gezeigt; Titel- und Kapitelfolien kommen so ohne Anweisung a
   (`![blur sepia](…)`) werden übergangen.
 - ```` ```mermaid ````-Blöcke zeichnet dieselbe Zeichnung wie in Marq und Maiqe; sie werden wie Bilder eingepasst. Ein
   Diagramm neben dem Text steht in einer Spalte (`columns`); `![bg left]` nimmt nur Bilddateien, wie in Marp.
-- `<picture>` mit eigenem Bild für das dunkle Schema geht wie in Marq.
+- `<picture>` mit eigenem Bild für ein dunkles Theme geht wie in Marq.
 
 ### Sprechernotizen wie Marp
 
@@ -180,11 +180,12 @@ dezente Marke.
 
 ### Aussehen
 
-Ohne jede Farbangabe sieht eine Präsentation **fertig gestaltet** aus. Shoqe leitet die Gestaltung aus den drei Farben
-des Farbschemas ab, das der Nutzer gewählt hat (Hintergrund, Schrift, Akzent), für hell, dunkel, Sepia, Nord und jedes
-spätere Schema (F13, gewählt aus den Entwürfen in `.scratch/shoqe-look/`, Variante A2c mit heller Titelfolie):
+Ohne jede Farbangabe sieht eine Präsentation **fertig gestaltet** aus. Shoqe leitet die Gestaltung aus den Rollen
+eines Farbthemas des be-spex-Kits ab (Grund, Text, Akzent; das Theme der Präsentation oder des Betrachters, siehe
+unten), für jedes der elf Themes (F13, gewählt aus den Entwürfen in `.scratch/shoqe-look/`, Variante A2c mit heller
+Titelfolie):
 
-- **Inhaltsfolien** im Grundton des Schemas, oben eine schmale Akzentlinie über die ganze Breite, vor `h2` eine kleine
+- **Inhaltsfolien** im Grundton des Themes, oben eine schmale Akzentlinie über die ganze Breite, vor `h2` eine kleine
   Marke in der Akzentfarbe, Aufzählungszeichen und Nummern in der Akzentfarbe.
 - **Kopf- und Fußzeile** als Band über die ganze Breite, im Ton der Folie, nur etwas dunkler, mit einem leichten
   Schatten zum Inhalt hin. Schrift klein und gedämpft, die Seitenzahl in der Akzentfarbe.
@@ -193,14 +194,30 @@ spätere Schema (F13, gewählt aus den Entwürfen in `.scratch/shoqe-look/`, Var
 - **Kapitelfolie** (`section`): etwas kräftiger getönt, eine kleine Kapitelnummer in der Akzentfarbe über dem Titel.
 - Tauglich für Beamer: keine Verläufe über die Fläche, Kontrast nach WCAG AA.
 
-`theme` wählt die Variante (in Marp wählt `theme` die Gestaltung eines Vortrags):
+`theme` wählt Farben und Form in einer Zeile, in beliebiger Reihenfolge (in Marp wählt `theme` die Gestaltung eines
+Vortrags). Die Farben kommen aus einem Farbthema des be-spex-Kits (`@bespex/themes`); ohne eins folgen die Folien dem
+Theme des Betrachters. Toolbar, Bühne und Seitenleiste bleiben immer im Theme des Betrachters (look.ts setzt das
+Theme nur auf das Deck).
 
-| `theme:` | Wirkung |
+| Wort in `theme:` | Wirkung |
 |---|---|
-| fehlt, `shoqe` | Gestaltung wie oben |
-| `shoqe-line` | Kopf- und Fußzeile ohne Band, nur mit Haarlinie innerhalb der Ränder (Entwurf A1) |
-| `plain` | ohne Gestaltung: Farben des Schemas, keine Linien, Bänder, Tönungen |
-| anderer Name | übergangen, wie fehlt |
+| ein Theme des Kits (`paper`, `fjord`, …, ohne `auto`) | die Folien in dessen Farben |
+| fehlt, `shoqe` | Form wie oben: Band |
+| `line`, `shoqe-line` | Kopf- und Fußzeile ohne Band, nur mit Haarlinie innerhalb der Ränder (Entwurf A1) |
+| `plain` | ohne Gestaltung: Farben des Themes, keine Linien, Bänder, Tönungen |
+| anderes Wort | übergangen |
+
+Beispiele: `theme: fjord`, `theme: fjord line`, `theme: plain`. Die Folien lesen nur Rollen des Kits: Grund, Text,
+Akzent (`accent` für Flächen, `accent-ink` für Text), für `invert` den invertierten Grund (`inv`, `on-inv`,
+`accent-inv`), Code `code-*`. Bunt (`colorful`) zeigt statt des einen Akzents seine vier Bereichsfarben: oben als
+Streifen, Titelfolie in Blau, Kapitelfolien reihum in Blau, Mint, Gelb und Koralle, Überschriften und Listenpunkte in
+den Reihenfarben (fest in Shoqe, das Kit bleibt unverändert).
+
+**Ausprobieren und übernehmen:** Im Menü „Slide Design“ der Toolbar lassen sich Theme und Form der Folien für eine
+Datei übersteuern, ohne sie zu ändern (je Datei gemerkt, ein Punkt am Knopf zeigt es). „Write into Presentation“
+schreibt die Wahl als Zeile `theme:` in den Kopf der Datei (Backend `save_theme`): nur diese Zeile ändert sich, nur
+in der gezeigten Datei und nur, wenn sie noch so ist wie gezeigt. Das ist neben den Kommentaren mit `--annotate`
+die zweite Ausnahme davon, dass Shoqe nicht schreibt.
 
 Die Angaben der Präsentation (`backgroundColor`, `color`, Hintergründe, `invert`) setzen nur die Farben der Folie und
 gehen der Gestaltung vor; Band und Linie leiten sich dann aus diesen Farben ab. Fehlt die Textfarbe, wählt Shoqe sie
@@ -208,7 +225,7 @@ nach dem Kontrast zum Hintergrund (F4).
 
 ### Was im Format absichtlich fehlt
 
-Themes und eigenes CSS (`theme`, `style`), Übergänge, Animationen, Positionsangaben. Was Version 1 nicht hat, aber
+Marps Themes und eigenes CSS (`theme: gaia`, `style`), Übergänge, Animationen, Positionsangaben. Was Version 1 nicht hat, aber
 vorgesehen ist, steht in Abschnitt 5.
 
 ---
@@ -292,12 +309,13 @@ apps/shoqe/
   src/frontmatter.ts   flaches Front Matter lesen; Tests
   src/color.ts         hell oder dunkel: Band, Schrift auf eigener Hintergrundfarbe; Tests
   src/slides.ts        Deck → DOM der Folien (Layouts, Kopf/Fuß, Bilder, Mermaid)
+  src/look.ts          Theme und Form der Folien: aus der Datei, übersteuert, Menü „Slide Design“
   src/stage.ts         Skalieren, Einpassen, Überlauf, Vollbild, Schwarzbild
   src/nav.ts           aktuelle Folie, Tasten, Sprung zu Zeile n
   src/thumbs.ts        Miniaturen der Folien in der Seitenleiste des Rahmens
   src/annotate-ui.ts   Kommentarbedienung auf der skalierten Folie
-  src/styles.css       Fenster und Folien: Shoqes Gestaltung aus den Farben des Schemas
-  src-tauri/src/lib.rs AppInfo, open_file, resolve_assets, Fenster
+  src/styles.css       Fenster und Folien: Shoqes Gestaltung aus den Rollen des Themes
+  src-tauri/src/lib.rs AppInfo, open_file, resolve_assets, save_theme, Fenster
   src-tauri/shoqe.xml  MIME-Typ; shoqe.desktop; tauri.conf.json; icons/
   example.shoqe.md, test/fixtures/, release-notes/
 ```
@@ -460,7 +478,7 @@ kommen mit der gemeinsamen Pipeline ohne Mehraufwand mit.
 - **F12 Marp-kompatibel:** Wo Marp eine Schreibweise hat, gilt sie mit derselben Bedeutung; Eigenes nur, wo Marp nichts
   hat, und so, dass Marp es übergeht (Abschnitt 1). Das ersetzt die eigenen Namen des ersten Entwurfs (`layout`,
   `aspect`, Kopf- und Fußzeile mit drei Feldern und Platzhaltern, `shoqe: 1`).
-- **F13 Gestaltung:** Ohne Farbangaben sind die Folien elegant gestaltet, abgeleitet aus den Farben des Schemas.
+- **F13 Gestaltung:** Ohne Farbangaben sind die Folien elegant gestaltet, abgeleitet aus den Rollen des Themes.
   Gewählt: Kopf- und Fußzeile als etwas dunkleres Band mit leichtem Schatten, helle getönte Titelfolie (Entwurf A2c
   mit heller Titelfolie). `theme: shoqe-line` gibt die Variante mit Haarlinie, `theme: plain` schaltet die Gestaltung
   ab (Abschnitt 1, „Aussehen“).

@@ -2,16 +2,16 @@
 @import "@qiew/frame/source.css";
 
 /* XML tokens; the colours are the frame's syntax palette. */
-.x-p { color: var(--muted); }
-.x-tag { color: var(--x-tag); }
-.x-ns { color: var(--x-ns); }
-.x-attr { color: var(--x-attr); }
-.x-xmlns { color: var(--x-ns); font-style: italic; }
-.x-val { color: var(--x-val); }
-.x-com { color: var(--x-com); font-style: italic; }
-.x-pi, .x-doctype { color: var(--x-pi); }
-.x-cdata { color: var(--x-val); }
-.x-ent { color: var(--x-ent); }
+.x-p { color: var(--sx-ink-2); }
+.x-tag { color: var(--sx-code-tag); }
+.x-ns { color: var(--sx-code-keyword); }
+.x-attr { color: var(--sx-code-attr); }
+.x-xmlns { color: var(--sx-code-keyword); font-style: italic; }
+.x-val { color: var(--sx-code-string); }
+.x-com { color: var(--sx-code-comment); font-style: italic; }
+.x-pi, .x-doctype { color: var(--sx-code-meta); }
+.x-cdata { color: var(--sx-code-string); }
+.x-ent { color: var(--sx-code-entity); }
 
 /* The closing tag after the "…" of a folded node. */
-.source .ellip::after { color: var(--x-tag); }
+.source .ellip::after { color: var(--sx-code-tag); }

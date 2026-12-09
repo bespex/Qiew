@@ -7,7 +7,7 @@ body {
   flex-direction: column;
   overflow: hidden;
 }
-.toolbar { flex: none; border-bottom-color: var(--border-soft); }
+.toolbar { flex: none; border-bottom-color: var(--q-line-soft); }
 #doc {
   flex: 1;
   min-height: 0;

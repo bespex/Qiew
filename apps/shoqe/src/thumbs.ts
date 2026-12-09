@@ -40,6 +40,7 @@ export function initThumbs(deck: HTMLElement, button: HTMLButtonElement, go: (i:
     entries = [];
     if (!panel.isOpen()) return;
     list.dataset.theme = deck.dataset.theme ?? "";
+    list.dataset.sxTheme = deck.dataset.sxTheme ?? "";
     const width = parseFloat(deck.style.width) || 1280;
     const height = parseFloat(deck.style.height) || 720;
     list.style.setProperty("--dw", String(width));

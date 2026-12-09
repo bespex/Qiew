@@ -25,7 +25,7 @@ interface Note {
 }
 
 export { esc };
-export const colour = (type: CommentType) => `color-mix(in oklab, ${COMMENT_TYPE_INFO[type].colour} 70%, var(--fg))`;
+export const colour = (type: CommentType) => `color-mix(in oklab, ${COMMENT_TYPE_INFO[type].colour} 70%, var(--sx-ink))`;
 
 function noteOf(tok: Token): Note | null {
   if (tok.type !== "html_block" || !tok.map) return null;
