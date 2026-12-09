@@ -786,7 +786,7 @@ checksum = "914a755b7c2d4af2bdcff7ce1739e2db9a1b81a9b07123d8015786ae03c0980d"
 
 [[package]]
 name = "cusq"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "qiew-frame",
  "serde_json",
@@ -884,7 +884,7 @@ dependencies = [
 
 [[package]]
 name = "dirq"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "qiew-frame",
  "serde",
@@ -1878,7 +1878,7 @@ dependencies = [
 
 [[package]]
 name = "hyqe"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "dom_query 0.29.0",
  "notify",
@@ -2262,7 +2262,7 @@ dependencies = [
 
 [[package]]
 name = "jayq"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "jaq-core",
  "jaq-json",
@@ -2568,7 +2568,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "maiqe"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "qiew-frame",
  "serde_json",
@@ -2603,7 +2603,7 @@ dependencies = [
 
 [[package]]
 name = "marq"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "qiew-frame",
  "serde",
@@ -4582,7 +4582,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "shoqe"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "qiew-frame",
  "serde",
@@ -5684,7 +5684,7 @@ dependencies = [
 
 [[package]]
 name = "trisq"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "base64 0.22.1",
  "notify",
@@ -6643,7 +6643,7 @@ checksum = "ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd"
 
 [[package]]
 name = "xaq"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "qiew-frame",
  "serde_json",

@@ -1,6 +1,6 @@
 [package]
 name = "xaq"
-version = "0.10.0"
+version = "0.11.0"
 description = "XML viewer with XSLT mapping, read-only – be spex"
 authors.workspace = true
 edition.workspace = true
