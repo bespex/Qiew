@@ -83,7 +83,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   Automatic, the choice is kept.
 - **Comments on blocks** – `<!-- @ai: … -->`, `<!-- @me: … -->` and `<!-- @you: … -->` before a block are
   instructions for an AI, notes to yourself and notes for others. Marq shows them as small speech bubbles in the margin,
-  in the colour of their type; pointing at a mark shows its text, F7 jumps to the next one. Started with
+  in the colour of their type; pointing at a mark shows its text, F8 jumps to the next one. Started with
   `--annotate`, a "+" in the margin of a block (or the + key while pointing at it) adds one – or, if the block
   has comments already, opens its last open one for changing; Ctrl+Alt+M always adds a new one. The card ticks,
   changes and deletes them; clicking a mark or a note's text changes that comment right away (cursor at the

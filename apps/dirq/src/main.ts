@@ -17,7 +17,8 @@ import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { JumpHistory } from "@qiew/frame/jumps";
 import { onKeys, setKeyHelp, toggleHelp, withKey } from "@qiew/frame/keys";
 import { highlightLines, languageOf, markRanges } from "@qiew/frame/highlight";
-import { initToolbar, setReferenceSource, updateToolbar } from "@qiew/frame/toolbar";
+import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
+import { setComments, setReferenceSource, updateBar, type Comments } from "@qiew/frame/projectbar";
 import { keepOpenOnEscape } from "@qiew/frame/close";
 import { type DiffLine, type FileDiff, type Hunk, type Patch, type Span, describeInfo, inlineDiff, parsePatch } from "./diff";
 import { CHIPS, type Chip, type FileFilter, type Sort, visibleFiles } from "./filter";
@@ -98,13 +99,25 @@ const filter: FileFilter & { chips: Set<Chip> } = {
 let current: Doc | null = null;
 let patch: Patch | null = null;
 
-// "Copy reference" names the files shown, not the patch: the one file, or all of them, one per line
-setReferenceSource(async () => {
+/** A file of the patch as the project names it (`--reference-root`), or null without a root. */
+const referenced = (file: string) => {
   const base = current?.reference_base;
-  if (base == null || !patch?.files.length) return null;
-  const files = focus ? [focus] : patch.files.map(key);
-  return files.map((f) => (base ? `${base}/${f}` : f)).join("\n");
-});
+  return base == null ? null : base ? `${base}/${file}` : file;
+};
+
+// "Copy reference" names the files shown, not the patch: the one file, or all of them, one per line.
+// The bar at the foot shows the one path, or how many files with the list in its tooltip.
+setReferenceSource(
+  async () => {
+    if (current?.reference_base == null || !patch?.files.length) return null;
+    const files = focus ? [focus] : patch.files.map(key);
+    return files.map((f) => referenced(f)!).join("\n");
+  },
+  (reference) => {
+    const files = reference.split("\n");
+    return files.length === 1 ? { label: files[0], title: files[0] } : { label: plural(files.length, "file"), title: files.join("\n") };
+  },
+);
 const collapsed = new Set<string>(); // by file key
 let seen = ""; // the document (docKey) the collapsed set and the marks belong to
 let docId: string | null = null; // what the call that opened it named it (--id)
@@ -1146,25 +1159,58 @@ function sideShown(): boolean {
   return patch.files.length >= 2 ? sideOpen : annotating() && commentsPanel;
 }
 
-const cmBtn = $btn("cm-btn");
-const cmPart = document.getElementById("cm-tools")!;
-cmBtn.title = "Comments";
+/** The comments in the order of the patch: by file, then by line. */
+function ordered(): Comment[] {
+  const order = new Map((patch?.files ?? []).map((f, i) => [fileOf(f), i]));
+  return [...comments].sort((a, b) => (order.get(a.target.file) ?? 0) - (order.get(b.target.file) ?? 0) || a.target.line - b.target.line);
+}
+/** The comment the bar went to last (its id). */
+let barAt: string | null = null;
 
-/** The toolbar button with the bubble and the number; only with --annotate. */
+/**
+ * The comments in the bar at the foot (frame projectbar.ts): how many, previous / next (F8), write
+ * one, the list, and whether they reach CodeDeck. Only with --annotate.
+ */
+const barComments: Comments = {
+  all: () =>
+    annotating()
+      ? ordered().map((c) => ({ open: true, ai: true, text: c.text, line: c.target.line, file: referenced(c.target.file) ?? c.target.file }))
+      : [],
+  jump: (back) => {
+    const list = ordered();
+    if (!list.length) return null;
+    const was = list.findIndex((c) => c.id === barAt);
+    const i = was < 0 ? (back ? list.length - 1 : 0) : (was + (back ? -1 : 1) + list.length) % list.length;
+    barAt = list[i].id;
+    goToComment(barAt);
+    return i;
+  },
+  get write() {
+    return annotating() ? commentHere : null;
+  },
+  inDocument: false,
+  list: () => showCommentsInPanel(),
+  delivery: () =>
+    annotating()
+      ? {
+          connected: !!current?.connected,
+          unsent: current?.connected ? comments.filter((c) => c.state === "unsent").length : 0,
+          retry: () => {
+            for (const c of comments.filter((x) => x.state === "unsent")) void sendComment(c);
+          },
+        }
+      : null,
+};
+setComments(barComments);
+
+/** The comments changed or the document did: the list in the side panel and the bar at the foot. */
 function showCommentTools() {
-  cmPart.hidden = !annotating();
-  const unsent = comments.filter((c) => c.state === "unsent").length;
-  document.getElementById("cm-count")!.textContent = comments.length ? String(comments.length) : "";
-  cmBtn.classList.toggle("warn", unsent > 0);
-  cmBtn.title = comments.length
-    ? `${plural(comments.length, "comment")}${unsent ? ` · ${unsent} not sent` : ""} – show the list`
-    : current?.connected
-      ? "Comments for the AI, sent to CodeDeck: point at a line and click the bubble with the arrow (Ctrl+Alt+M)"
-      : "Comments stay in this window: nothing receives them (copy them as a list)";
   showCommentList();
+  updateBar();
 }
 
-cmBtn.addEventListener("click", () => {
+/** Shows the comment list in the side panel (opening it where needed). */
+function showCommentsInPanel() {
   if (!patch) return;
   if (patch.files.length >= 2) {
     if (!sideOpen) $btn("side-btn").click();
@@ -1173,7 +1219,7 @@ cmBtn.addEventListener("click", () => {
     layout.classList.toggle("no-side", !sideShown());
   }
   if (sideShown()) cmEl.scrollIntoView({ block: "nearest" });
-});
+}
 
 /** The comment list at the bottom of the side panel: where each one is, copy, send again. */
 const cmEl = document.createElement("div");
@@ -1226,7 +1272,7 @@ keepOpenOnEscape(() => {
   const unsent = annotating() ? comments.filter((c) => c.state !== "sent").length : 0;
   if (!unsent || Date.now() - escWarned < 4000) return false;
   escWarned = Date.now();
-  if (!sideShown()) cmBtn.click();
+  if (!sideShown()) showCommentsInPanel();
   showCommentList();
   cmEl.insertAdjacentHTML("afterbegin", `<div class="cm-warn">${plural(unsent, "comment")} not sent: they go with the window. Esc again closes anyway.</div>`);
   cmEl.scrollIntoView({ block: "nearest" });

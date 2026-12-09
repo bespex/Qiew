@@ -141,7 +141,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Viewer::default())
         .manage(export::exporter())
-        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::take_anchor, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, md_annotate::read_document, md_annotate::save_annotated])
+        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project, qiew_frame::launch::take_anchor, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, md_annotate::read_document, md_annotate::save_annotated])
         .setup(|app| {
             qiew_frame::setup(app, &INFO);
             Ok(())

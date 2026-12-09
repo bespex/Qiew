@@ -67,7 +67,7 @@ export function installNotes(md: InstanceType<typeof MarkdownIt>) {
     const marks = notes.map((n) => markHtml(colour(n.type), !!n.status)).join("");
     const at = target ? ` data-target="${target.line}:${target.type}"` : "";
     return (
-      `<button type="button" class="notes${target ? "" : " orphan"}" aria-label="${label}" title="${label} (F7)"${at} ` +
+      `<button type="button" class="notes${target ? "" : " orphan"}" aria-label="${label}" title="${label} (F8)"${at} ` +
       `data-notes="${esc(JSON.stringify(notes))}">${marks}</button>\n`
     );
   };
@@ -189,7 +189,7 @@ export function restoreNotes(find: (block: BlockRef) => BlockRef | null) {
   if (group) pin(group);
 }
 
-/** Opens and keeps open the card of `group` (F7, after a change). */
+/** Opens and keeps open the card of `group` (F8, after a change). */
 export function openNotes(group: HTMLElement) {
   pin(group);
 }

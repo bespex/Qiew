@@ -23,7 +23,7 @@
 #files {
   position: sticky;
   top: 41px;
-  height: calc(100vh - 41px);
+  height: calc(100vh - 41px - var(--pbar-h));
   overflow: hidden auto;
   align-self: start;
   padding: 10px 6px 24px 10px;
@@ -48,7 +48,7 @@
 #files .nm i { font-style: normal; color: var(--sx-ink-2); }
 #files .cnt { font: 11px var(--mono); white-space: nowrap; }
 /* Dragging the right edge of the side panel changes its width (200 to 400 pixels). */
-.side-grip { position: fixed; top: 41px; bottom: 0; left: calc(var(--side-w, 300px) - 3px); z-index: 6; width: 6px; cursor: col-resize; }
+.side-grip { position: fixed; top: 41px; bottom: var(--pbar-h); left: calc(var(--side-w, 300px) - 3px); z-index: 6; width: 6px; cursor: col-resize; }
 .side-grip:hover, .side-grip.dragging { background: color-mix(in srgb, var(--sx-accent) 35%, transparent); }
 .layout.no-side .side-grip { display: none; }
 body.resizing { cursor: col-resize; user-select: none; }
@@ -208,7 +208,8 @@ tr.launch-line td { background: color-mix(in srgb, var(--sx-accent) 28%, var(--s
 
 /* ---- export ---- */
 body.export { overflow: auto; }
-body.export .toolbar, body.export #files { display: none; }
+body.export .toolbar, body.export #files, body.export .pbar { display: none; }
+body.export { padding-bottom: 0; }
 body.export .layout { display: block; max-width: 1400px; margin: 0 auto; }
 body.export .file-head { position: static; }
 
@@ -222,7 +223,7 @@ tr.fresh.now > td { animation: fresh-flash 1.8s ease-out; }
 .fl-fresh:hover { background: color-mix(in srgb, var(--sx-accent) 20%, var(--sx-bg)); }
 
 /* The ruler beside the scroll bar: ticks for changes, stronger marks for what is new. */
-#ruler { position: fixed; top: 41px; right: 0; bottom: 0; z-index: 6; width: 12px; pointer-events: none; }
+#ruler { position: fixed; top: 41px; right: 0; bottom: var(--pbar-h); z-index: 6; width: 12px; pointer-events: none; }
 #ruler i { position: absolute; left: 0; right: 0; height: 7px; margin-top: -3px; pointer-events: auto; cursor: pointer; }
 #ruler i::before { content: ""; position: absolute; left: 3px; right: 0; top: 3px; height: 1px; background: color-mix(in srgb, var(--sx-ink) 38%, transparent); }
 #ruler i.new::before { left: 0; top: 1px; height: 5px; border-radius: 2px 0 0 2px; background: var(--sx-accent); }
@@ -230,11 +231,6 @@ body.export #ruler, .layout[hidden] ~ #ruler { display: none; }
 @media (prefers-reduced-motion: reduce) { tr.fresh.now > td { animation: none; } }
 
 /* ---- comments (only with --annotate) ---- */
-#cm-btn { display: inline-flex; width: auto; min-width: 30px; gap: 4px; padding: 0 7px; }
-#cm-btn svg { flex: none; }
-#cm-btn .tb-count { font: 600 11.5px var(--mono); }
-#cm-btn .tb-count:empty { display: none; }
-#cm-btn.warn { color: var(--sx-warn); }
 .cmc { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; color: var(--sx-accent-ink); font: 11px var(--mono); }
 .cmc svg, .cm-bubble svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
 .file-head .cmc-h:empty { display: none; }

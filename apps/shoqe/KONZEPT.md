@@ -290,7 +290,7 @@ Prüfung: Marqs Tests bleiben grün, und Marq verhält sich unverändert (Patch-
 | F5, F11 | Vollbild ein/aus | F5 senden auch Presenter |
 | Strg+Umschalt+O | Miniaturleiste ein/aus | wie Marqs Gliederung |
 | Alt+↑ / Alt+↓ | vorige / nächste Kapitelfolie | BEDIENKONZEPT („mit Alt senkrecht innerhalb“) |
-| F7 / Umschalt+F7 | nächster / voriger Kommentar | wie Marq |
+| F8 / Umschalt+F8 | nächster / voriger Kommentar | wie Marq |
 | Strg+Alt+M | Kommentar | wie Marq |
 | B, `.` | Bild schwarz und wieder zurück | Presenter senden das; **Ausnahme** von „keine Einzelbuchstaben“ (F6) |
 | Mausrad, Klick auf die Folie | nur im Vollbild: weiter/zurück bzw. weiter (nicht auf Links und Knöpfen) | |
@@ -405,7 +405,7 @@ apps/shoqe/
   Rand (72 px) neben dem Block, skaliert mit ihr; im Flex-Satz der Folie setzt `placeMarks` ihre Höhe nach jedem
   Einpassen. Die Karte mit dem Text sitzt ebenfalls auf der Folie, behält aber ihre Größe (`--scale`). Randknopf und
   Eingabekarte liegen auf einer Ebene **über** der Bühne, unskaliert; die Eingabe unter dem Block, über ihm, wenn unten
-  der Platz fehlt. F7 springt über die Folien hinweg zum nächsten Kommentar. Einen eigenen freien Rand braucht die
+  der Platz fehlt. F8 springt über die Folien hinweg zum nächsten Kommentar. Einen eigenen freien Rand braucht die
   Bühne nicht, der Folienrand genügt.
 - **Ohne `--annotate`** werden vorhandene Kommentare dezent gezeigt, wie in Marq. **Im Vollbild** sind sie nie zu sehen.
 

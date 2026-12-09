@@ -120,7 +120,7 @@ pub fn run() {
         .manage(Preview::default())
         .manage(export::exporter())
         .register_uri_scheme_protocol("trisq", |ctx, request| protocol::handle(ctx.app_handle(), &request))
-        .invoke_handler(tauri::generate_handler![open_file, initial_file, show_window, fit_width, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference])
+        .invoke_handler(tauri::generate_handler![open_file, initial_file, show_window, fit_width, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project])
         .setup(|app| {
             if let Some(code) = export::from_command_line(app.handle()) {
                 std::process::exit(code);

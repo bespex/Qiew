@@ -255,7 +255,7 @@ pub fn run() {
             resolve_assets,
             qiew_frame::about::about_info,
             qiew_frame::about::open_about_link,
-            qiew_frame::launch::take_line, qiew_frame::launch::ai_reference,
+            qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project,
             qiew_frame::siblings::has_viewer,
             qiew_frame::siblings::open_in_viewer,
             qiew_frame::siblings::open_link,

@@ -124,7 +124,7 @@ Markdown file it is given, Marp presentations included.
   started.
 - **Comments for an assistant** – with `--annotate`, as in Marq: point at a block and click the "+" in the slide's
   margin (or Ctrl+Alt+M), pick `@ai`, `@me` or `@you`, write, Ctrl+Enter. Shoqe writes `<!-- @ai: … -->` before the
-  block and changes nothing else; the slides stay as they were. Marks in the margin show the comments, F7 goes to the
+  block and changes nothing else; the slides stay as they were. Marks in the margin show the comments, F8 goes to the
   next one across the slides, a click ticks, changes or removes it.
 
 Like every Qiew viewer: read-only, one file at a time, copy the source, the eight colour themes of the be spex kit, About box, and the
@@ -135,8 +135,8 @@ question whether it should become the default viewer for `.shoqe.md`.
 - **Open a file:** drag it onto the window, `shoqe talk.shoqe.md`, or double-click. `--line <n>` shows the slide
   that line belongs to.
 - **Keys:** → , Space, Enter, Page Down next slide; ← , Backspace, Page Up previous slide; Home, End first and last
-  slide; digits and Enter go to that slide; Alt+↓ / Alt+↑ next / previous chapter slide (class `section`); Ctrl+Shift+O the slides in the side panel; F7 /
-  Shift+F7 next / previous comment; with `--annotate` "+" or Ctrl+Alt+M a comment on the block under the pointer.
+  slide; digits and Enter go to that slide; Alt+↓ / Alt+↑ next / previous chapter slide (class `section`); Ctrl+Shift+O the slides in the side panel; F8 /
+  Shift+F8 next / previous comment; with `--annotate` "+" or Ctrl+Alt+M a comment on the block under the pointer.
 - **Presenting:** F5 or F11 (or the button in the toolbar) switch to full screen and back; Esc leaves it. In full
   screen the slide fills the screen, the mouse wheel and a click go on, the pointer hides after two seconds, and
   the screensaver waits. Comments, hints and buttons are never shown there. B or `.` black the screen and bring it

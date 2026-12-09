@@ -10,8 +10,9 @@
  *   marks shows their card. With --annotate a click on the marks or on a note's text changes that
  *   comment ("+" there too), and the card offers tick, change, remove and "+ Comment"; without it,
  *   it only shows, and a click keeps it open (as in Marq),
- * - F7 / Shift+F7: the next / previous comment; Ctrl+Alt+M: a new comment on the element pointed at,
- *   also where there are comments already.
+ * - F8 / Shift+F8: the next / previous comment (also from the bar at the foot, frame projectbar.ts,
+ *   which counts them); Ctrl+Alt+M: a new comment on the element pointed at, also where there are
+ *   comments already (the bar's button: on the one pointed at last).
  *
  * The page lives in a frame of its own origin; the bridge in it (src-tauri/src/bridge.js) tells
  * which element is pointed at and where the elements are, by their `data-hyqe-at` offsets. What
@@ -22,6 +23,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { commentToChange, inputCard, marginButton, markHtml, noteAction, noteClicked, noteHtml, type Caret } from "@qiew/frame/annotate";
 import "@qiew/frame/annotate.css";
+import { jumpComment, setComments, updateBar, type Comments } from "@qiew/frame/projectbar";
 
 /** The comment types, as in Marq (apps/marq/src/annotate.ts, COMMENT_TYPE_INFO). */
 const KINDS = {
@@ -88,6 +90,8 @@ let written: (content: string, comments: Comment[]) => void;
 /** The page in the frame has anchors (it is the file shown, not a page one went to from it). */
 let anchored = false;
 let hover: Hover | null = null;
+/** The element pointed at last, kept when the pointer leaves the page (for the bar's "Write a comment"). */
+let lastPointed: { at: number; ws: boolean } | null = null;
 /** Where the element pointed at is now (it moves when the page scrolls). */
 let hoverRect: Rect | null = null;
 const rects = new Map<number, Rect | null>();
@@ -190,7 +194,7 @@ function drawMarks() {
     if (b.dataset.icons !== icons) {
       const open = g.comments.filter((c) => !c.status).length;
       const label = `${g.comments.length === 1 ? "1 comment" : `${g.comments.length} comments`}${open < g.comments.length ? `, ${open} open` : ""}`;
-      b.title = `${label} (F7)`;
+      b.title = `${label} (F8)`;
       b.setAttribute("aria-label", label);
       b.innerHTML = icons;
       b.dataset.icons = icons;
@@ -514,31 +518,67 @@ function apply(w: Written) {
   clearMarks(); // their keys moved
   if (input) input.at = shift(input.at);
   written(w.content, w.comments);
+  updateBar();
   track();
   draw();
 }
 
 // ---- Keys ----------------------------------------------------------------------------------------
 
-/** The next (or previous) group below (above) the top of the view. */
-function jump(back: boolean) {
+/** The group jumped to last (its key). */
+let jumpedKey: number | null = null;
+
+/** Line of an offset in the file, from 1. */
+const lineAt = (content: string, at: number) => content.slice(0, at).split("\n").length;
+
+/** What the bar at the foot shows of the comments: none where the page shows none ("no"). */
+const barComments: Comments = {
+  all: () => {
+    const doc = shown();
+    if (!doc || mode() === "no") return [];
+    return doc.comments.map((c) => ({ open: !c.status, ai: c.kind === "ai", text: c.text, line: lineAt(doc.content, c.at) }));
+  },
+  jump: (back) => jump(back),
+  get write() {
+    return mode() === "yes"
+      ? () => {
+          const at = hover ?? lastPointed;
+          if (at) openInput(at.at, at.ws);
+        }
+      : null;
+  },
+  inDocument: true,
+};
+
+/** The next (or previous) group below (above) the top of the view; the index of its first comment. */
+function jump(back: boolean): number | null {
   const all = groups()
     .map((g) => ({ g, r: rectOf(g.key) }))
     .filter((x): x is { g: Group; r: Rect } => !!x.r)
     .sort((a, b) => a.r.y - b.r.y);
-  if (!all.length) return;
+  if (!all.length) return null;
   const edge = 40;
-  const next = back
-    ? ([...all].reverse().find((x) => x.r.y < edge - 4) ?? all[all.length - 1])
-    : (all.find((x) => x.r.y > edge + 4) ?? all[0]);
+  // From the group jumped to last while it is still where the jump put it (the page centres it): by
+  // position alone the same group would be found again
+  const middle = frame.clientHeight / 2;
+  const was = all.findIndex((x) => x.g.key === jumpedKey && Math.abs(x.r.y + x.r.h / 2 - middle) < 40);
+  const next =
+    was >= 0
+      ? all[(was + (back ? -1 : 1) + all.length) % all.length]
+      : back
+        ? ([...all].reverse().find((x) => x.r.y < edge - 4) ?? all[all.length - 1])
+        : (all.find((x) => x.r.y > edge + 4) ?? all[0]);
+  jumpedKey = next.g.key;
   hideCard();
   if (next.g.key >= 0) post({ hyqe: "reveal", at: next.g.key });
   // The page scrolls, then reports where the element is now
   window.setTimeout(() => showCard(next.g.key, true), 120);
+  const i = shown()?.comments.indexOf(next.g.comments[0]) ?? -1;
+  return i >= 0 ? i : null;
 }
 
 function key(k: string, shift = false) {
-  if (k === "F7") jump(shift);
+  if (k === "F8") jumpComment(shift);
   else if (k === "comment" && hover && mode() === "yes") openInput(hover.at, hover.ws);
   else if (k === "Escape") {
     // Pressed in the page (after a click beside the input card)
@@ -561,12 +601,14 @@ export function onPageMessage(data: Record<string, unknown>): boolean {
       post({ hyqe: "setup", mode: mode() });
       track();
       draw();
+      updateBar(); // the comments count from here: before, the page was not anchored
       return true;
     case "hover": {
       const t = data.target as Hover | null;
       if (t) {
         clearTimeout(hideTimer);
         hover = t;
+        lastPointed = { at: t.at, ws: t.ws };
         hoverRect = null;
         drawHover();
       } else hideHoverLater();
@@ -596,6 +638,7 @@ export function initAnnotate(page: HTMLIFrameElement, current: () => Shown | nul
   shown = current;
   written = onWritten;
   document.body.append(layer);
+  setComments(barComments);
   window.addEventListener("resize", () => draw());
   document.addEventListener("keydown", (e) => {
     const t = e.target as HTMLElement | null;
@@ -605,9 +648,6 @@ export function initAnnotate(page: HTMLIFrameElement, current: () => Shown | nul
     } else if (e.altKey && !e.ctrlKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && hover && !field) {
       e.preventDefault();
       post({ hyqe: "widen", by: e.key === "ArrowUp" ? 1 : -1 });
-    } else if (e.key === "F7" && !e.ctrlKey && !e.altKey && mode() !== "no") {
-      e.preventDefault();
-      key("F7", e.shiftKey);
     } else if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "m") {
       e.preventDefault();
       key("comment");
@@ -625,6 +665,7 @@ export function initAnnotate(page: HTMLIFrameElement, current: () => Shown | nul
 export function resetAnnotate() {
   anchored = false;
   hover = null;
+  lastPointed = null;
   hoverRect = null;
   rects.clear();
   clearMarks();

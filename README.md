@@ -23,8 +23,10 @@ double-click, show it nicely, follow the file when it changes – and never writ
 All of them: copy, live reload, file association, Esc closes the window (when nothing else, such as the search or a
 menu, takes it), and the same toolbar: navigation on the left, what is shown in
 the centre, on the right the app's view switches, then copy and export, and at the edge
-the menu with colour theme and About. Started by CodeDeck (`--reference-root`), the toolbar also offers
-"Copy reference" for the chat of an AI session, as CodeDeck does. Every viewer offers the eight colour themes of the be spex kit
+the menu with colour theme and About. Started by CodeDeck (`--reference-root`), a slim bar at the foot of the window
+names the project and where the file lies in it, and offers "Copy reference" for the chat of an AI session, as CodeDeck
+does (Ctrl+Shift+C), and "Copy reference with comments" while the file has open `@ai` comments. Comments are counted
+there too, F8 / Shift+F8 go from one to the next. Every viewer offers the eight colour themes of the be spex kit
 (`@bespex/themes`, the same set as in CodeDeck and Tasqlet), Automatic follows the system's light or dark
 setting; Marq, Xaq and Jayq also search (Ctrl+F). Trisq takes its colours and its width from the component.
 

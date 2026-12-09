@@ -8,8 +8,8 @@
  *   type, a field for the text; Ctrl+Enter saves, Esc cancels,
  * - "+" over a block or its marks: the same, the cursor at the end,
  * - Ctrl+Alt+M: a new comment on the block under the pointer, else on the first block of the slide,
- * - F7 / Shift+F7: the next / previous comment, across the slides, its card open (also without
- *   --annotate).
+ * - F8 / Shift+F8: the next / previous comment, across the slides, its card open (also without
+ *   --annotate); the same from the bar at the foot (frame projectbar.ts), which counts them.
  *
  * The marks and their card are the frame's (md-annotate/notes.ts) and sit in the slide, scaled with
  * it. Button and input card are not scaled: they live on a layer of their own over the stage, so they
@@ -19,13 +19,16 @@ import {
   COMMENT_TYPES,
   COMMENT_TYPE_INFO,
   annotatableBlocks,
+  readComments,
   relocateBlock,
+  type Comment,
   type BlockRef,
   type CommentType,
 } from "@qiew/frame/md-annotate/annotate";
 import { commentToChange, inputCard, marginButton, type Caret } from "@qiew/frame/annotate";
 import { colour, editOpenNote, openNotes, resetNotes, setNoteActions, targetOf } from "@qiew/frame/md-annotate/notes";
 import { addComment, changeComment, removeComment, tickComment } from "@qiew/frame/md-annotate/write";
+import { setComments, type Comments } from "@qiew/frame/projectbar";
 
 /** What the app tells about the presentation shown. */
 export interface Shown {
@@ -323,13 +326,43 @@ function firstOnSlide(): Block | null {
   return null;
 }
 
-/** The group of marks opened by F7 last. */
+/** The group of marks opened by F8 last. */
 let jumped: HTMLElement | null = null;
 
+/** The comments of the text rendered last, for the bar at the foot. */
+let listed: Comment[] = [];
+let listedOf: string | null = null;
+
+function commentsNow(): Comment[] {
+  const doc = host.shown();
+  if (!doc) return [];
+  if (listedOf !== doc.content) {
+    listed = readComments(doc.content);
+    listedOf = doc.content;
+  }
+  return listed;
+}
+
+/** Ctrl+Alt+M and the bar's button: a new comment on the block pointed at, else the first of the slide. */
+function writeHere() {
+  const b = (pointed?.el.isConnected && pointed.el.closest(".slide.current") && pointed) || firstOnSlide();
+  if (b) openInput({ block: b.ref, anchor: b.el });
+}
+
+/** What the bar at the foot shows of the comments. */
+const barComments: Comments = {
+  all: () => commentsNow().map((c) => ({ open: !c.status, ai: c.type === "ai", text: c.text, line: c.line + 1 })),
+  jump: (back) => (playing() ? null : jump(back)),
+  get write() {
+    return allowed() === "yes" ? writeHere : null;
+  },
+  inDocument: true,
+};
+
 /** The next (or previous) group of marks, across the slides; the slide is shown, the card opened. */
-function jump(back: boolean) {
+function jump(back: boolean): number | null {
   const groups = [...host.deck.querySelectorAll<HTMLElement>(".slide .notes")];
-  if (!groups.length) return;
+  if (!groups.length) return null;
   const slideOf = (g: HTMLElement) => Number(g.closest<HTMLElement>(".slide")!.dataset.index);
   const here = host.slide();
   const at = jumped?.isConnected && slideOf(jumped) === here ? groups.indexOf(jumped) : -1;
@@ -340,6 +373,9 @@ function jump(back: boolean) {
   host.go(slideOf(next));
   jumped = next;
   openNotes(next);
+  const first = (JSON.parse(next.dataset.notes ?? "[]") as { line: number }[])[0];
+  const i = first ? commentsNow().findIndex((c) => c.line === first.line) : -1;
+  return i >= 0 ? i : null;
 }
 
 /** In full screen (play.ts): comments are neither shown nor written. */
@@ -351,6 +387,7 @@ export function initAnnotate(h: Host) {
   host = h;
   host.stage.appendChild(layer);
   layer.prepend(bar);
+  setComments(barComments);
 
   host.deck.addEventListener("mousemove", (e) => {
     if (allowed() !== "yes" || playing()) return;
@@ -408,13 +445,9 @@ export function initAnnotate(h: Host) {
       e.stopPropagation();
       // The key is still going down: take the focus once more after it, so the cursor stays in the field
       setTimeout(() => input?.el.querySelector("textarea")?.focus(), 0);
-    } else if (e.key === "F7" && !e.ctrlKey && !e.altKey) {
-      e.preventDefault();
-      jump(e.shiftKey);
     } else if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "m" && allowed() === "yes") {
       e.preventDefault();
-      const b = (pointed?.el.isConnected && pointed.el.closest(".slide.current") && pointed) || firstOnSlide();
-      if (b) openInput({ block: b.ref, anchor: b.el });
+      writeHere();
     }
   });
   new ResizeObserver(() => {

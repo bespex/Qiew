@@ -95,7 +95,7 @@
 .stage.panning { cursor: grabbing; }
 .canvas { position: absolute; left: 0; top: 0; }
 .canvas svg { display: block; }
-.card.expanded { position: fixed; inset: 41px 0 0 0; z-index: 8; border-radius: 0; border: 0; display: flex; flex-direction: column; background: var(--sx-bg); }
+.card.expanded { position: fixed; inset: 41px 0 var(--pbar-h) 0; z-index: 8; border-radius: 0; border: 0; display: flex; flex-direction: column; background: var(--sx-bg); }
 .card.expanded .stage { flex: 1; }
 body.has-expanded { overflow: hidden; }
 

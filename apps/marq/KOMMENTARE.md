@@ -224,7 +224,7 @@ eigenes `color-scheme` nach dem System setzt).
   Strg+Enter speichert, Esc bricht ab; Fehler stehen in der Karte, der Text bleibt.
 - Notizkarte mit `--annotate`: je Kommentar Abhaken/Wieder öffnen, Bearbeiten (Typ bleibt), Löschen (erster Klick
   fragt, zweiter löscht), unten „+ Kommentar“. Bei schreibgeschützter Datei statt der Knöpfe ein Hinweis.
-- Tasten: Strg+Alt+M öffnet die Eingabe für einen **neuen** Kommentar am Block unter dem Zeiger, sonst am ersten sichtbaren; F7 / Umschalt+F7
+- Tasten: Strg+Alt+M öffnet die Eingabe für einen **neuen** Kommentar am Block unter dem Zeiger, sonst am ersten sichtbaren; F8 / Umschalt+F8
   springt zum nächsten / vorigen Kommentar und öffnet seine Karte (auch ohne `--annotate`).
 - Eigener Reload: Nach dem Schreiben zeigt Marq den neuen Text sofort; ein `file-changed` mit genau diesem Text wird
   übersprungen. Eine offene Notizkarte geht am selben Block wieder auf.
@@ -233,7 +233,7 @@ eigenes `color-scheme` nach dem System setzt).
 - Randknopf, Eingabekarte und die einzelne Notiz kommen seit 2026-11-22 aus dem Rahmen (`@qiew/frame/annotate`,
   dieselben wie in Dirq); Marq legt nur fest, wo sie stehen. Die Texte der Bedienung sind englisch wie der Rest von Marq.
 
-Tasten und Gesten (Randknopf, Eingabekarte, F7 usw.) kommen aus dem Rahmen und stehen in `docs/BEDIENKONZEPT.md`.
+Tasten und Gesten (Randknopf, Eingabekarte, F8, Leiste unten usw.) kommen aus dem Rahmen und stehen in `docs/BEDIENKONZEPT.md`.
 
 ## Entschieden (2026-11-21)
 

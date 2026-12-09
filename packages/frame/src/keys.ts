@@ -28,6 +28,10 @@ export const KEYS = {
   // Single keys as an exception (BEDIENKONZEPT): presenters send them to black the screen.
   blackout: ["b", "."],
   comment: "Ctrl+Alt+M",
+  // F7 is the next change (Dirq); F8 the next comment, as "next problem" in editors
+  nextComment: "F8",
+  prevComment: "Shift+F8",
+  reference: "Ctrl+Shift+C",
   close: "Escape",
   submit: "Ctrl+Enter",
   search: "Ctrl+F",
@@ -141,6 +145,13 @@ export function toggleHelp() {
  * "Keyboard Shortcuts" into the toolbar menu (call after initToolbar), so the card can be
  * reached without knowing `?`.
  */
+/** Keys the frame adds for every app that has a help card (the bar at the foot), before Close and Help. */
+export function addKeyHelp(list: [KeyId, string][]) {
+  if (!entries.length) return;
+  const fresh = list.filter(([id]) => !entries.some(([e]) => e === id));
+  entries.splice(Math.max(0, entries.length - 2), 0, ...fresh);
+}
+
 export function setKeyHelp(list: [KeyId, string][]) {
   const reload: [KeyId, string][] = document.getElementById("toolbar")?.hasAttribute("data-no-reload") ? [] : [["reload", "Reload the file and what it shows from disk"]];
   entries = [...list, ...reload, ["close", "Close the window (when nothing else is open)"], ["help", "Show or hide this list"]];

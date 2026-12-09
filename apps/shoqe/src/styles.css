@@ -6,7 +6,7 @@
 html, body { height: 100%; overflow: hidden; }
 #stage {
   position: fixed;
-  inset: calc(var(--title-h) + 40px) 0 0 0;
+  inset: calc(var(--title-h) + 40px) 0 var(--pbar-h) 0;
   background: color-mix(in srgb, var(--sx-ink) 7%, var(--sx-bg));
   overflow: hidden;
 }
@@ -16,7 +16,8 @@ html, body { height: 100%; overflow: hidden; }
 #deck { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
 /* ---- presenting (play.ts): full screen, black screen ---- */
-body.playing :is(.toolbar, .sidepanel) { display: none; }
+body.playing :is(.toolbar, .sidepanel, .pbar) { display: none; }
+body.playing { padding-bottom: 0; }
 body.playing #stage { inset: 0; background: #000; }
 /* What is for the author, never for the audience: marks, hints, buttons on the slide */
 body.playing :is(.marks, .notes, .note-card, .annotate-layer, .margin-bar, .mermaid-open) { display: none !important; }

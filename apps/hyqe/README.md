@@ -77,7 +77,7 @@ question whether it should become the default viewer.
   click) opens a field below it, Ctrl+Enter saves. On an element with comments “+” opens its last open one for
   changing; Ctrl+Alt+M always adds a new one. Alt+↑ / Alt+↓ take the container around it instead (a card, a section)
   and back. The speech bubbles beside an element show its comments; point at them for the text, click to change it (cursor at
-  the start; “+” puts it at the end). The card also ticks off, change or remove one. F7 / Shift+F7 jump from comment
+  the start; “+” puts it at the end). The card also ticks off, change or remove one. F8 / Shift+F8 jump from comment
   to comment. Only UTF-8 files take comments. Details: [KOMMENTARE.md](KOMMENTARE.md).
 - **Not included:** printing, developer tools, downloads, forms that need a server.
 

@@ -10,7 +10,7 @@ body.side-open.side-pinned .toolbar { margin-right: calc(-1 * var(--side-w)); }
   /* Below the toolbar (10): its menu opens over the panel, it can only rise as high as the toolbar */
   z-index: 9;
   top: calc(var(--title-h, 0px) + 40px); /* below the toolbar */
-  bottom: 0;
+  bottom: var(--pbar-h); /* above the bar at the foot */
   right: 0;
   width: var(--side-w);
   box-sizing: border-box;

@@ -484,6 +484,14 @@ pub fn reference_base(dir: &Path) -> Option<String> {
     if real(dir) == real(&root) { Some(String::new()) } else { reference_in(&root, dir) }
 }
 
+/// The name of the project references are relative to (`--reference-root`): its folder's name, for
+/// the bar at the foot. None without a root.
+#[tauri::command]
+pub fn reference_project() -> Option<String> {
+    let root = REFERENCE_ROOT.lock().unwrap().clone()?;
+    root.file_name().map(|n| n.to_string_lossy().into_owned())
+}
+
 /// Whether the last call named a root for references (`--reference-root`).
 pub fn has_reference_root() -> bool {
     REFERENCE_ROOT.lock().unwrap().is_some()

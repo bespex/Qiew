@@ -110,7 +110,7 @@ direkt vor dem Tag geht es.
   schließt sie. Mit `--annotate` in der Karte je Kommentar Abhaken/Wieder öffnen, Ändern (Typ bleibt), Löschen (erster
   Klick fragt) und unten „+ Comment“; bei schreibgeschützter Datei stattdessen ein Hinweis.
 - **Tasten:** „+“ über einem Element; Alt+↑ / Alt+↓ weiter / enger; Strg+Alt+M neuer Kommentar am Element unter dem Zeiger;
-  F7 / Umschalt+F7 nächster / voriger Kommentar (auch ohne `--annotate`). Die Seite reicht diese Tasten an Hyqe weiter,
+  F8 / Umschalt+F8 nächster / voriger Kommentar (auch ohne `--annotate`). Die Seite reicht diese Tasten an Hyqe weiter,
   wenn sie den Fokus hat; in Eingabefeldern der Seite bleibt „+“ ein Pluszeichen.
 - Alles liegt auf einer Ebene **über** dem Frame. Die Stile der Seite erreichen sie nicht, und die Seite sieht nichts davon;
   die Positionen meldet die Seite beim Scrollen, bei Größenänderung und alle 600 ms.

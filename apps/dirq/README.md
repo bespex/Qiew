@@ -99,7 +99,8 @@ question whether it should become the default viewer.
 - **Options:** `--file <path>` shows one file alone (above); `--annotate` lets the user comment on lines (below); `--repo <path>` lets Dirq read that Git
   repository, read-only, for more lines around a change and for files its `.gitattributes` mark as generated
   (`linguist-generated`). `--id <text>` names the document. `--reference-root <dir>` (CodeDeck) offers "Copy reference" for the
-  AI: the file shown, or all files of the patch, relative to `dir`. Put options after the file or `-`.
+  AI in the bar at the foot: the file shown, or all files of the patch, relative to `dir`; with comments also
+  "Copy reference with comments". Put options after the file or `-`.
 
 ## Comments for the assistant (`--annotate`)
 
@@ -128,7 +129,9 @@ that program, which hands it to the AI with your next prompt.
 
 A comment that could not be sent says "not sent" and offers "Send again"; the comment list offers to send all
 of them again. Esc does not close the window while comments have reached nobody: the first Esc shows them, a second
-one closes anyway. The button with the bubble in the toolbar shows how many there are and opens the list.
+one closes anyway. The bar at the foot of the window shows how many there are (a click opens the list), goes from one
+to the next (▲▼, F8 / Shift+F8), writes one (the bubble with +) and says whether they reach CodeDeck ("to CodeDeck";
+orange with "not sent", a click sends them again).
 
 ```sh
 git diff | dirq - --annotate --repo .    # comment, and nothing receives them: copy them as a list

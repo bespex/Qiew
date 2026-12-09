@@ -90,14 +90,14 @@
 
 body.split {
   --title-h: 34px;
-  height: 100vh;
+  height: 100vh; /* border-box: the bar at the foot comes off it (base.css) */
   overflow: hidden;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 body.split .pane {
   position: relative;
-  height: 100vh;
+  height: calc(100vh - var(--pbar-h));
   min-width: 0;
   overflow: auto;
   border-left: 1px solid var(--sx-line);
@@ -130,7 +130,7 @@ body.split .toolbar { border-bottom-color: var(--q-line-soft); }
 /* The drop target stays inside the document column. */
 body.split .empty {
   position: absolute;
-  inset: calc(var(--title-h) + 56px) 16px 16px;
+  inset: calc(var(--title-h) + 56px) 16px calc(16px + var(--pbar-h));
 }
 body.split .tb-search { width: min(320px, 100%); }
 

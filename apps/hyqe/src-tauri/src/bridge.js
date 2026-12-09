@@ -262,9 +262,9 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         widen(e.key === "ArrowUp" ? 1 : -1);
-      } else if (e.key === "F7" && !e.ctrlKey && !e.altKey && mode !== "no") {
+      } else if (e.key === "F8" && !e.ctrlKey && !e.altKey && mode !== "no") {
         e.preventDefault();
-        tell({ hyqe: "key", key: "F7", shift: e.shiftKey });
+        tell({ hyqe: "key", key: "F8", shift: e.shiftKey });
       } else if (e.ctrlKey && e.altKey && (e.key === "m" || e.key === "M") && mode === "yes") {
         e.preventDefault();
         tell({ hyqe: "key", key: "comment" });

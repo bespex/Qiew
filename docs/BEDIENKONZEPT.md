@@ -48,11 +48,12 @@ Jeder Baustein wird einmal im Rahmen gebaut; die Apps liefern nur *wo* (Ankerpun
 | **Aufblitzen** | Nach einem Live-Reload leuchten Blöcke, die neu oder geändert sind, kurz auf und tragen eine Weile eine zarte Marke. Das ist ein kleines Interdiff, das ohne Konzept auskommt. | Dirq (Hunks), Marq (Blöcke) |
 | **Sprungverlauf** | Alt+←/→ wie in Marq heute; wird in Dirq für Sprünge (Datei, „verschoben nach …“, Kommentar) übernommen. | Marq, Dirq |
 | **Hilfe** | `?` zeigt die Tastenübersicht als Karte über der Seite; jeder Tooltip nennt seine Taste. | alle |
+| **Leiste unten** (`projectbar.ts`, 2026-12-09) | Schmale Leiste am unteren Rand, leicht in der KI-Farbe, für alles, was nur wegen der Art des Öffnens da ist; die obere Leiste bleibt bei der Datei. Links die Kommentare: Kommentar schreiben (Strg+Alt+M), Zahl („2 / 5“ nach einem Sprung), vorheriger/nächster (Umschalt+F8 / F8), in Dirq die Liste; danach Projekt und Pfad der Datei darin (Dirq: „4 Dateien“, die Liste im Tooltip). Rechts „Referenz für die KI kopieren“ (Strg+Umschalt+C) und, solange offene `@ai`-Kommentare da sind, „Referenz mit Kommentaren“ (Wortlaut wie in CodeDeck); in Dirq davor der Punkt „an CodeDeck“ (orange: nicht gesendet, Klick sendet erneut). Projekt und Referenzen nur mit `--reference-root`, die Kommentare auch ohne CodeDeck, sobald die Datei welche hat. Ohne beides keine Leiste. In jeder App gleich: neben der Referenz steht immer der Pfad, nie ein Symbol allein. | alle |
 
 **Warum diese Bausteine elegant sind:** Es gibt *eine* Stelle für Aktionen (den Rand), *eine* für Orientierung (links)
 und *eine* für Überblick (rechts). Die Werkzeugleiste bleibt, wie sie ist (README: „eine Werkzeugleiste für alle“); mit
-`--annotate` kommt höchstens ein einziger Knopf dazu: die Blase mit der Zahl der Kommentare, ein Klick öffnet den
-Abschnitt „Kommentare“ im Feld links. Alles Weitere erscheint nur dort, wo man hinschaut.
+`--annotate` oder `--reference-root` kommt oben nichts dazu: Kommentare und Referenzen stehen in der Leiste unten.
+Alles Weitere erscheint nur dort, wo man hinschaut.
 
 ## 3. Tasten
 
@@ -64,7 +65,9 @@ intuitiv bewertet wurde. Dazu (2026-11-22): **mit Alt bewegen die Pfeile senkrec
 | Taste | Dirq | Marq | Herkunft |
 |---|---|---|---|
 | **Alt+↓ / Alt+↑** | nächste/vorige Änderung | nächste/vorige Überschrift | innerhalb des Dokuments |
-| **F7 / Umschalt+F7** | nächste/vorige Änderung (zusätzlich) | nächster/voriger Kommentar (auch ohne `--annotate`) | IntelliJ |
+| **F7 / Umschalt+F7** | nächste/vorige Änderung (zusätzlich) | – | IntelliJ |
+| **F8 / Umschalt+F8** | nächster/voriger Kommentar | dasselbe (auch ohne `--annotate`), in allen Apps mit Kommentaren; auch ▲▼ in der Leiste unten | „nächstes Problem“ in VS Code (bis 2026-12-09 F7 in Marq, Shoqe, Hyqe) |
+| **Strg+Umschalt+C** | Referenz für die KI kopieren | dasselbe, in allen Apps | nur mit `--reference-root` |
 | **Alt+→ / Alt+←** | nächste/vorige Datei | zurück/vor (gibt es) | Dirq: quer durch den Patch; Marq: Browser |
 | **← / →** | – | voriges/nächstes Dokument im Ordner | Fotobetrachter |
 | **Alt+Umschalt+← / →**, Maustasten zurück/vor | zurück/vor im Sprungverlauf | – | weil Alt+←/→ in Dirq die Dateien sind |
@@ -127,7 +130,7 @@ weil Kommentare in einer Datei auch für Menschen sein können: `@ai` für die K
 
 Siehe `apps/marq/KOMMENTARE.md` (Typen, Status, Format, Einfügestelle je Blockart, Zusicherungen, sicheres Schreiben).
 Neu aus dem Gesamtbild:
-Eingabekarte, Notizkarte und Randknopf kommen aus dem Rahmen und sind **dieselben** wie in Dirq; F7 springt in Marq zum
+Eingabekarte, Notizkarte und Randknopf kommen aus dem Rahmen und sind **dieselben** wie in Dirq; F8 springt in Marq zum
 nächsten Kommentar; Aufblitzen zeigt nach einem Live-Reload, welche Blöcke die KI gerade geändert hat.
 
 ### Hyqe im Einzelnen

@@ -24,6 +24,7 @@
   --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
   --title-h: 0px; /* column headings, only in the split layout */
+  --pbar-h: 0px; /* the bar at the foot (projectbar.ts sets it while the bar is shown) */
 }
 
 [hidden] { display: none !important; }
@@ -34,13 +35,15 @@ html, body {
   background: var(--sx-bg);
   color: var(--sx-ink);
 }
+/* Room for the bar at the foot: a layout with a fixed height takes --pbar-h off it, as here */
+body { box-sizing: border-box; padding-bottom: var(--pbar-h); }
 
 /* ---------------------------------------------------------------------------
    Empty state / drop target
    --------------------------------------------------------------------------- */
 .empty {
   position: fixed;
-  inset: 56px 16px 16px; /* below the toolbar */
+  inset: 56px 16px calc(16px + var(--pbar-h)); /* below the toolbar, above the bar at the foot */
   display: grid;
   place-items: center;
   border: 2px dashed color-mix(in srgb, var(--sx-ink-2) 45%, transparent);
@@ -444,3 +447,95 @@ dialog.about dd { margin: 0; }
   text-align: center;
 }
 .keys-card p { margin: 12px 0 0; color: var(--sx-ink-2); font-size: 12px; }
+
+/* ---------------------------------------------------------------------------
+   The bar at the foot (projectbar.ts): comments, the project and the references
+   for the AI – what is there only because of how the viewer was opened. Slimmer
+   than the toolbar and faintly in the AI's colour, so it reads as the part that
+   belongs to the work with CodeDeck.
+   --------------------------------------------------------------------------- */
+.pbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  height: 33px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: color-mix(in srgb, var(--sx-ai, var(--sx-accent)) 4%, var(--sx-bg));
+  border-top: 1px solid var(--q-line-soft);
+  font: 12.5px/1 var(--sans);
+  user-select: none;
+}
+@media (max-width: 600px) {
+  .pbar { padding: 0 8px; }
+}
+.pbar .tb-btn { width: 28px; height: 28px; }
+.pbar .tb-btn svg { width: 16px; height: 16px; }
+.pb-group { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pb-left { flex: 1; }
+.pb-right { flex: none; }
+.pb-part { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.pb-part:not([hidden]) + .pb-part:not([hidden])::before,
+.pb-chip:not([hidden]) + .pb-part:not([hidden])::before {
+  content: "";
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 8px;
+  background: var(--sx-line);
+}
+.pb-count {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sx-ink-2);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pb-count:hover { background: var(--q-surface); color: var(--sx-ink); }
+.pb-count svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.pb-count b { color: var(--sx-ink); font-weight: 600; }
+.pb-where { color: var(--sx-ink-2); white-space: nowrap; overflow: hidden; }
+.pb-project { flex: none; color: var(--sx-ink); font-weight: 600; margin-right: 7px; }
+.pb-project:empty { display: none; }
+/* A long path loses its start, not its file name */
+.pb-path { overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; unicode-bidi: plaintext; }
+.pb-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: var(--sx-bg);
+  color: var(--sx-ink-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+.pb-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sx-ok, #3f9b5b); }
+.pb-chip.warn { color: var(--sx-warn); border-color: color-mix(in srgb, var(--sx-warn) 45%, var(--sx-line)); cursor: pointer; }
+.pb-chip.warn i { background: var(--sx-warn); }
+/* "Copy reference with comments": the quote mark, a little smaller, with a bubble at its foot */
+.pb-with { position: relative; display: grid; place-items: center; width: 18px; height: 18px; }
+.pbar .tb-btn .pb-quote { width: 14px; height: 14px; transform: translate(-2px, -2px); }
+.pb-badge { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--sx-ai, var(--sx-accent)) 4%, var(--sx-bg)); }
+.pbar .tb-btn .pb-badge svg { width: 11px; height: 11px; stroke-width: 2; }
+.pbar .tb-btn.done .pb-with { display: none; }
+@media print {
+  .pbar { display: none; }
+  body { padding-bottom: 0; }
+}

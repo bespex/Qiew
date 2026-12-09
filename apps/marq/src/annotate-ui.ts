@@ -10,7 +10,8 @@
  *   cursor at its end (after a click: at its start),
  * - Ctrl+Alt+M: a new comment on the block under the pointer (else the first one in view), also
  *   where there are comments already,
- * - F7 / Shift+F7: the next / previous comment, its card open (also without --annotate).
+ * - F8 / Shift+F8: the next / previous comment, its card open (also without --annotate); the same
+ *   from the bar at the foot (frame projectbar.ts), which counts them and offers writing one.
  *
  * Button and card live outside the page, on a layer of their own: a live reload (the AI changing
  * the file while one types) renders the page anew but keeps what was typed; the card then finds
@@ -23,13 +24,16 @@ import {
   COMMENT_TYPES,
   COMMENT_TYPE_INFO,
   annotatableBlocks,
+  readComments,
   relocateBlock,
+  type Comment,
   type BlockRef,
   type CommentType,
 } from "@qiew/frame/md-annotate/annotate";
 import { commentToChange, inputCard, marginButton, type Caret } from "@qiew/frame/annotate";
 import { colour, editOpenNote, openNotes, resetNotes, setNoteActions, targetOf } from "@qiew/frame/md-annotate/notes";
 import { addComment, changeComment, removeComment, tickComment } from "@qiew/frame/md-annotate/write";
+import { setComments, type Comments } from "@qiew/frame/projectbar";
 
 /** What the page tells about the document shown. */
 export interface Shown {
@@ -306,17 +310,62 @@ function firstInView(): { ref: BlockRef; el: HTMLElement } | null {
   return null;
 }
 
-/** The next (or previous) group of marks after the top of the view. */
-function jump(back: boolean) {
+/** The comments of the text rendered last, for the bar at the foot. */
+let listed: Comment[] = [];
+let listedOf: string | null = null;
+
+function commentsNow(): Comment[] {
+  const doc = shown();
+  if (!doc) return [];
+  if (listedOf !== doc.content) {
+    listed = readComments(doc.content);
+    listedOf = doc.content;
+  }
+  return listed;
+}
+
+/** Ctrl+Alt+M and the bar's button: a new comment on the block pointed at last, else the first in view. */
+function writeHere() {
+  const b = (pointed?.el.isConnected && pointed) || firstInView();
+  if (b) openInput({ block: b.ref, anchor: b.el });
+}
+
+/** What the bar at the foot shows of the comments. */
+const barComments: Comments = {
+  all: () => commentsNow().map((c) => ({ open: !c.status, ai: c.type === "ai", text: c.text, line: c.line + 1 })),
+  jump: (back) => jump(back),
+  get write() {
+    return allowed() === "yes" ? writeHere : null;
+  },
+  inDocument: true,
+};
+
+/** The group of marks jumped to last, and where it stood in the window then. */
+let jumped: HTMLElement | null = null;
+let jumpedAt = 0;
+
+/** The next (or previous) group of marks after the top of the view; the index of its first comment. */
+function jump(back: boolean): number | null {
   const groups = [...article.querySelectorAll<HTMLElement>(".notes")];
-  if (!groups.length) return;
+  if (!groups.length) return null;
   const edge = 56; // below the toolbar
   const at = (g: HTMLElement) => g.getBoundingClientRect().top;
-  const next = back
-    ? [...groups].reverse().find((g) => at(g) < edge - 4) ?? groups[groups.length - 1]
-    : groups.find((g) => at(g) > edge + 4) ?? groups[0];
+  // From the group jumped to last, while it is still where the jump put it: by position alone the
+  // same group would be found again, since it stands below the edge after the jump
+  const was = jumped?.isConnected && Math.abs(at(jumped) - jumpedAt) < 8 ? groups.indexOf(jumped) : -1;
+  const next =
+    was >= 0
+      ? groups[(was + (back ? -1 : 1) + groups.length) % groups.length]
+      : back
+        ? ([...groups].reverse().find((g) => at(g) < edge - 4) ?? groups[groups.length - 1])
+        : (groups.find((g) => at(g) > edge + 4) ?? groups[0]);
   window.scrollTo({ top: window.scrollY + at(next) - edge - 40 });
   openNotes(next);
+  jumped = next;
+  jumpedAt = at(next);
+  const first = (JSON.parse(next.dataset.notes ?? "[]") as { line: number }[])[0];
+  const i = first ? commentsNow().findIndex((c) => c.line === first.line) : -1;
+  return i >= 0 ? i : null;
 }
 
 // ---- Wiring -----------------------------------------------------------------------------------
@@ -327,6 +376,7 @@ export function initAnnotate(doc: HTMLElement, current: () => Shown | null, onWr
   written = onWritten;
   document.body.appendChild(layer);
   layer.prepend(bar);
+  setComments(barComments);
 
   article.addEventListener("mousemove", (e) => {
     if (allowed() !== "yes") return;
@@ -387,13 +437,9 @@ export function initAnnotate(doc: HTMLElement, current: () => Shown | null, onWr
       e.stopPropagation();
       // The key is still going down: take the focus once more after it, so the cursor stays in the field
       setTimeout(() => input?.el.querySelector("textarea")?.focus(), 0);
-    } else if (e.key === "F7" && !e.ctrlKey && !e.altKey) {
-      e.preventDefault();
-      jump(e.shiftKey);
     } else if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "m" && allowed() === "yes") {
       e.preventDefault();
-      const b = (pointed?.el.isConnected && pointed) || firstInView();
-      if (b) openInput({ block: b.ref, anchor: b.el });
+      writeHere();
     }
   });
   window.addEventListener("resize", () => {
