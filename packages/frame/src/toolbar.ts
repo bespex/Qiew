@@ -201,6 +201,9 @@ const RELOAD_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12
  */
 function initReload() {
   if ($("toolbar").hasAttribute("data-no-reload")) return;
+  // Hyqe and Trisq reload the page in their frame themselves (button and keys), which keeps the
+  // window as it is; a second button and a second Ctrl+R handler would do the work twice.
+  if (document.getElementById("reload-btn")) return;
   onKeys({ reload: reloadDocument });
   const left = document.querySelector("#toolbar .tb-left");
   if (!left) return;
