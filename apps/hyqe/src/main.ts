@@ -16,7 +16,6 @@ import { onRevealRequest, revealLaunchLine, revealTextLine } from "@qiew/frame/l
 import { openInitial } from "@qiew/frame/reveal";
 import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
-import { AUTO, applyView, storedView } from "@qiew/frame/views";
 
 setApp("hyqe");
 initToolbar();
@@ -52,23 +51,12 @@ initSearch(source);
 
 // ---- colours -----------------------------------------------------------------------------
 
-/**
- * The toolbar takes the page's background: the kit's light or dark theme, whichever reads on it,
- * with the page's colour as its ground. The source view and a page without a background colour
- * show the theme chosen in the menu.
+/*
+ * The toolbars, the source view and the comment cards follow the colour theme of the menu, as in
+ * every viewer; only the page keeps its own colours (user, 2026-12-10: before, the toolbar took the
+ * page's background, so a theme changed its text but not its ground).
  */
-function setColours(background: string | null) {
-  const root = document.documentElement;
-  const rgb = background?.match(/^rgba?\((\d+), (\d+), (\d+)/)?.slice(1).map(Number);
-  if (!rgb || showSource) {
-    root.style.removeProperty("--sx-bg");
-    applyView(storedView());
-    return;
-  }
-  const dark = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.5;
-  applyView(dark ? AUTO.dark : AUTO.light);
-  root.style.setProperty("--sx-bg", `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
-}
+/** The page's own background, for the frame behind it (a page without one is painted by the frame's). */
 let pageBackground: string | null = null;
 
 // ---- source ------------------------------------------------------------------------------
@@ -115,7 +103,6 @@ function applyMode() {
   sourceBtn.setAttribute("aria-pressed", String(showSource));
   sourceBtn.title = showSource ? "Show page (Ctrl+U)" : "Show source (Ctrl+U)";
   closeSearch();
-  setColours(pageBackground);
   if (showSource) renderSource();
   refreshAnnotate();
 }
@@ -138,7 +125,6 @@ function showMessage(text: string, isError = false) {
   updateToolbar(null, "");
   reloadBtn.hidden = true;
   pageBackground = null;
-  setColours(null);
   resetAnnotate();
   empty.hidden = false;
   empty.textContent = text;
@@ -258,7 +244,6 @@ window.addEventListener("message", (e) => {
     pageBackground = typeof data.background === "string" ? data.background : null;
     // A page without a background of its own is painted by the frame's, so give it the page's canvas.
     page.style.background = pageBackground ?? "#fff";
-    if (!showSource) setColours(pageBackground);
   }
 });
 

@@ -5,7 +5,7 @@
  *
  * - web links and window.open leave for the browser, F5 and Ctrl+F go to the app,
  * - the app asks the page to search itself (window.find),
- * - the page's background colour, for the toolbar,
+ * - the page's background colour, for the frame behind it,
  * - comments (apps/hyqe/KOMMENTARE.md): which element the pointer is on, where the elements with
  *   comments are, keys. The app draws the margin button, the marks and the cards over the frame;
  *   nothing of it is part of the page.

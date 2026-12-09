@@ -56,7 +56,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
   line count and search work there too.
 - **Live reload** – follows the file *and* every file the page loads (CSS, JS, images, also ones that appear
   later); F5 reloads by hand.
-- **Colour of the page** – the toolbar takes the page's background colour, light or dark.
+- **Colour theme** – the toolbars, the source view and the comment cards follow the colour theme chosen in the menu, as in every viewer; the page keeps its own colours.
 - **Search in the page** – Ctrl+F finds text in the rendered page (the engine's own find), in the source with
   highlights and match count.
 - **Comments on the page** – started with `--annotate` (as [CodeDeck](https://bespex.github.io/codedeck/) does),
