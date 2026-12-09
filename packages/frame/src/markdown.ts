@@ -15,7 +15,7 @@
  */
 import MarkdownIt from "markdown-it";
 import DOMPurify from "dompurify";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { assetSrc } from "./reload";
 import { installMath } from "./math";
 
 export type Markdown = InstanceType<typeof MarkdownIt>;
@@ -94,7 +94,7 @@ export function resolveImages(root: HTMLElement, dir: string): Map<HTMLImageElem
     if (ABSOLUTE.test(src)) return;
     const file = joinPath(dir, src);
     images.set(img, { file, src });
-    img.src = convertFileSrc(file);
+    img.src = assetSrc(file);
   });
   // A candidate is "<url> [descriptor]", several are separated by commas.
   root.querySelectorAll<HTMLSourceElement>("source[srcset]").forEach((source) => {
@@ -103,7 +103,7 @@ export function resolveImages(root: HTMLElement, dir: string): Map<HTMLImageElem
       .split(",")
       .map((candidate) => {
         const [url, ...descriptor] = candidate.trim().split(/\s+/);
-        const resolved = ABSOLUTE.test(url) ? url : convertFileSrc(joinPath(dir, url));
+        const resolved = ABSOLUTE.test(url) ? url : assetSrc(joinPath(dir, url));
         return [resolved, ...descriptor].join(" ");
       })
       .join(", ");

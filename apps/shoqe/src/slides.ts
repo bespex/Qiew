@@ -4,7 +4,8 @@
  * Markdown pipeline. Every slide is in the page; the stage shows one (stage.ts). How slides look
  * comes from styles.css: Shoqe's look over the roles of a kit theme (look.ts puts it on the deck).
  */
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { invoke } from "@tauri-apps/api/core";
+import { assetSrc } from "@qiew/frame/reload";
 import { ABSOLUTE, type Markdown, joinPath, sanitize } from "@qiew/frame/markdown";
 import { isDark } from "./color";
 import { type Deck, type Picture, type Slide, type Token, takeImages } from "./deck";
@@ -121,7 +122,7 @@ export async function resolveImages(root: HTMLElement, dir: string): Promise<voi
     const src = img.getAttribute("src")!;
     const real = url.get(joinPath(dir, src));
     if (real) {
-      img.src = convertFileSrc(real);
+      img.src = assetSrc(real);
       continue;
     }
     const missing = document.createElement("span");
@@ -133,7 +134,7 @@ export async function resolveImages(root: HTMLElement, dir: string): Promise<voi
     source.srcset = candidates[i]
       .map(([u, ...descriptor]) => {
         const real = ABSOLUTE.test(u) ? u : url.get(joinPath(dir, u));
-        return real ? [ABSOLUTE.test(u) ? u : convertFileSrc(real), ...descriptor].join(" ") : null;
+        return real ? [ABSOLUTE.test(u) ? u : assetSrc(real), ...descriptor].join(" ") : null;
       })
       .filter(Boolean)
       .join(", ");

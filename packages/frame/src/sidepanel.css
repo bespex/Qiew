@@ -7,7 +7,8 @@ body.side-open.side-pinned .toolbar { margin-right: calc(-1 * var(--side-w)); }
 .sidepanel {
   display: none;
   position: fixed;
-  z-index: 11;
+  /* Below the toolbar (10): its menu opens over the panel, it can only rise as high as the toolbar */
+  z-index: 9;
   top: calc(var(--title-h, 0px) + 40px); /* below the toolbar */
   bottom: 0;
   right: 0;

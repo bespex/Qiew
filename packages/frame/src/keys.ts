@@ -31,6 +31,8 @@ export const KEYS = {
   close: "Escape",
   submit: "Ctrl+Enter",
   search: "Ctrl+F",
+  // Not F5 as in a browser: F5 is the presenter's key for full screen (Shoqe)
+  reload: "Ctrl+R",
   help: "?",
 } as const;
 export type KeyId = keyof typeof KEYS;
@@ -140,7 +142,8 @@ export function toggleHelp() {
  * reached without knowing `?`.
  */
 export function setKeyHelp(list: [KeyId, string][]) {
-  entries = [...list, ["close", "Close the window (when nothing else is open)"], ["help", "Show or hide this list"]];
+  const reload: [KeyId, string][] = document.getElementById("toolbar")?.hasAttribute("data-no-reload") ? [] : [["reload", "Reload the file and what it shows from disk"]];
+  entries = [...list, ...reload, ["close", "Close the window (when nothing else is open)"], ["help", "Show or hide this list"]];
   document.addEventListener("keydown", (e) => {
     if (card && e.key === "Escape") {
       e.preventDefault();

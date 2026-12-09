@@ -5,6 +5,7 @@
  * target flash up during startup.
  */
 import { invoke } from "@tauri-apps/api/core";
+import { restoreAfterReload } from "./reload";
 
 let revealed = false;
 
@@ -24,6 +25,7 @@ export async function openInitial(empty: HTMLElement, open: (path: string) => Pr
   if (path) {
     empty.hidden = true;
     await open(path);
+    await restoreAfterReload();
   }
   reveal();
 }

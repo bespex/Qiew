@@ -4,6 +4,8 @@ import { initEscapeClose } from "./close";
 import { showAbout } from "./about";
 import { appId } from "./app";
 import { initExport } from "./export";
+import { onKeys, withKey } from "./keys";
+import { reloadDocument } from "./reload";
 import { AUTO } from "@bespex/themes";
 import { VIEWS, applyView, onSystemThemeChange, saveView, storedView } from "./views";
 
@@ -187,8 +189,40 @@ async function refreshReference() {
   btn.title = reference ? `Copy Reference for the AI: ${reference.split("\n")[0]}${reference.includes("\n") ? " …" : ""}` : "";
 }
 
+/** Lucide `rotate-cw`, drawn like the other toolbar icons. */
+const RELOAD_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>`;
+
+/**
+ * "Reload" at the left edge, as in a browser: beside "Back" where an app has one, else first. The
+ * left group is about the file shown (back, the files beside it); there it is found, and the full
+ * right group gets no fuller (user, 2026-12-09: not hidden in the menu). An app whose document a
+ * reload cannot bring up to date says so with `data-no-reload` on the toolbar (Dirq: a piped diff
+ * stays the same, the patch file itself is followed live, and a comment being written would be lost).
+ */
+function initReload() {
+  if ($("toolbar").hasAttribute("data-no-reload")) return;
+  onKeys({ reload: reloadDocument });
+  const left = document.querySelector("#toolbar .tb-left");
+  if (!left) return;
+  const btn = el("button", "tb-btn");
+  btn.id = "reload-btn";
+  btn.title = withKey("Reload", "reload");
+  btn.ariaLabel = "Reload";
+  btn.innerHTML = RELOAD_ICON;
+  btn.addEventListener("click", reloadDocument);
+  const back = document.getElementById("back-btn");
+  if (back && left.contains(back)) {
+    back.after(btn);
+  } else {
+    const part = el("div", "tb-part");
+    part.append(btn);
+    left.prepend(part);
+  }
+}
+
 export function initToolbar() {
   initEscapeClose();
+  initReload();
   initReference();
   initCopy();
   initExport();

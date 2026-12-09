@@ -63,11 +63,15 @@ impl Viewer {
 
     /// The file to show at startup: one handed over by the OS (macOS), else
     /// the one named on the command line (double-click on Linux/Windows).
+    /// The file the frontend opens when it starts: one handed over by the OS, else the one shown
+    /// (the page was reloaded with "Reload": it comes back with the file it showed, which `--reuse`
+    /// may have changed since), else the one named at launch.
     pub fn initial_file(&self) -> Option<String> {
         self.pending
             .lock()
             .unwrap()
             .take()
+            .or_else(|| self.current().map(|p| p.display().to_string()))
             .or_else(|| crate::launch::get().file.clone())
     }
 

@@ -72,6 +72,7 @@ intuitiv bewertet wurde. Dazu (2026-11-22): **mit Alt bewegen die Pfeile senkrec
 | **Strg+Alt+M** | Kommentar an der Stelle unter dem Zeiger, sonst an der zuletzt angesprungenen | dasselbe, immer ein neuer (anders als „+“, das einen vorhandenen ändert) | „Kommentar einfügen“ in Word und Docs |
 | **Strg+Enter / Esc** | senden / abbrechen | speichern / abbrechen | Strg+Enter heißt in Xaq und Jayq schon „ausführen“ |
 | **Strg+F, F3** | Suche | Suche | gibt es |
+| **Strg+R** | – (folgt der Patch-Datei ohnehin; ein Diff aus der Pipe bliebe derselbe) | neu laden: Datei und was sie zeigt (Bilder), Platz bleibt | Browser (nicht F5: das ist in Shoqe das Vollbild); Knopf ↻ links neben „Zurück“, in allen Apps außer Dirq |
 | **?** | Hilfe | Hilfe | |
 
 **Ausnahme in Shoqe:** B und `.` schalten das Bild schwarz, Ziffern mit Enter springen zu einer Folie. Presenter senden
