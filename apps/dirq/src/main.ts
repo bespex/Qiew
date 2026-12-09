@@ -17,7 +17,7 @@ import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { JumpHistory } from "@qiew/frame/jumps";
 import { onKeys, setKeyHelp, toggleHelp, withKey } from "@qiew/frame/keys";
 import { highlightLines, languageOf, markRanges } from "@qiew/frame/highlight";
-import { initToolbar, updateToolbar } from "@qiew/frame/toolbar";
+import { initToolbar, setReferenceSource, updateToolbar } from "@qiew/frame/toolbar";
 import { keepOpenOnEscape } from "@qiew/frame/close";
 import { type DiffLine, type FileDiff, type Hunk, type Patch, type Span, describeInfo, inlineDiff, parsePatch } from "./diff";
 import { CHIPS, type Chip, type FileFilter, type Sort, visibleFiles } from "./filter";
@@ -42,6 +42,8 @@ interface Doc {
   connected?: boolean;
   /** --repo for this document: more lines around a change can come from the repository. */
   repo?: boolean;
+  /** --reference-root: what the patch's paths go behind in "Copy reference" ("" for the root), else null. */
+  reference_base?: string | null;
 }
 
 const DROP_HERE = "Drop Diff or Patch File Here";
@@ -95,6 +97,14 @@ const filter: FileFilter & { chips: Set<Chip> } = {
 
 let current: Doc | null = null;
 let patch: Patch | null = null;
+
+// "Copy reference" names the files shown, not the patch: the one file, or all of them, one per line
+setReferenceSource(async () => {
+  const base = current?.reference_base;
+  if (base == null || !patch?.files.length) return null;
+  const files = focus ? [focus] : patch.files.map(key);
+  return files.map((f) => (base ? `${base}/${f}` : f)).join("\n");
+});
 const collapsed = new Set<string>(); // by file key
 let seen = ""; // the document (docKey) the collapsed set and the marks belong to
 let docId: string | null = null; // what the call that opened it named it (--id)

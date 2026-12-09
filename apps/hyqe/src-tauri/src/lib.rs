@@ -70,6 +70,7 @@ fn open_file(
     app: AppHandle,
     window: WebviewWindow,
     preview: State<'_, Preview>,
+    viewer: State<'_, Viewer>,
 ) -> Result<Document, String> {
     let path: PathBuf = fs::canonicalize(&path).map_err(|e| format!("{path}: {e}"))?;
     let content = fs::read(&path)
@@ -78,6 +79,7 @@ fn open_file(
 
     preview.open(protocol::root_of(&path), &path);
     preview.watch.start(&app, &path);
+    viewer.set_current(&path);
 
     if let Some(name) = path.file_name() {
         let _ = window.set_title(&format!("{} – Hyqe", name.to_string_lossy()));
@@ -126,7 +128,7 @@ pub fn run() {
             qiew_frame::about::open_about_link,
             qiew_frame::export::export_info,
             qiew_frame::export::export_file,
-            qiew_frame::launch::take_line,
+            qiew_frame::launch::take_line, qiew_frame::launch::ai_reference,
             annotate::page_comments,
             annotate::comment_add,
             annotate::comment_edit,

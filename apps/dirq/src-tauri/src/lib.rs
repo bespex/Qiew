@@ -73,6 +73,9 @@ struct Opened {
     connected: bool,
     /// `--repo`: there is a repository to read from.
     repo: bool,
+    /// What the patch's paths are put behind for "Copy reference" (`--reference-root`): the
+    /// repository's place in the root, `""` for the root itself; None: no reference.
+    reference_base: Option<String>,
 }
 
 /// The repository the call that named `path` allows reading from, if it is a directory.
@@ -102,6 +105,11 @@ fn open_file(
         annotate: given.annotate,
         connected: given.annotate && given.codedeck_socket.is_some(),
         repo: given.repo.is_some_and(|r| Path::new(&r).is_dir()),
+        // Without --repo the patch's paths are taken as relative to the root
+        reference_base: match repo_of(&path.to_string_lossy()) {
+            Some(repo) => qiew_frame::launch::reference_base(&repo),
+            None => qiew_frame::launch::has_reference_root().then(String::new),
+        },
     })
 }
 
@@ -180,7 +188,7 @@ pub fn run() {
             qiew_frame::about::open_about_link,
             qiew_frame::export::export_info,
             qiew_frame::export::export_file,
-            qiew_frame::launch::take_line,
+            qiew_frame::launch::take_line, qiew_frame::launch::ai_reference,
             qiew_frame::launch::doc_id,
             qiew_frame::launch::doc_focus
         ])

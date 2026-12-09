@@ -66,7 +66,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **Large files** – only the rows in view are drawn, also while wrapping.
 - **Export** – the table as shown (filtered, sorted) as CSV, never over the file shown.
 
-Like every Qiew viewer: read-only, one file at a time, Esc closes the window, live reload, copy, About box, the eleven colour themes of the be spex kit, and the
+Like every Qiew viewer: read-only, one file at a time, Esc closes the window, live reload, copy, About box, the eight colour themes of the be spex kit, and the
 question whether it should become the default viewer.
 
 ## Usage

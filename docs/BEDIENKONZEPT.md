@@ -22,6 +22,11 @@ Freigaben in `docs/ANNOTATE.md`.
    Eine Freigabe gilt **je Aufruf und je Dokument**, nicht je Programm: Wechselt `--reuse` das Dokument, gilt, was der
    neue Aufruf mitbringt. Ausnahme Marq: `--annotate` gilt auch für die
    Markdown-Dateien im selben Ordner, weil man durch sie blättert. Es gibt keine Einstellung im Programm, die eine Freigabe dauerhaft erteilt.
+
+   Keine Freigabe, nur eine Angabe: **`--reference-root <projekt>`** (CodeDeck, 2026-12-09) zeigt in der Werkzeugleiste
+   „Referenz kopieren“ (Anführungszeichen in der KI-Farbe, wie in CodeDeck, links neben „Kopieren“). Kopiert wird der
+   Pfad der gezeigten Datei relativ zum Projekt; in Dirq die gezeigte Datei des Patches, sonst alle, eine je Zeile.
+   Nur für Dateien im Projekt; die Angabe gilt für das Fenster (auch nach einem Link) bis zum nächsten `--reuse`-Aufruf.
 3. **Zustand wohnt am Ort, nicht im Dialog.** Ein Kommentar, eine Änderung, ein „neu“ ist dort zu sehen, wo es sich
    befindet (Randstreifen, Blase, Aufblitzen), nicht in einem Fenster, das man öffnen muss.
 4. **Ein Vokabular der Gesten.** Dieselbe Geste heißt in jeder App dasselbe (Abschnitt 3).

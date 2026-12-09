@@ -98,8 +98,9 @@ Markdown file it is given, Marp presentations included.
 - **Marp's format** – where Marp has a way to write something, Shoqe uses it with the same meaning. Its own
   additions (columns, chapter slides) are classes and comments that Marp passes over.
 - **Designed from a colour theme** – an accent line, header and footer as a slightly darker band, a tinted
-  title slide, numbered chapter slides. The colours come from one of the eleven colour themes of the be spex kit:
-  the one the presentation names (`theme: fjord`), else the viewer's, so a talk can look the same everywhere.
+  title slide, numbered chapter slides. The colours come from one of the eight colour themes of the be spex kit:
+  the one the presentation names by the name the menu shows, in English or German (`theme: amber`, `theme: Bernstein`;
+  the kit's id such as `elegance` works too), else the viewer's, so a talk can look the same everywhere.
   Colorful shows its four colours in turn instead of one accent. `line` uses hairlines instead of bands
   (`theme: fjord line`), `plain` no decoration. Colours a presentation sets win; without a text colour Shoqe
   picks a readable one.
@@ -126,7 +127,7 @@ Markdown file it is given, Marp presentations included.
   block and changes nothing else; the slides stay as they were. Marks in the margin show the comments, F7 goes to the
   next one across the slides, a click ticks, changes or removes it.
 
-Like every Qiew viewer: read-only, one file at a time, copy the source, the eleven colour themes of the be spex kit, About box, and the
+Like every Qiew viewer: read-only, one file at a time, copy the source, the eight colour themes of the be spex kit, About box, and the
 question whether it should become the default viewer for `.shoqe.md`.
 
 ## Usage

@@ -146,6 +146,8 @@ body.dragging #doc { opacity: .35; }
 /* Copy button swaps to a check mark for a moment after copying. */
 .tb-btn .icon-done { display: none; }
 .tb-btn.done { color: var(--sx-accent-ink); }
+/* Hands something to an AI (CodeDeck's "Copy reference"): the icon in the assistant's colour */
+.tb-btn.tb-ai { color: var(--sx-ai); }
 .tb-btn.done .icon-copy { display: none; }
 .tb-btn.done .icon-done { display: block; }
 

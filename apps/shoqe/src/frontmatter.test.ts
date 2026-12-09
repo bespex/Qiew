@@ -34,6 +34,11 @@ describe("front matter", () => {
     expect(parseTheme("fjord line")).toEqual({ form: "shoqe-line", colors: "fjord" });
     expect(parseTheme("plain Colorful")).toEqual({ form: "plain", colors: "colorful" });
     expect(parseTheme("shoqe-line")).toEqual({ form: "shoqe-line", colors: null });
+    // By the name the menu shows, English or German, as well as by the id
+    expect(parseTheme("amber line")).toEqual({ form: "shoqe-line", colors: "elegance" });
+    expect(parseTheme("Bernstein")).toEqual({ form: "shoqe", colors: "elegance" });
+    expect(parseTheme("kirschblüte plain")).toEqual({ form: "plain", colors: "colorful" });
+    expect(parseTheme("Volcano")).toEqual({ form: "shoqe", colors: "graphite" });
     // Marp's own themes and "auto" are no kit theme for slides: the viewer's theme stays
     expect(parseTheme("gaia")).toEqual({ form: "shoqe", colors: null });
     expect(parseTheme("auto")).toEqual({ form: "shoqe", colors: null });
@@ -43,10 +48,13 @@ describe("front matter", () => {
     expect(themeValue("shoqe", "fjord")).toBe("fjord");
     expect(themeValue("shoqe-line", "fjord")).toBe("fjord line");
     expect(themeValue("plain", "moon")).toBe("moon plain");
+    // By the name the menu shows, not the id
+    expect(themeValue("shoqe", "elegance")).toBe("amber");
+    expect(themeValue("shoqe-line", "paper")).toBe("dune line");
     expect(themeValue("shoqe-line", null)).toBe("shoqe-line");
     expect(themeValue("plain", null)).toBe("plain");
     expect(themeValue("shoqe", null)).toBeNull();
-    for (const v of ["fjord", "fjord line", "moon plain", "shoqe-line", "plain"]) {
+    for (const v of ["fjord", "fjord line", "moon plain", "amber line", "dune", "shoqe-line", "plain"]) {
       const { form, colors } = parseTheme(v);
       expect(themeValue(form, colors)).toBe(v);
     }

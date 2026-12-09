@@ -3,7 +3,7 @@
 //! viewer knowing about it.
 //!
 //! ```text
-//! <app> [<file> | -] [--line <n>] [--anchor <id>] [--geometry <W>x<H>+<X>+<Y>] [--reuse] [--annotate] [--id <text>] [--repo <path>] [--file <part>]
+//! <app> [<file> | -] [--line <n>] [--anchor <id>] [--geometry <W>x<H>+<X>+<Y>] [--reuse] [--annotate] [--id <text>] [--repo <path>] [--file <part>] [--reference-root <dir>]
 //! ```
 //!
 //! - `-` reads the document from standard input (`git diff | dirq -`). It is
@@ -28,6 +28,10 @@
 //!   (Dirq: more context around a change). Per call and file, like `--annotate`.
 //! - `--file <part>` names the part of the document to show (Dirq: one file of a patch, shown
 //!   alone). Per call, like `--id`; a call without it shows the whole document.
+//! - `--reference-root <dir>` offers "Copy reference" in the toolbar: the path of the file shown,
+//!   relative to `dir` (the project of the program that started the viewer, CodeDeck), to paste into
+//!   the chat of an AI session. Only for files in `dir`; it allows nothing. Per window, not per file:
+//!   a file opened by a link keeps it, each `--reuse` call replaces it (without it: no button).
 //! - `CODEDECK_SOCKET` in the environment of the call names where comments are
 //!   sent. It allows nothing by itself; it travels with `--reuse` like the
 //!   options, since the running window may have been started by another program.
@@ -54,7 +58,7 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 use crate::AppInfo;
 
 /// Options that are followed by a value (which is therefore not the file).
-const WITH_VALUE: &[&str] = &["--line", "--anchor", "--geometry", "--export-html", "--id", "--repo", "--file"];
+const WITH_VALUE: &[&str] = &["--line", "--anchor", "--geometry", "--export-html", "--id", "--repo", "--file", "--reference-root"];
 
 /// Where a window is to be: content size and position in physical pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -105,6 +109,8 @@ pub struct Launch {
     pub repo: Option<String>,
     /// The part of the document to show (`--file`).
     pub focus: Option<String>,
+    /// What references are relative to (`--reference-root`).
+    pub reference_root: Option<String>,
 }
 
 impl Launch {
@@ -121,6 +127,7 @@ impl Launch {
                 "--id" => launch.id = args.next().filter(|v| !v.is_empty()),
                 "--repo" => launch.repo = args.next().filter(|v| !v.is_empty()),
                 "--file" => launch.focus = args.next().filter(|v| !v.is_empty()),
+                "--reference-root" => launch.reference_root = args.next().filter(|v| !v.is_empty()),
                 "-" if launch.file.is_none() => launch.file = Some(arg),
                 flag if WITH_VALUE.contains(&flag) => drop(args.next()),
                 flag if flag.starts_with('-') => {}
@@ -141,6 +148,8 @@ static ANCHOR: Mutex<Option<String>> = Mutex::new(None);
 static DOC_ID: Mutex<Option<String>> = Mutex::new(None);
 /// The part of it that call asked to show (`--file`).
 static DOC_FOCUS: Mutex<Option<String>> = Mutex::new(None);
+/// What "Copy reference" makes paths relative to (`--reference-root` of the last call).
+static REFERENCE_ROOT: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// The file standard input was written to, to be removed on exit.
 static STDIN_FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// What the call that named a file allowed for it, by this call or a later one (`--reuse`).
@@ -241,6 +250,9 @@ struct Handover {
     /// Missing from older viewers: the whole document.
     #[serde(default)]
     focus: Option<String>,
+    /// Missing from older viewers: no "Copy reference".
+    #[serde(default)]
+    reference_root: Option<String>,
 }
 
 /// The app's own directory for what lives only while it runs.
@@ -313,6 +325,11 @@ pub(crate) fn init(info: &AppInfo) -> bool {
     {
         launch.repo = Some(absolute.to_string_lossy().into_owned());
     }
+    if let Some(root) = launch.reference_root.as_deref()
+        && let Ok(absolute) = std::path::absolute(root)
+    {
+        launch.reference_root = Some(absolute.to_string_lossy().into_owned());
+    }
     // Only with --annotate may an app comment; standard input only where the comments are never
     // written into the file (annotate_stdin).
     let annotate = launch.annotate && (from_stdin.is_none() || ANNOTATE_STDIN.load(Ordering::Relaxed));
@@ -333,6 +350,7 @@ pub(crate) fn init(info: &AppInfo) -> bool {
             codedeck_socket: codedeck_socket.clone(),
             repo: launch.repo.clone(),
             focus: launch.focus.clone(),
+            reference_root: launch.reference_root.clone(),
         };
         if let Ok(message) = serde_json::to_string(&handover)
             && writeln!(running, "{message}").is_ok()
@@ -348,6 +366,7 @@ pub(crate) fn init(info: &AppInfo) -> bool {
     *STDIN_FILE.lock().unwrap() = from_stdin;
     *DOC_ID.lock().unwrap() = launch.id.clone();
     *DOC_FOCUS.lock().unwrap() = launch.focus.clone();
+    *REFERENCE_ROOT.lock().unwrap() = launch.reference_root.as_deref().map(PathBuf::from);
     *LINE.lock().unwrap() = launch.line;
     *ANCHOR.lock().unwrap() = launch.anchor.clone();
     let _ = LAUNCH.set(launch);
@@ -381,6 +400,7 @@ pub(crate) fn listen(app: &AppHandle, info: &AppInfo) {
             *ANCHOR.lock().unwrap() = handover.anchor.clone();
             *DOC_ID.lock().unwrap() = handover.id.clone();
             *DOC_FOCUS.lock().unwrap() = handover.focus.clone();
+            *REFERENCE_ROOT.lock().unwrap() = handover.reference_root.as_deref().map(PathBuf::from);
             // The grants of the call that sent it, not those of the call that started this window
             if let Some(file) = handover.file.as_deref() {
                 *ANNOTATE_DIR.lock().unwrap() = annotate_dir(Path::new(file), handover.annotate);
@@ -440,6 +460,35 @@ pub fn doc_focus() -> Option<String> {
     DOC_FOCUS.lock().unwrap().clone()
 }
 
+/// `file` as a reference for the chat of an AI session: its path relative to `root`, with `/`
+/// between the parts (as CodeDeck copies it), or None if it does not lie in `root`.
+pub fn reference_in(root: &Path, file: &Path) -> Option<String> {
+    let relative = real(file).strip_prefix(real(root)).ok()?.to_path_buf();
+    let parts: Vec<String> = relative.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+    (!parts.is_empty()).then(|| parts.join("/"))
+}
+
+/// The reference of the file shown, if the last call named a root it lies in (`--reference-root`);
+/// the toolbar shows "Copy reference" only then.
+#[tauri::command]
+pub fn ai_reference(viewer: tauri::State<crate::Viewer>) -> Option<String> {
+    let root = REFERENCE_ROOT.lock().unwrap().clone()?;
+    reference_in(&root, &viewer.current()?)
+}
+
+/// For an app that names other files than the one it shows (Dirq: the files of a patch, relative to
+/// `dir`, its repository): where `dir` lies in the root as a reference, `""` for the root itself, None
+/// without a root (`--reference-root`) or outside it.
+pub fn reference_base(dir: &Path) -> Option<String> {
+    let root = REFERENCE_ROOT.lock().unwrap().clone()?;
+    if real(dir) == real(&root) { Some(String::new()) } else { reference_in(&root, dir) }
+}
+
+/// Whether the last call named a root for references (`--reference-root`).
+pub fn has_reference_root() -> bool {
+    REFERENCE_ROOT.lock().unwrap().is_some()
+}
+
 /// The line to show in the file just opened, once.
 #[tauri::command]
 pub fn take_line() -> Option<u32> {
@@ -458,6 +507,25 @@ mod tests {
 
     fn launch(args: &[&str]) -> Launch {
         Launch::parse(args.iter().map(|a| (*a).to_owned()))
+    }
+
+    #[test]
+    fn the_reference_root_is_not_the_file() {
+        let l = launch(&["notes.md", "--reuse", "--reference-root", "/work/app"]);
+        assert_eq!(l.file.as_deref(), Some("notes.md"));
+        assert_eq!(l.reference_root.as_deref(), Some("/work/app"));
+    }
+
+    #[test]
+    fn references_files_inside_the_root_only() {
+        let root = std::env::temp_dir().join(format!("qiew-ref-{}", std::process::id()));
+        fs::create_dir_all(root.join("docs")).unwrap();
+        fs::write(root.join("docs/a.md"), "").unwrap();
+        assert_eq!(reference_in(&root, &root.join("docs/a.md")).as_deref(), Some("docs/a.md"));
+        assert_eq!(reference_in(&root.join("docs"), &root.join("docs/a.md")).as_deref(), Some("a.md"));
+        assert_eq!(reference_in(&root.join("docs"), &std::env::temp_dir()), None);
+        assert_eq!(reference_in(&root, &root), None);
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
@@ -556,7 +624,7 @@ mod tests {
         assert_eq!(old.id, None, "an older viewer names no document");
         let new: Handover = serde_json::from_str(r#"{"file":"a.patch","line":null,"geometry":null,"id":"round 7"}"#).unwrap();
         assert_eq!(new.id.as_deref(), Some("round 7"));
-        assert_eq!((old.codedeck_socket, old.repo, old.focus, old.anchor), (None, None, None, None));
+        assert_eq!((old.codedeck_socket, old.repo, old.focus, old.anchor, old.reference_root), (None, None, None, None, None));
         let full = Handover {
             file: Some("/run/dirq/stdin-1.patch".into()),
             line: None,
@@ -567,6 +635,7 @@ mod tests {
             codedeck_socket: Some("/run/codedeck/1.sock".into()),
             repo: Some("/work".into()),
             focus: Some("src/a.rs".into()),
+            reference_root: Some("/work".into()),
         };
         let back: Handover = serde_json::from_str(&serde_json::to_string(&full).unwrap()).unwrap();
         assert_eq!((back.annotate, back.codedeck_socket.as_deref(), back.repo.as_deref()), (true, Some("/run/codedeck/1.sock"), Some("/work")));

@@ -63,7 +63,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **Errors where they are** – a diagram with a syntax error shows Mermaid's message on its card and, while you
   are editing, the last version that worked; the other diagrams are not affected.
 - **Live reload** – follows the file; zoom and position of every card stay.
-- **Colour themes** – the eleven colour themes of the be spex kit; the diagrams follow whether the theme is light or dark.
+- **Colour themes** – the eight colour themes of the be spex kit; the diagrams follow whether the theme is light or dark.
 - **Export** – every card saves its diagram as SVG.
 
 Like every Qiew viewer: read-only, one file at a time, Esc closes the window, copy, About box, and the question whether it should become

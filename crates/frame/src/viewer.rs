@@ -50,6 +50,12 @@ impl Viewer {
             .ok();
     }
 
+    /// Names the file shown, for an app that watches with its own watcher (Hyqe, Trisq: a page and
+    /// what it loads); `watch` does it by itself. "Copy reference" names this file.
+    pub fn set_current(&self, path: &Path) {
+        *self.current.lock().unwrap() = Some(path.to_path_buf());
+    }
+
     /// The file being shown, once one has been opened.
     pub fn current(&self) -> Option<PathBuf> {
         self.current.lock().unwrap().clone()

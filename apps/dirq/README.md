@@ -88,7 +88,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **More lines around a change** – only with `--repo`: between the hunks "20 more", "All" and "Whole file", the
   lines read from the repository, with the right numbers on both sides and in colour.
 
-Like every Qiew viewer: read-only (comments are messages to another program, not changes to the file), one file at a time, Esc closes the window, live reload, copy, About box, the eleven colour themes of the be spex kit, and the
+Like every Qiew viewer: read-only (comments are messages to another program, not changes to the file), one file at a time, Esc closes the window, live reload, copy, About box, the eight colour themes of the be spex kit, and the
 question whether it should become the default viewer.
 
 ## Usage
@@ -98,7 +98,8 @@ question whether it should become the default viewer.
 - **Keys:** Alt+↓ / Alt+↑ (or F7 / Shift+F7) next / previous change, Alt+→ / Alt+← next / previous file, Ctrl+F search, Esc closes.
 - **Options:** `--file <path>` shows one file alone (above); `--annotate` lets the user comment on lines (below); `--repo <path>` lets Dirq read that Git
   repository, read-only, for more lines around a change and for files its `.gitattributes` mark as generated
-  (`linguist-generated`). `--id <text>` names the document. Put options after the file or `-`.
+  (`linguist-generated`). `--id <text>` names the document. `--reference-root <dir>` (CodeDeck) offers "Copy reference" for the
+  AI: the file shown, or all files of the patch, relative to `dir`. Put options after the file or `-`.
 
 ## Comments for the assistant (`--annotate`)
 

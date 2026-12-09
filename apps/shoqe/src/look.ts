@@ -9,6 +9,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { swatch } from "@qiew/frame/toolbar";
 import { effectiveView, viewIsDark } from "@qiew/frame/views";
+import { THEMES as KIT } from "@bespex/themes";
 import { type Meta, type Theme, SLIDE_THEMES, isDarkTheme, themeValue } from "./frontmatter";
 
 /** What the viewer chose for a file; a missing part is as in the file. */
@@ -65,7 +66,8 @@ const FORMS: { id: Theme; label: string }[] = [
   { id: "shoqe-line", label: "Line" },
   { id: "plain", label: "Plain" },
 ];
-const NAMES = new Map(SLIDE_THEMES.map((id) => [id, id[0].toUpperCase() + id.slice(1)]));
+/** The names the kit gives its themes (Dune, Cliff, …), not their ids; the slides' menu is English. */
+const NAMES = new Map(KIT.map((t) => [t.id, t.name.en]));
 
 const ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12" rx="1.5" /><path d="M3.5 8.5h17M9 20.5h6M12 17v3.5" /></svg>`;
 

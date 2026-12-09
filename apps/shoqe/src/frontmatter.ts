@@ -20,12 +20,21 @@ export type Theme = "shoqe" | "shoqe-line" | "plain";
 /** The colour themes of the be spex kit a presentation can name for its slides. */
 export const SLIDE_THEMES: readonly string[] = KIT.map((t) => t.id);
 
+/**
+ * The words that name a kit theme in `theme:`: its id and its English and German names, any case
+ * (`elegance`, `amber`, `Bernstein`), so a presentation can use the name the menu shows.
+ */
+const THEME_WORDS = new Map<string, string>(KIT.flatMap((t) => [t.id, t.name.en, t.name.de].map((w) => [w.toLowerCase(), t.id] as [string, string])));
+
+/** The word Shoqe writes for a kit theme: its English name in lower case (`amber`), as the menu says. */
+const themeWord = (id: string) => KIT.find((t) => t.id === id)?.name.en.toLowerCase() ?? id;
+
 /** Whether a kit theme is a dark one. */
 export const isDarkTheme = (id: string) => KIT.find((t) => t.id === id)?.scheme === "dark";
 
 /**
  * Reads `theme:`: a kit theme for the colours and a form, in one line and any order
- * (`fjord`, `fjord line`, `plain`, `shoqe-line`). Words Shoqe does not know are passed over, like
+ * (`fjord`, `amber line`, `plain`, `shoqe-line`); a kit theme by its id or its name. Words Shoqe does not know are passed over, like
  * Marp's own themes: without a kit theme the slides follow the viewer's theme.
  */
 export function parseTheme(value: string): { form: Theme; colors: string | null } {
@@ -35,14 +44,17 @@ export function parseTheme(value: string): { form: Theme; colors: string | null 
     if (word === "line" || word === "shoqe-line") form = "shoqe-line";
     else if (word === "plain") form = "plain";
     else if (word === "shoqe") form = "shoqe";
-    else if (SLIDE_THEMES.includes(word)) colors = word;
+    else if (THEME_WORDS.has(word)) colors = THEME_WORDS.get(word)!;
   }
   return { form, colors };
 }
 
 /** The value of `theme:` for a form and colours, as Shoqe writes it; null when both are the default. */
 export function themeValue(form: Theme, colors: string | null): string | null {
-  if (colors) return form === "shoqe" ? colors : `${colors} ${form === "plain" ? "plain" : "line"}`;
+  if (colors) {
+    const word = themeWord(colors);
+    return form === "shoqe" ? word : `${word} ${form === "plain" ? "plain" : "line"}`;
+  }
   return form === "shoqe" ? null : form;
 }
 

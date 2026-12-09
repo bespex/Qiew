@@ -65,6 +65,7 @@ fn open_file(
     app: AppHandle,
     window: WebviewWindow,
     preview: State<'_, Preview>,
+    viewer: State<'_, Viewer>,
 ) -> Result<Document, String> {
     let path: PathBuf = fs::canonicalize(&path).map_err(|e| format!("{path}: {e}"))?;
     let content = fs::read(&path)
@@ -73,6 +74,7 @@ fn open_file(
 
     preview.open(path.clone(), protocol::root_of(&path));
     preview.watch.start(&app, &path);
+    viewer.set_current(&path);
 
     if let Some(name) = path.file_name() {
         let _ = window.set_title(&format!("{} – Trisq", name.to_string_lossy()));
@@ -118,7 +120,7 @@ pub fn run() {
         .manage(Preview::default())
         .manage(export::exporter())
         .register_uri_scheme_protocol("trisq", |ctx, request| protocol::handle(ctx.app_handle(), &request))
-        .invoke_handler(tauri::generate_handler![open_file, initial_file, show_window, fit_width, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line])
+        .invoke_handler(tauri::generate_handler![open_file, initial_file, show_window, fit_width, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference])
         .setup(|app| {
             if let Some(code) = export::from_command_line(app.handle()) {
                 std::process::exit(code);

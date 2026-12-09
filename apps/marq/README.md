@@ -79,7 +79,7 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **Export as HTML** – the document as you see it, in one file with its images and the colour theme you
   chose: for readers without a Markdown viewer.
 - **Live reload** – when another program changes the file (including atomic saves), Marq follows.
-- **Search and colour themes** – Ctrl+F with match count; the eleven colour themes of the be spex kit, or
+- **Search and colour themes** – Ctrl+F with match count; the eight colour themes of the be spex kit, or
   Automatic, the choice is kept.
 - **Comments on blocks** – `<!-- @ai: … -->`, `<!-- @me: … -->` and `<!-- @you: … -->` before a block are
   instructions for an AI, notes to yourself and notes for others. Marq shows them as small speech bubbles in the margin,
