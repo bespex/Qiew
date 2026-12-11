@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createMarkdown } from "@qiew/frame/markdown";
-import { annotatableBlocks, deleteComment, insertComment, readComments, setDone } from "@qiew/frame/md-annotate/annotate";
+import { annotatableBlocks, atOf, deleteComment, insertComment, readComments, setDone } from "@qiew/frame/md-annotate/annotate";
 import { installNotes } from "@qiew/frame/md-annotate/notes";
 import { isDark, luminance } from "./color";
 import { buildDeck, readImageAlt, slideAt } from "./deck";
@@ -240,9 +240,9 @@ describe("comments leave the slides alone (Z9)", () => {
         const added = insertComment(text, b, "ai", "Kürzer, bitte: --> kein Ende");
         expect(shape(added), `${b.type} in line ${b.line + 1}`).toEqual(before);
         const c = readComments(added).find((x) => x.text.startsWith("Kürzer"))!;
-        const ticked = setDone(added, c.line, true);
+        const ticked = setDone(added, atOf(c), true);
         expect(shape(ticked)).toEqual(before);
-        expect(deleteComment(ticked, c.line)).toBe(text);
+        expect(deleteComment(ticked, atOf(c))).toBe(text);
       }
     });
   }

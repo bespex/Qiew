@@ -4,7 +4,7 @@
 
 Marq turns a Markdown file into a clean, readable page: headings, tables, code, images. Follow links to other
 documents and step back, like in a browser. It is a viewer: it never writes to your files – unless started with
-`--annotate`, and then only to add, tick or remove comment lines, in that file and the Markdown files beside it.
+`--annotate`, and then only to add, tick or remove comments (also on a single table row or column), in that file and the Markdown files beside it.
 
 **Website:** https://bespex.github.io/marq/ · part of [be spex](https://bespex.github.io) – small, focused apps for Linux
 

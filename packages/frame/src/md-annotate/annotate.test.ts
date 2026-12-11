@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   AnnotateError,
   annotatableBlocks,
+  atOf,
   deleteComment,
   editComment,
   insertComment,
@@ -76,7 +77,7 @@ function expectOnlyCommentsChanged(before: string, after: string) {
 
 /** Lines with foreign comments, in order (Z5). */
 const foreignLines = (src: string) =>
-  src.split(/\r\n|\r|\n/).filter((l) => l.includes("<!--") && !/<!--[ \t]*@(ai|me|you)(?=[\s:#]|-->)/.test(l));
+  src.split(/\r\n|\r|\n/).filter((l) => l.includes("<!--") && !/<!--[ \t]*@(ai|me|you)(?=[\s:#[]|-->)/.test(l));
 
 for (const file of files) {
   for (const [form, make] of Object.entries(forms)) {
@@ -94,7 +95,9 @@ for (const file of files) {
           expect(sameRendering(src, added)).toBe(true);
 
           // The new comment is there, belongs to the block, and is the last one before it.
-          const mine = readComments(added).filter((c) => c.text === text);
+          // A table cell holds one line only
+          const written = block.type === "tr_open" || block.type === "column" ? text.replace("\n", " ") : text;
+          const mine = readComments(added).filter((c) => c.text === written);
           expect(mine).toHaveLength(1);
           expect(readComments(added)).toHaveLength(readComments(src).length + 1);
           const c = mine[0];
@@ -102,21 +105,24 @@ for (const file of files) {
           expect(c.status).toBeNull();
           expect(c.target).not.toBeNull();
 
-          // Z4, Z5, Z8
-          expectOnlyCommentsChanged(src, added);
+          // Z4, Z5, Z8; in a table cell nothing but the comment itself is new
+          const cell = c.nth !== undefined;
+          const onlyComments = (changed: string) =>
+            cell ? expect(changed.replace(/<!-- @ai[^\n]*?-->/, "")).toBe(src) : expectOnlyCommentsChanged(src, changed);
+          onlyComments(added);
           expect(foreignLines(added)).toEqual(foreignLines(src));
           if (form === "crlf") expect(added.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
           if (form === "bom") expect(added.startsWith("﻿")).toBe(true);
           expect(/\n$/.test(added)).toBe(/\n$/.test(src));
 
           // Z3: tick and reopen give back the same bytes.
-          const done = setDone(added, c.line, true);
-          expect(readComments(done).find((x) => x.line === c.line)?.status).toBe("erledigt");
-          expectOnlyCommentsChanged(src, done);
-          expect(setDone(done, c.line, false)).toBe(added);
+          const done = setDone(added, atOf(c), true);
+          expect(readComments(done).find((x) => x.line === c.line && x.nth === c.nth)?.status).toBe("erledigt");
+          onlyComments(done);
+          expect(setDone(done, atOf(c), false)).toBe(added);
 
           // Z2: add and delete give back the same bytes.
-          expect(deleteComment(added, c.line)).toBe(src);
+          expect(deleteComment(added, atOf(c))).toBe(src);
         }
       });
 
@@ -217,6 +223,54 @@ describe("reading", () => {
   it("leaves the head alone when reopening an unknown status", () => {
     expect(setDone(src, all[3].line, false)).toBe(src);
     expect(setDone(src, all[3].line, true)).toContain("<!-- @ai#erledigt: unbekannter Status -->");
+  });
+});
+
+describe("table rows and columns", () => {
+  const src = "| Obst | Preis |\n|---|---|\n| Apfel | 3 |\n| Birne | |\n";
+  const row = { line: 2, type: "tr_open" };
+  const column = { line: 0, type: "column", col: 1 };
+
+  it("writes a row's comment into its first cell, a column's into its header cell", () => {
+    const s = insertComment(insertComment(src, row, "ai", "prüfen"), column, "me", "runden");
+    expect(s).toBe("| Obst | Preis<!-- @me[spalte]: runden --> |\n|---|---|\n| Apfel<!-- @ai[zeile]: prüfen --> | 3 |\n| Birne | |\n");
+    expect(readComments(s).map((c) => [c.type, c.text, c.target])).toEqual([
+      ["me", "runden", column],
+      ["ai", "prüfen", row],
+    ]);
+  });
+
+  it("keeps a pipe, makes one line of several, and takes everything back", () => {
+    const s = insertComment(src, row, "ai", "a | b\nund `c`");
+    expect(s).toContain("Apfel<!-- @ai[zeile]: a \\| b und `c` --> | 3 |");
+    const [c] = readComments(s);
+    expect(c.text).toBe("a | b und `c`");
+    expect(deleteComment(s, atOf(c))).toBe(src);
+    expect(editComment(s, atOf(c), "neu")).toContain("Apfel<!-- @ai[zeile]: neu --> | 3 |");
+    expect(setDone(s, atOf(c), true)).toContain("<!-- @ai#erledigt[zeile]: a \\| b");
+  });
+
+  it("tells apart the comments of one line, also without outer pipes and in a quote", () => {
+    for (const table of ["A | B\n--|--\n1 | 2\n", "> | A | B |\n> |---|---|\n> | 1 | 2 |\n"]) {
+      const block = { line: 0, type: "column", col: 1 };
+      const two = insertComment(insertComment(table, block, "ai", "eins"), { line: 0, type: "tr_open" }, "me", "zwei");
+      expect(readComments(two).map((c) => [c.text, c.target?.type])).toEqual([
+        ["zwei", "tr_open"],
+        ["eins", "column"],
+      ]);
+      expect(deleteComment(deleteComment(two, { line: 0, nth: 1 }), { line: 0, nth: 0 })).toBe(table);
+    }
+  });
+
+  it("takes a comment quoted as code for code", () => {
+    expect(readComments("| `<!-- @ai[zeile]: x -->` |\n|---|\n")).toEqual([]);
+  });
+
+  it("finds a comment again after rows were added above", () => {
+    const seen = insertComment(src, row, "ai", "x");
+    const now = seen.replace("| Apfel", "| Kiwi | 1 |\n| Apfel");
+    expect(relocateComment(seen, now, { line: 2, nth: 0 })).toEqual({ line: 3, nth: 0 });
+    expect(relocateBlock(src, src.replace("| Apfel", "| Kiwi | 1 |\n| Apfel"), row)).toEqual({ line: 3, type: "tr_open" });
   });
 });
 

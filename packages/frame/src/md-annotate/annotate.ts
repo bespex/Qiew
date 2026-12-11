@@ -5,6 +5,8 @@
  *
  *   The paragraph the comment belongs to …
  *
+ * Rows and columns of a table take theirs inside a cell (cells.ts).
+ *
  * Everything here is a pure function from file text to file text (or to what is in it), so it can be
  * tested without the window. Lines are counted from 0, as in markdown-it's `tok.map`; the `data-line`
  * attributes in the page count from 1.
@@ -15,6 +17,7 @@
  * for byte. Every write checks the rendering before it returns; if it changed, it throws.
  */
 import MarkdownIt from "markdown-it";
+import { cellComments, cellsOf, type CellComment, type CellKind } from "./cells";
 type Token = ReturnType<InstanceType<typeof MarkdownIt>["parse"]>[number];
 
 /**
@@ -34,11 +37,21 @@ export const COMMENT_TYPES = Object.keys(COMMENT_TYPE_INFO) as CommentType[];
 export const STATUSES = ["erledigt"] as const;
 export type Status = (typeof STATUSES)[number];
 
-/** A block a comment can be attached to: its first line and the markdown-it token that opens it. */
+/**
+ * What a comment can be attached to: a block (its first line and the markdown-it token that opens
+ * it), a table row (`tr_open`) or a table column (`column`: the header line and `col`).
+ */
 export interface BlockRef {
   line: number;
   type: string;
+  col?: number;
 }
+
+/**
+ * Which comment: the line it starts on; for one in a table cell also which of its line (a line can
+ * hold several).
+ */
+export type At = number | { line: number; nth: number };
 
 export interface Comment {
   type: CommentType;
@@ -50,6 +63,8 @@ export interface Comment {
   /** The lines the comment takes, from `line` up to (not including) `end`. */
   line: number;
   end: number;
+  /** Only in a table cell: which of the comments of its line. */
+  nth?: number;
   /** The block it belongs to; null when nothing follows it in its container (`container` then). */
   target: BlockRef | null;
   /** For a comment without block: the container it ends (null: the document). */
@@ -82,7 +97,7 @@ const COMMENT_RE = new RegExp(
   "u",
 );
 /** The head of a known comment on its first line, as written in the file. */
-const HEAD_RE = new RegExp(`(<!--[ \\t]*@)(${KNOWN})(#[\\p{L}\\p{N}_]+)?(?=[\\s:]|-->)`, "u");
+const HEAD_RE = new RegExp(`(<!--[ \\t]*@)(${KNOWN})(#[\\p{L}\\p{N}_]+)?(?=[\\s:[]|-->)`, "u");
 const ANY_COMMENT_RE = /^<!--[\s\S]*?-->\s*$/;
 
 // ---- The file as lines ----------------------------------------------------------------------
@@ -200,11 +215,28 @@ function parentOf(tokens: Token[], idx: number): Token | null {
   return null;
 }
 
+/** A table comment with the fields of the others. */
+function cellComment(c: CellComment) {
+  const status = (STATUSES as readonly string[]).includes(c.word ?? "") ? (c.word as Status) : null;
+  return { type: c.type as CommentType, status, head: `@${c.type}${c.word ? `#${c.word}` : ""}`, text: c.text };
+}
+
 /** The comments of the document, in the order of the file. */
 export function readComments(src: string): Comment[] {
   const { tokens, bodyStart } = parse(src);
   const out: Comment[] = [];
+  let table = 0;
+  const { lines } = parse(src);
   tokens.forEach((tok, i) => {
+    if (tok.type === "table_open" && tok.map) table = tok.map[0];
+    if (tok.type === "tr_open" && tok.map && tok.map[0] >= bodyStart) {
+      const line = tok.map[0];
+      cellComments(lines.text[line]).forEach((c, nth) => {
+        const target = c.kind === "zeile" ? { line, type: "tr_open" } : { line: table, type: "column", col: c.col };
+        out.push({ ...cellComment(c), line, end: line + 1, nth, target, container: null });
+      });
+      return;
+    }
     const c = asComment(tok);
     if (!c || !tok.map || tok.map[0] < bodyStart) return;
     // The comments before a block belong to it; a comment first in a list item to the item.
@@ -229,12 +261,17 @@ export function readComments(src: string): Comment[] {
   return out;
 }
 
-/** The blocks of the document that can take a comment. */
+/** The blocks, table rows and table columns of the document that can take a comment. */
 export function annotatableBlocks(src: string): BlockRef[] {
-  const { tokens, bodyStart } = parse(src);
-  return tokens
-    .filter((t) => t.map && t.map[0] >= bodyStart && ANNOTATABLE.has(t.type) && !isAnyComment(t))
-    .map((t) => ({ line: t.map![0], type: t.type }));
+  const { lines, tokens, bodyStart } = parse(src);
+  const out: BlockRef[] = [];
+  for (const t of tokens) {
+    if (!t.map || t.map[0] < bodyStart || isAnyComment(t)) continue;
+    const line = t.map[0];
+    if (ANNOTATABLE.has(t.type) || t.type === "tr_open") out.push({ line, type: t.type });
+    if (t.type === "table_open") cellsOf(lines.text[line]).forEach((_, col) => out.push({ line, type: "column", col }));
+  }
+  return out;
 }
 
 // ---- Line prefixes: blockquote markers and list indentation ---------------------------------
@@ -310,8 +347,30 @@ function headOf(type: CommentType, status: Status | null) {
   return `@${type}${status ? `#${status}` : ""}`;
 }
 
+/** The one-line comment of a table cell; a `|` in it would end the cell. */
+function cellText(head: string, kind: CellKind, text: string) {
+  const line = commentLines(`${head}[${kind}]`, text.replace(/\s*[\r\n]+\s*/g, " "))[0];
+  return line.replace(/\|/g, "\\|");
+}
+
+/** Adds a comment to a row or column: at the end of the content of its cell. */
+function insertCellComment(src: string, block: BlockRef, type: CommentType, text: string): string {
+  const { lines, tokens, bodyStart } = parse(src);
+  const row = block.type === "tr_open";
+  const found = tokens.some((t) => t.type === (row ? "tr_open" : "table_open") && t.map?.[0] === block.line);
+  const s = lines.text[block.line];
+  const cell = found && block.line >= bodyStart ? cellsOf(s)[row ? 0 : (block.col ?? -1)] : undefined;
+  if (!cell) throw new AnnotateError(`No ${row ? "row" : "column"} to comment at line ${block.line + 1}`);
+  const content = s.slice(cell.from, cell.to);
+  // After the content; in an empty cell after its first space
+  const at = cell.from + (content.trim() ? content.trimEnd().length : Math.min(1, content.length));
+  lines.text[block.line] = s.slice(0, at) + cellText(headOf(type, null), row ? "zeile" : "spalte", text) + s.slice(at);
+  return checked(src, join(lines));
+}
+
 /** Adds a comment to a block, after the comments it already has. */
 export function insertComment(src: string, block: BlockRef, type: CommentType, text: string): string {
+  if (block.type === "tr_open" || block.type === "column") return insertCellComment(src, block, type, text);
   const { lines, tokens, bodyStart } = parse(src);
   const idx = tokens.findIndex((t) => t.map?.[0] === block.line && t.type === block.type);
   const tok = tokens[idx];
@@ -350,8 +409,23 @@ function find(p: Parsed, line: number) {
   return { idx, tok, comment: asComment(tok)!, from: tok.map![0], to: tok.map![1] };
 }
 
+/** The table comment `at` names, with the lines of the file. */
+function findCell(src: string, at: { line: number; nth: number }) {
+  const p = parse(src);
+  const row = p.tokens.some((t) => t.type === "tr_open" && t.map?.[0] === at.line);
+  const c = row && at.line >= p.bodyStart ? cellComments(p.lines.text[at.line])[at.nth] : undefined;
+  if (!c) throw new AnnotateError(`No comment at line ${at.line + 1}`);
+  return { lines: p.lines, c, s: p.lines.text[at.line] };
+}
+
 /** Removes the comment that starts at `line`, and the blank line it leaves doubled. */
-export function deleteComment(src: string, line: number): string {
+export function deleteComment(src: string, at: At): string {
+  if (typeof at !== "number") {
+    const { lines, c, s } = findCell(src, at);
+    lines.text[at.line] = s.slice(0, c.start) + s.slice(c.end);
+    return checked(src, join(lines));
+  }
+  const line = at;
   const p = parse(src);
   const { lines, tokens } = p;
   const { idx, from, to } = find(p, line);
@@ -380,7 +454,14 @@ export function deleteComment(src: string, line: number): string {
 }
 
 /** Changes the text of the comment that starts at `line`; type and status stay. */
-export function editComment(src: string, line: number, text: string): string {
+export function editComment(src: string, at: At, text: string): string {
+  if (typeof at !== "number") {
+    const { lines, c, s } = findCell(src, at);
+    const head = `@${c.type}${c.word ? `#${c.word}` : ""}`;
+    lines.text[at.line] = s.slice(0, c.start) + cellText(head, c.kind, text) + s.slice(c.end);
+    return checked(src, join(lines));
+  }
+  const line = at;
   const p = parse(src);
   const { lines, tokens } = p;
   const { idx, from, to, comment } = find(p, line);
@@ -395,7 +476,15 @@ export function editComment(src: string, line: number, text: string): string {
 }
 
 /** Ticks (done) or reopens the comment that starts at `line`. Only its head changes. */
-export function setDone(src: string, line: number, done: boolean): string {
+export function setDone(src: string, at: At, done: boolean): string {
+  if (typeof at !== "number") {
+    const { lines, c, s } = findCell(src, at);
+    if ((c.word === "erledigt") === done) return src;
+    const head = s.slice(c.start, c.end).replace(HEAD_RE, (_, open: string, type: string) => open + type + (done ? "#erledigt" : ""));
+    lines.text[at.line] = s.slice(0, c.start) + head + s.slice(c.end);
+    return checked(src, join(lines));
+  }
+  const line = at;
   const p = parse(src);
   const { from, comment } = find(p, line);
   if ((comment.status === "erledigt") === done) return src;
@@ -442,15 +531,26 @@ export function relocateBlock(seen: string, now: string, block: BlockRef): Block
   const first = split(seen).text[block.line];
   if (first === undefined) return null;
   const lines = split(now).text;
-  const hits = annotatableBlocks(now).filter((b) => b.type === block.type && lines[b.line] === first);
+  const hits = annotatableBlocks(now).filter((b) => b.type === block.type && b.col === block.col && lines[b.line] === first);
   return hits.length === 1 ? hits[0] : null;
 }
 
-/** Where the comment at `line` of `seen` is `now`: the one with the same head and text, or null. */
-export function relocateComment(seen: string, now: string, line: number): number | null {
-  if (seen === now) return line;
-  const was = readComments(seen).find((c) => c.line === line);
+/** How a comment is named to the functions that change it. */
+export const atOf = (c: { line: number; nth?: number }): At => (c.nth === undefined ? c.line : { line: c.line, nth: c.nth });
+
+/** Whether two names mean the same comment. */
+export const sameAt = (a: At, b: At) =>
+  typeof a === "number" || typeof b === "number" ? a === b : a.line === b.line && a.nth === b.nth;
+
+/** Where the comment `at` of `seen` is `now`: the one with the same head and text, or null. */
+export function relocateComment(seen: string, now: string, at: At): At | null {
+  if (seen === now) return at;
+  const was = readComments(seen).find((c) => sameAt(atOf(c), at));
   if (!was) return null;
-  const hits = readComments(now).filter((c) => c.head === was.head && c.text === was.text);
-  return hits.length === 1 ? hits[0].line : null;
+  const kind = was.target?.type;
+  const cell = was.nth !== undefined;
+  const hits = readComments(now).filter(
+    (c) => c.head === was.head && c.text === was.text && (c.nth !== undefined) === cell && (!cell || c.target?.type === kind),
+  );
+  return hits.length === 1 ? atOf(hits[0]) : null;
 }

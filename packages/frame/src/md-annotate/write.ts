@@ -13,6 +13,7 @@ import {
   relocateBlock,
   relocateComment,
   setDone,
+  type At,
   type BlockRef,
   type CommentType,
 } from "./annotate";
@@ -45,22 +46,22 @@ function block(seen: string, now: string, b: BlockRef): BlockRef {
   return relocateBlock(seen, now, b) ?? (() => { throw lost(); })();
 }
 
-function comment(seen: string, now: string, line: number): number {
-  return relocateComment(seen, now, line) ?? (() => { throw lost(); })();
+function comment(seen: string, now: string, at: At): At {
+  return relocateComment(seen, now, at) ?? (() => { throw lost(); })();
 }
 
 /*
- * The changes. `seen` is the text the page was rendered from; block and line refer to it.
+ * The changes. `seen` is the text the page was rendered from; block and comment refer to it.
  */
 
 export const addComment = (path: string, seen: string, b: BlockRef, type: CommentType, text: string) =>
   write(path, (now) => insertComment(now, block(seen, now, b), type, text));
 
-export const changeComment = (path: string, seen: string, line: number, text: string) =>
-  write(path, (now) => editComment(now, comment(seen, now, line), text));
+export const changeComment = (path: string, seen: string, at: At, text: string) =>
+  write(path, (now) => editComment(now, comment(seen, now, at), text));
 
-export const tickComment = (path: string, seen: string, line: number, done: boolean) =>
-  write(path, (now) => setDone(now, comment(seen, now, line), done));
+export const tickComment = (path: string, seen: string, at: At, done: boolean) =>
+  write(path, (now) => setDone(now, comment(seen, now, at), done));
 
-export const removeComment = (path: string, seen: string, line: number) =>
-  write(path, (now) => deleteComment(now, comment(seen, now, line)));
+export const removeComment = (path: string, seen: string, at: At) =>
+  write(path, (now) => deleteComment(now, comment(seen, now, at)));

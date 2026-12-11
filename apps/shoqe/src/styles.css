@@ -307,8 +307,7 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
    --------------------------------------------------------------------------- */
 .slide .notes {
   position: absolute;
-  left: 34px;
-  margin-top: .15em;
+  left: 34px; /* beside its block: placeMarks (annotate-ui.ts) */
   display: inline-flex;
   vertical-align: top;
   flex-direction: column;
@@ -324,6 +323,12 @@ body.playing.idle, body.playing.idle * { cursor: none !important; }
 .slide .notes:hover, .slide .notes.active, .slide .notes:focus-visible { background: color-mix(in srgb, var(--sfg) 10%, transparent); }
 .notes.orphan .qa-mark-body { stroke-dasharray: 3 3; }
 .side-left .notes { left: calc(var(--split) + 34px); }
+/* Comments on a table row or column: inside their cell */
+.slide :is(th, td) { position: relative; }
+.slide .notes:is(.in-row, .in-column) { padding: 1px; gap: 1px; }
+.slide .notes:is(.in-row, .in-column) .qa-mark { width: 14px; height: 14px; }
+.slide .notes.in-row { left: 0; top: 50%; transform: translateY(-50%); }
+.slide .notes.in-column { left: auto; right: 0; top: 0; }
 #deck .note-card {
   position: absolute;
   z-index: 5;

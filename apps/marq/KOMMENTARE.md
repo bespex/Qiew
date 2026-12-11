@@ -102,7 +102,7 @@ der App geprüft (Stand 2026-11-21, `html: true`). Zeilen ohne „geprüft“ si
 | Eingerückter Absatz (in Liste, lose Liste) | gleiche Einrückung wie der Block, Leerzeile dazwischen | gleich, geprüft |
 | Ganze Liste | eigene Zeile direkt vor der Liste | gleich, geprüft |
 | **Listeneintrag** | als erste Zeile *im* Eintrag, auf Höhe des Texts eingerückt: `- <!-- … -->` ↵ `  Text` | lose Liste gleich; **dichte Liste nur im Leerraum zwischen den Tags anders** (`<li>⏎Text</li>` statt `<li>Text</li>`), geprüft |
-| Zelle einer Tabelle | geht nicht; der Kommentar gilt der ganzen Tabelle | siehe Tabelle |
+| Tabellenzeile, Tabellenspalte | in einer Zelle, siehe unten; eine einzelne Zelle nimmt keinen Kommentar | gleich, geprüft |
 | Block hinter Front Matter | hinter dem Front Matter, nie davor; Blöcke im Front Matter nehmen keinen Kommentar | gleich, geprüft |
 
 **Verboten**, weil nachweislich das Rendering ändernd (geprüft):
@@ -116,6 +116,25 @@ der App geprüft (Stand 2026-11-21, `html: true`). Zeilen ohne „geprüft“ si
 
 Innerhalb eines Code-Blocks ist `<!-- … -->` Text. Dort nie einfügen und beim Lesen nie als Kommentar werten
 (markdown-it liefert für Fences keinen `html_block`, das ist also von selbst richtig).
+
+## Tabellenzeilen und -spalten
+
+(2026-12-11) Eine Kommentarzeile zwischen zwei Zeilen beendete die Tabelle. Der Kommentar steht deshalb **in einer
+Zelle**, am Ende ihres Inhalts: der einer Zeile in ihrer ersten Zelle mit `[zeile]`, der einer Spalte in ihrer Kopfzelle
+mit `[spalte]`. So wandert er beim Umsortieren und Einfügen mit.
+
+```markdown
+| Obst<!-- @ai[spalte]: alphabetisch --> | Preis |
+|---|---|
+| Apfel<!-- @ai[zeile]: Preis prüfen --> | 3 |
+```
+
+- Immer einzeilig (Zeilenumbrüche werden zu Leerzeichen); `|` steht in der Datei als `\|`. Erledigt: `@ai#erledigt[zeile]`.
+- Ein Kommentar vor der Tabelle gilt weiter der ganzen Tabelle.
+- Bedienung: Über einer Zelle erscheint neben dem „+“ der Tabelle je eines links an der Zeile und über der Spalte. Die
+  Marken stehen in der Zelle. Shoqe zeigt und ändert solche Kommentare, legt sie aber nicht an.
+- Z4 gilt hier enger: In der Zeile kommt nur der Kommentar selbst hinzu oder weg. Code: `md-annotate/cells.ts`.
+- CodeDeck erkennt sie seit 2026-12-11 (`markers.rs`); ältere Fassungen sehen `@ai` nur am Zeilenanfang.
 
 ## Zusicherungen
 

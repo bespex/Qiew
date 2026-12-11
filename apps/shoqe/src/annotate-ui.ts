@@ -19,8 +19,11 @@ import {
   COMMENT_TYPES,
   COMMENT_TYPE_INFO,
   annotatableBlocks,
+  atOf,
   readComments,
   relocateBlock,
+  sameAt,
+  type At,
   type Comment,
   type BlockRef,
   type CommentType,
@@ -151,10 +154,25 @@ function box(el: Element) {
   return { top: r.top - s.top, bottom: r.bottom - s.top, left: r.left - s.left, right: r.right - s.left, width: r.width };
 }
 
+/**
+ * Where a block of a slide begins on the left, in window pixels: a list item with its bullet (the
+ * list's edge), centred text where it starts, a lone picture where it stands.
+ */
+function leftOf(el: HTMLElement): number {
+  if (el.tagName === "LI") return el.parentElement!.getBoundingClientRect().left;
+  const picture = el.classList.contains("picture") ? el.querySelector("img") : null;
+  if (picture) return picture.getBoundingClientRect().left;
+  if (getComputedStyle(el).textAlign !== "center") return el.getBoundingClientRect().left;
+  const text = document.createRange();
+  text.selectNodeContents(el);
+  const lefts = [...text.getClientRects()].filter((r) => r.width).map((r) => r.left);
+  return lefts.length ? Math.min(...lefts) : el.getBoundingClientRect().left;
+}
+
 /** The slide's text column on the layer, and its left edge (the gutter for the button). */
 function column(el: HTMLElement) {
   const slide = el.closest<HTMLElement>(".slide") ?? currentSlide();
-  const body = slide?.querySelector<HTMLElement>(".slide-body");
+  const body = el.closest<HTMLElement>(".col") ?? slide?.querySelector<HTMLElement>(".slide-body");
   const s = slide ? box(slide) : { left: 0, width: host.stage.clientWidth };
   const b = body ? box(body) : s;
   return { left: b.left, width: b.width, gutter: s.left };
@@ -195,15 +213,16 @@ function showPlus(b: Block) {
   plusFor = b;
   const marks = marksOf(b.el);
   const c = column(b.el);
+  const left = leftOf(b.el) - host.stage.getBoundingClientRect().left;
   const top = marks ? box(marks).bottom + 2 : box(b.el).top;
-  plus.show(b.el, { top, left: c.gutter + 8 });
+  plus.show(b.el, { top, left: marks ? box(marks).left : Math.max(c.gutter + 2, left - 22) });
   const title = marks ? "Change the comment" : "Add a comment";
   plus.el.title = marks ? `${title} (+) – a further one: Ctrl+Alt+M` : `${title} (+, Ctrl+Alt+M)`;
   plus.el.setAttribute("aria-label", title);
   const r = box(b.el);
   bar.style.top = `${r.top}px`;
   bar.style.height = `${r.bottom - r.top}px`;
-  bar.style.left = `${c.left - 8}px`;
+  bar.style.left = `${left - 4}px`;
   bar.hidden = false;
 }
 
@@ -226,8 +245,8 @@ interface Input {
   /** The text and block it was opened for; the change is made from these (write.ts finds them again). */
   seen: string;
   block: BlockRef | null;
-  /** Changing a comment: its first line in `seen`. */
-  line: number | null;
+  /** Changing a comment: which one in `seen`. */
+  line: At | null;
   anchor: HTMLElement;
 }
 let input: Input | null = null;
@@ -251,7 +270,7 @@ function placeInput() {
   input.el.style.top = `${top}px`;
 }
 
-function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: number; type?: CommentType; text?: string; caret?: Caret }) {
+function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: At; type?: CommentType; text?: string; caret?: Caret }) {
   const doc = host.shown();
   if (!doc || allowed() !== "yes") return;
   closeInput();
@@ -370,8 +389,8 @@ function jump(back: boolean): number | null {
   host.go(slideOf(next));
   jumped = next;
   openNotes(next);
-  const first = (JSON.parse(next.dataset.notes ?? "[]") as { line: number }[])[0];
-  const i = first ? commentsNow().findIndex((c) => c.line === first.line) : -1;
+  const first = (JSON.parse(next.dataset.notes ?? "[]") as { line: number; nth?: number }[])[0];
+  const i = first ? commentsNow().findIndex((c) => sameAt(atOf(c), atOf(first))) : -1;
   return i >= 0 ? i : null;
 }
 
@@ -454,14 +473,21 @@ export function initAnnotate(h: Host) {
 }
 
 /**
- * The marks of comments stand beside their block. In the slide's body and in a column (flex boxes) an
- * absolute element would sit at the top of the box, not where it stands: there it gets the height of
- * the block after it. Again after every fitting, since the font size changes the heights.
+ * The marks of comments stand directly left of their block, also in a column: an absolute element in a
+ * flex box would not sit where it stands in the text, so each group is placed by measuring its block.
+ * Again after every fitting, since the font size changes the places. (Marks in table cells stay there.)
  */
 export function placeMarks(deck: HTMLElement) {
-  for (const g of deck.querySelectorAll<HTMLElement>(".slide-body > .notes, .slide-body .col > .notes")) {
-    const next = g.nextElementSibling as HTMLElement | null;
-    g.style.top = next ? `${next.offsetTop}px` : "";
+  for (const g of deck.querySelectorAll<HTMLElement>(".slide .notes:not(.in-row, .in-column)")) {
+    const slide = g.closest<HTMLElement>(".slide")!;
+    // First in a list item: the item's marks; else those of the block that follows
+    const li = g.parentElement!.tagName === "LI" && !g.previousElementSibling ? g.parentElement : null;
+    const block = li ?? (g.nextElementSibling as HTMLElement | null);
+    if (!block) continue; // without block: where the stylesheet puts it
+    const page = slide.getBoundingClientRect();
+    const scale = slide.offsetWidth ? page.width / slide.offsetWidth : 1;
+    g.style.left = `${Math.max(2, (leftOf(block) - page.left) / scale - g.offsetWidth - 2)}px`;
+    g.style.top = `${(block.getBoundingClientRect().top - page.top) / scale}px`;
   }
 }
 

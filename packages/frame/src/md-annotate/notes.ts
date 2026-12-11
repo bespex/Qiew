@@ -12,7 +12,8 @@
  */
 import type MarkdownIt from "markdown-it";
 import { commentToChange, esc, markHtml, noteAction, noteClicked, noteHtml, type Caret } from "../annotate";
-import { COMMENT_TYPE_INFO, bodyStart, parseComment, type BlockRef, type CommentType, type Status } from "./annotate";
+import { COMMENT_TYPE_INFO, STATUSES, bodyStart, parseComment, type At, type BlockRef, type CommentType, type Status } from "./annotate";
+import { parseCellComment, type CellKind } from "./cells";
 
 type Token = ReturnType<InstanceType<typeof MarkdownIt>["parse"]>[number];
 
@@ -22,7 +23,16 @@ interface Note {
   text: string;
   /** The first line of the comment in the file, counted from 0. */
   line: number;
+  /** Only in a table cell: which of the comments of its line. */
+  nth?: number;
 }
+
+/** A note's id in the page: its line, with a table comment also its place in the line. */
+const idOf = (n: Note) => (n.nth === undefined ? String(n.line) : `${n.line}.${n.nth}`);
+const atId = (id: string): At => {
+  const [line, nth] = id.split(".").map(Number);
+  return nth === undefined ? line : { line, nth };
+};
 
 export { esc };
 export const colour = (type: CommentType) => `color-mix(in oklab, ${COMMENT_TYPE_INFO[type].colour} 70%, var(--sx-ink))`;
@@ -58,6 +68,7 @@ export function installNotes(md: InstanceType<typeof MarkdownIt>) {
       out.push(group);
     }
     state.tokens = out;
+    cellNotes(state.tokens, start, state.Token);
   });
 
   md.renderer.rules.marq_notes = (tokens, idx) => {
@@ -65,18 +76,57 @@ export function installNotes(md: InstanceType<typeof MarkdownIt>) {
     const open = notes.filter((n) => !n.status).length;
     const label = `${notes.length === 1 ? "1 comment" : `${notes.length} comments`}${open < notes.length ? `, ${open} open` : ""}`;
     const marks = notes.map((n) => markHtml(colour(n.type), !!n.status)).join("");
-    const at = target ? ` data-target="${target.line}:${target.type}"` : "";
+    const at = target ? ` data-target="${keyOf(target)}"` : "";
+    const cell = target?.type === "tr_open" ? " in-row" : target?.type === "column" ? " in-column" : "";
     return (
-      `<button type="button" class="notes${target ? "" : " orphan"}" aria-label="${label}" title="${label} (F8)"${at} ` +
+      `<button type="button" class="notes${cell}${target ? "" : " orphan"}" aria-label="${label}" title="${label} (F8)"${at} ` +
       `data-notes="${esc(JSON.stringify(notes))}">${marks}</button>\n`
     );
   };
 }
 
+/** What `data-target` says of a block. */
+export const keyOf = (b: BlockRef) => `${b.line}:${b.type}${b.col === undefined ? "" : `:${b.col}`}`;
+
+/**
+ * The comments in table cells (cells.ts) become marks in their cell: one group for the row, one for
+ * the column. Their `nth` counts through the line, as annotate.ts does.
+ */
+function cellNotes(tokens: Token[], start: number, TokenClass: new (type: string, tag: string, nesting: 0) => Token) {
+  let table = 0;
+  let line = -1;
+  let col = 0;
+  let nth = 0;
+  for (const tok of tokens) {
+    if (tok.type === "table_open" && tok.map) table = tok.map[0];
+    else if (tok.type === "tr_open" && tok.map) [line, col, nth] = [tok.map[0], 0, 0];
+    else if (tok.type === "tr_close") line = -1;
+    else if (tok.type === "th_close" || tok.type === "td_close") col++;
+    else if (tok.type === "inline" && line >= start && tok.children) {
+      const found: Record<CellKind, Note[]> = { zeile: [], spalte: [] };
+      const rest = tok.children.filter((child) => {
+        const c = child.type === "html_inline" ? parseCellComment(child.content) : null;
+        if (!c) return true;
+        const status = (STATUSES as readonly string[]).includes(c.word ?? "") ? (c.word as Status) : null;
+        found[c.kind].push({ type: c.type as CommentType, status, text: c.text, line, nth: nth++ });
+        return false;
+      });
+      for (const kind of ["zeile", "spalte"] as const) {
+        if (!found[kind].length) continue;
+        const group = new TokenClass("marq_notes", "", 0);
+        const target = kind === "zeile" ? { line, type: "tr_open" } : { line: table, type: "column", col };
+        group.meta = { notes: found[kind], target };
+        rest.push(group);
+      }
+      tok.children = rest;
+    }
+  }
+}
+
 /** The block a group of marks belongs to (null: none follows it). */
 export function targetOf(group: HTMLElement): BlockRef | null {
   const t = group.dataset.target?.split(":");
-  return t ? { line: Number(t[0]), type: t[1] } : null;
+  return t ? { line: Number(t[0]), type: t[1], ...(t[2] !== undefined && { col: Number(t[2]) }) } : null;
 }
 
 // ---- What can be done (with --annotate) -------------------------------------------------------
@@ -84,10 +134,10 @@ export function targetOf(group: HTMLElement): BlockRef | null {
 export interface NoteActions {
   /** Whether the file can be changed now: started with --annotate for it, and writable. */
   allowed(): "yes" | "no" | "read-only";
-  tick(line: number, done: boolean): Promise<void>;
-  remove(line: number): Promise<void>;
+  tick(at: At, done: boolean): Promise<void>;
+  remove(at: At): Promise<void>;
   /** Opens the input for changing the comment; `group` is where it stands. */
-  edit(group: HTMLElement, line: number, type: CommentType, text: string, caret: Caret): void;
+  edit(group: HTMLElement, at: At, type: CommentType, text: string, caret: Caret): void;
   /** Opens the input for a new comment on the block of `group`. */
   add(group: HTMLElement): void;
 }
@@ -115,7 +165,7 @@ function cardHtml(group: HTMLElement): string {
   const rows = notes
     .map((n) =>
       noteHtml({
-        id: String(n.line),
+        id: idOf(n),
         text: n.text,
         colour: colour(n.type),
         label: `@${n.type}`,
@@ -185,7 +235,7 @@ export function restoreNotes(find: (block: BlockRef) => BlockRef | null) {
   if (!was) return;
   const now = find(was);
   if (!now) return;
-  const group = article.querySelector<HTMLElement>(`.notes[data-target="${now.line}:${now.type}"]`);
+  const group = article.querySelector<HTMLElement>(`.notes[data-target="${keyOf(now)}"]`);
   if (group) pin(group);
 }
 
@@ -195,12 +245,12 @@ export function openNotes(group: HTMLElement) {
 }
 
 /** Opens the comment of `group` on `line` for changing, by default the one "+" would take; false if it cannot. */
-function editNote(group: HTMLElement, caret: Caret, line?: number): boolean {
+function editNote(group: HTMLElement, caret: Caret, id?: string): boolean {
   if (actions?.allowed() !== "yes") return false;
   const notes = JSON.parse(group.dataset.notes ?? "[]") as Note[];
-  const note = line === undefined ? commentToChange(notes) : notes.find((n) => n.line === line);
+  const note = id === undefined ? commentToChange(notes) : notes.find((n) => idOf(n) === id);
   if (!note) return false;
-  actions.edit(group, note.line, note.type, note.text, caret);
+  actions.edit(group, atId(idOf(note)), note.type, note.text, caret);
   return true;
 }
 
@@ -208,11 +258,11 @@ function editNote(group: HTMLElement, caret: Caret, line?: number): boolean {
 export function editOpenNote(): boolean {
   if (!card || !shownFor) return false;
   const pointed = card.querySelector<HTMLElement>(".qa-note:hover")?.dataset.id;
-  return editNote(shownFor, "end", pointed === undefined ? undefined : Number(pointed));
+  return editNote(shownFor, "end", pointed);
 }
 
 /** What a button in the card asks for: a note's tool (frame), or adding one to the block. */
-async function act(act: string, line: number) {
+async function act(act: string, id: string) {
   const group = shownFor;
   if (!group || !actions || !card) return;
   const errorBox = card.querySelector<HTMLElement>(".note-error")!;
@@ -221,21 +271,21 @@ async function act(act: string, line: number) {
     errorBox.textContent = String(err instanceof Error ? err.message : err);
   };
   const notes = JSON.parse(group.dataset.notes ?? "[]") as Note[];
-  const note = notes.find((n) => n.line === line);
+  const note = notes.find((n) => idOf(n) === id);
   switch (act) {
     case "add":
       return actions.add(group);
     case "edit":
-      if (note) actions.edit(group, line, note.type, note.text, "start");
+      if (note) actions.edit(group, atId(id), note.type, note.text, "start");
       return;
     case "remove":
       // The frame asked first (the first click on the bin only turns it red)
       reopen = notes.length > 1 ? targetOf(group) : null;
-      return actions.remove(line).catch((e) => ((reopen = null), fail(e)));
+      return actions.remove(atId(id)).catch((e) => ((reopen = null), fail(e)));
     case "tick":
     case "reopen":
       reopen = targetOf(group);
-      return actions.tick(line, !note?.status).catch((e) => ((reopen = null), fail(e)));
+      return actions.tick(atId(id), !note?.status).catch((e) => ((reopen = null), fail(e)));
   }
 }
 
@@ -265,15 +315,15 @@ export function initNotes(doc: HTMLElement) {
       e.stopPropagation();
       pinned = true;
       shownFor?.classList.add("pinned");
-      if (button.dataset.act === "add") void act("add", -1);
+      if (button.dataset.act === "add") void act("add", "");
       else {
         const asked = noteAction(e);
-        if (asked) void act(asked.act, Number(asked.id));
+        if (asked) void act(asked.act, String(asked.id));
       }
       return;
     }
     const clicked = t.closest(".note-card") ? noteClicked(e) : null;
-    if (clicked !== null && shownFor && editNote(shownFor, "start", Number(clicked))) return e.stopPropagation();
+    if (clicked !== null && shownFor && editNote(shownFor, "start", String(clicked))) return e.stopPropagation();
     const group = t.closest<HTMLElement>(".notes");
     if (group) {
       e.stopPropagation();

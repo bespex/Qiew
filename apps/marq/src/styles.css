@@ -150,8 +150,17 @@ body.fullwidth .toolbar-inner { max-width: none; }
 .markdown-body .notes:focus-visible { background: color-mix(in srgb, var(--sx-ink) 10%, transparent); }
 /* The frame's mark (.qa-mark); without a block after it ("ohne Bezug") its outline is dashed. */
 .notes.orphan .qa-mark-body { stroke-dasharray: 3 3; }
+/* Comments on a table row or column: inside their cell, in its padding */
+.markdown-body :is(th, td) { position: relative; }
+.markdown-body .notes:is(.in-row, .in-column) { margin: 0; padding: 1px; border-radius: 4px; }
+.markdown-body .notes:is(.in-row, .in-column) .qa-mark { width: 11px; height: 11px; }
+.markdown-body .notes.in-row { left: 0; top: 50%; transform: translateY(-50%); }
+.markdown-body .notes.in-column { left: auto; right: 0; top: 0; }
+.markdown-body :is(.comment-target, tr:has(.notes.in-row.active) > *, th:has(.notes.in-column.active)) {
+  background-image: linear-gradient(color-mix(in srgb, var(--sx-accent) 14%, transparent) 0 0);
+}
 @media (max-width: 600px) {
-  .markdown-body .notes { left: 0; padding: 1px; }
+  .markdown-body .notes:not(.in-row, .in-column) { left: 0; padding: 1px; }
   .notes .qa-mark { width: 14px; height: 14px; }
 }
 

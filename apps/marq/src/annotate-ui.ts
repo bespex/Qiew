@@ -8,6 +8,8 @@
  *   field for the text; Ctrl+Enter saves, Esc cancels,
  * - "+" over a block, its marks or their card: the same, but a comment opened for changing has the
  *   cursor at its end (after a click: at its start),
+ * - in a table, besides the "+" of the whole table: one left of the row pointed at and one above its
+ *   column (rows and columns take comments of their own),
  * - Ctrl+Alt+M: a new comment on the block under the pointer (else the first one in view), also
  *   where there are comments already,
  * - F8 / Shift+F8: the next / previous comment, its card open (also without --annotate); the same
@@ -24,8 +26,11 @@ import {
   COMMENT_TYPES,
   COMMENT_TYPE_INFO,
   annotatableBlocks,
+  atOf,
   readComments,
   relocateBlock,
+  sameAt,
+  type At,
   type Comment,
   type BlockRef,
   type CommentType,
@@ -118,8 +123,13 @@ function itemAt(list: HTMLElement, y: number): HTMLElement | null {
   return best;
 }
 
-/** The element that shows `ref` now. */
+/** The element that shows `ref` now; for a column its header cell. */
 function elementOf(ref: BlockRef): HTMLElement | null {
+  if (ref.type === "tr_open") return article.querySelector<HTMLElement>(`tr[data-line="${ref.line + 1}"]`);
+  if (ref.type === "column") {
+    const table = article.querySelector<HTMLTableElement>(`table[data-line="${ref.line + 1}"]`);
+    return table?.rows[0]?.cells[ref.col!] ?? null;
+  }
   for (const e of article.querySelectorAll<HTMLElement>(`[data-line="${ref.line + 1}"]`)) {
     const b = blockOf(e);
     if (b && b.ref.type === ref.type && b.ref.line === ref.line) return b.el;
@@ -129,6 +139,8 @@ function elementOf(ref: BlockRef): HTMLElement | null {
 
 /** The marks of the comments a block already has. */
 function marksOf(el: HTMLElement): HTMLElement | null {
+  if (el.tagName === "TR") return el.querySelector<HTMLElement>(".notes.in-row");
+  if (el.tagName === "TH") return el.querySelector<HTMLElement>(".notes.in-column");
   const before = el.previousElementSibling;
   if (before?.classList.contains("notes")) return before as HTMLElement;
   const first = el.tagName === "LI" ? el.firstElementChild : null;
@@ -196,10 +208,83 @@ function hidePlus(later = false) {
   clearTimeout(hideTimer);
   if (later) hideTimer = window.setTimeout(() => hidePlus(), 300);
   else {
+    hideParts();
+    if (!input) tint(null);
     plus.hide();
     bar.hidden = true;
     plusFor = null;
   }
+}
+
+// ---- Rows and columns of a table --------------------------------------------------------------
+
+type Block = { ref: BlockRef; el: HTMLElement };
+
+/** The cells of a row or column. */
+function cellsOf(b: Block): Element[] {
+  if (b.ref.type === "tr_open") return [...b.el.children];
+  const table = b.el.closest("table")!;
+  return [...table.rows].map((r) => r.cells[b.ref.col!]).filter(Boolean);
+}
+
+let tinted: Element[] = [];
+
+/** Shows which row or column a button or the input card is about. */
+function tint(b: Block | null) {
+  tinted.forEach((c) => c.classList.remove("comment-target"));
+  tinted = b ? cellsOf(b) : [];
+  tinted.forEach((c) => c.classList.add("comment-target"));
+}
+
+function partButton(title: string) {
+  let part: Block | null = null;
+  const button = marginButton({ layer, title, onClick: () => part && plusAction(part, "start") });
+  button.el.addEventListener("mouseenter", () => {
+    clearTimeout(hideTimer);
+    tint(part);
+  });
+  button.el.addEventListener("mouseleave", (e) => {
+    if (!input) tint(null);
+    if (!article.contains(e.relatedTarget as Node)) hidePlus(true);
+  });
+  return {
+    el: button.el,
+    show(b: Block, at: { top: number; left: number }) {
+      part = b;
+      button.show(b.el, at);
+      const what = `${marksOf(b.el) ? "Change the comment on" : "Comment on"} this ${b.ref.type === "tr_open" ? "row" : "column"}`;
+      button.el.title = what;
+      button.el.setAttribute("aria-label", what);
+    },
+    hide() {
+      button.hide();
+      part = null;
+    },
+  };
+}
+
+let rowPlus: ReturnType<typeof partButton>;
+let colPlus: ReturnType<typeof partButton>;
+
+function hideParts() {
+  rowPlus.hide();
+  colPlus.hide();
+}
+
+/** The buttons of the row and the column of the cell pointed at. */
+function showParts(cell: HTMLTableCellElement) {
+  const tr = cell.parentElement as HTMLTableRowElement;
+  const table = cell.closest("table")!;
+  const head = table.rows[0]?.cells[cell.cellIndex];
+  if (!tr.dataset.line || !table.dataset.line || !head) return hideParts();
+  const t = box(table);
+  const r = box(tr);
+  const h = box(head);
+  rowPlus.show({ ref: { line: Number(tr.dataset.line) - 1, type: "tr_open" }, el: tr }, { top: (r.top + r.bottom) / 2 - 9, left: t.left - 21 });
+  // A wide table scrolls in itself: no button for a column that is out of sight
+  const middle = h.left + h.width / 2;
+  if (middle < t.left || middle > t.left + t.width) return colPlus.hide();
+  colPlus.show({ ref: { line: Number(table.dataset.line) - 1, type: "column", col: cell.cellIndex }, el: head }, { top: t.top - 19, left: middle - 9 });
 }
 
 // ---- The input card ---------------------------------------------------------------------------
@@ -211,13 +296,14 @@ interface Input {
   /** The text and block it was opened for; the change is made from these (write.ts finds them again). */
   seen: string;
   block: BlockRef | null;
-  /** Changing a comment: its first line in `seen`. */
-  line: number | null;
+  /** Changing a comment: which one in `seen`. */
+  line: At | null;
   anchor: HTMLElement;
 }
 let input: Input | null = null;
 
 function closeInput() {
+  tint(null);
   input?.el.remove();
   input = null;
 }
@@ -225,13 +311,14 @@ function closeInput() {
 function placeInput() {
   if (!input) return;
   const c = column();
-  const b = box(input.anchor);
+  // Below the table, not over its rows, when the comment is for a column
+  const b = box(input.anchor.tagName === "TH" ? input.anchor.closest("table")! : input.anchor);
   input.el.style.top = `${b.bottom + 6}px`;
   input.el.style.left = `${c.left}px`;
   input.el.style.width = `${Math.min(c.width, 620)}px`;
 }
 
-function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: number; type?: CommentType; text?: string; caret?: Caret }) {
+function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: At; type?: CommentType; text?: string; caret?: Caret }) {
   const doc = shown();
   if (!doc || allowed() !== "yes") return;
   closeInput();
@@ -274,9 +361,16 @@ function openInput(opts: { block: BlockRef | null; anchor: HTMLElement; line?: n
   me = { el: card.el, seen: doc.content, block: opts.block, line: opts.line ?? null, anchor: opts.anchor };
   input = me;
   layer.appendChild(card.el);
+  tintInput();
   placeInput();
   card.focus(opts.caret);
   card.el.scrollIntoView({ block: "nearest" });
+}
+
+/** The row or column the input card writes to stays tinted. */
+function tintInput() {
+  const b = input?.block;
+  tint(b && (b.type === "tr_open" || b.type === "column") && input!.anchor.isConnected ? { ref: b, el: input!.anchor } : null);
 }
 
 /** After the page was rendered anew: the card stays and finds its block again. */
@@ -288,6 +382,7 @@ function followInput() {
     const now = relocateBlock(input.seen, doc.content, input.block);
     const el = now && elementOf(now);
     if (el) input.anchor = el;
+    if (el) tint({ ref: now!, el });
   }
   if (!input.anchor.isConnected) {
     // The block is gone or not to be found for sure: keep the text, saving will say why it cannot.
@@ -360,8 +455,8 @@ function jump(back: boolean): number | null {
   openNotes(next);
   jumped = next;
   jumpedAt = at(next);
-  const first = (JSON.parse(next.dataset.notes ?? "[]") as { line: number }[])[0];
-  const i = first ? commentsNow().findIndex((c) => c.line === first.line) : -1;
+  const first = (JSON.parse(next.dataset.notes ?? "[]") as { line: number; nth?: number }[])[0];
+  const i = first ? commentsNow().findIndex((c) => sameAt(atOf(c), atOf(first))) : -1;
   return i >= 0 ? i : null;
 }
 
@@ -374,6 +469,8 @@ export function initAnnotate(doc: HTMLElement, current: () => Shown | null, onWr
   document.body.appendChild(layer);
   layer.prepend(bar);
   setComments(barComments);
+  rowPlus = partButton("Comment on this row");
+  colPlus = partButton("Comment on this column");
 
   article.addEventListener("mousemove", (e) => {
     if (allowed() !== "yes") return;
@@ -391,10 +488,14 @@ export function initAnnotate(doc: HTMLElement, current: () => Shown | null, onWr
     if (b) {
       pointed = b;
       showPlus(b);
+      const cell = t.closest<HTMLTableCellElement>("td, th");
+      if (cell) showParts(cell);
+      else if (!t.closest("table")) hideParts();
+      if (!input) tint(null);
     }
   });
   article.addEventListener("mouseleave", (e) => {
-    if (e.relatedTarget !== plus.el) hidePlus(true);
+    if (![plus.el, rowPlus.el, colPlus.el].includes(e.relatedTarget as HTMLButtonElement)) hidePlus(true);
   });
   // The frame hides the button itself when the pointer leaves it; the line beside the block goes too
   plus.el.addEventListener("mouseenter", () => clearTimeout(hideTimer));
