@@ -5,9 +5,11 @@
 //! named with `--annotate`, and the Markdown files beside it, take comments, and only comment lines change
 //! ([`md_annotate`]). Besides, the HTML export writes to a path the user picked
 //! in the save dialog ([`export`]); as an AppImage, an accepted update
-//! replaces the image file.
+//! replaces the image file. With `--stdin` ([`stdin`]) Marq shows what another program
+//! sends and touches no file at all.
 
 mod export;
+mod stdin;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -38,16 +40,24 @@ static INFO: AppInfo = AppInfo {
         "Search (Ctrl+F), copy the source, eleven colour themes.",
         "Pages through the Markdown files of a folder (←/→).",
         "Exports the page as one HTML file.",
+        "Shows what another program sends over standard input, live, without a file (--stdin).",
     ],
     usage: &[],
-    options: &[(
-        "--annotate",
-        "allow comments on the blocks of this file and of the Markdown files beside it (<!-- @ai: … -->): Marq writes them into the file, nothing else",
-    )],
+    options: &[
+        (
+            "--annotate",
+            "allow comments on the blocks of this file and of the Markdown files beside it (<!-- @ai: … -->): Marq writes them into the file, nothing else",
+        ),
+        (
+            "--stdin",
+            "show the documents standard input sends, each ended by a NUL byte, the latest replacing the one before; closes when the input ends",
+        ),
+        ("--title <text>", "with --stdin: the window's title"),
+    ],
 };
 
 #[derive(Clone, Serialize)]
-struct Document {
+pub(crate) struct Document {
     path: String,
     dir: String,
     content: String,
@@ -133,17 +143,28 @@ pub fn run() {
     if qiew_frame::handle_cli(&INFO) {
         return;
     }
+    let launch = qiew_frame::launch::get();
 
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if launch.stdin {
+        builder = builder.manage(stdin::Stdin::new(launch.title.clone()));
+    }
+    builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Viewer::default())
         .manage(export::exporter())
-        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project, qiew_frame::launch::take_anchor, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, md_annotate::read_document, md_annotate::save_annotated])
+        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project, qiew_frame::launch::take_anchor, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, stdin::stdin_session, md_annotate::read_document, md_annotate::save_annotated])
         .setup(|app| {
             qiew_frame::setup(app, &INFO);
+            if let Some(stdin) = app.try_state::<stdin::Stdin>() {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.set_title(&format!("{} – Marq", stdin.title()));
+                }
+                stdin::start(app.handle());
+            }
             Ok(())
         })
         .build(tauri::generate_context!())

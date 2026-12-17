@@ -30,7 +30,11 @@ struct Image {
 
 pub fn exporter() -> Exporter {
     Exporter::new("HTML", "html", |app, content| {
-        let source = app.state::<Viewer>().current().ok_or("No file is open.")?;
+        // A document from standard input has no file: it is named after the window.
+        let source = match app.try_state::<crate::stdin::Stdin>() {
+            Some(stdin) => crate::stdin::file_name(&stdin.title()),
+            None => app.state::<Viewer>().current().ok_or("No file is open.")?,
+        };
         let rendered: Rendered =
             serde_json::from_str(&content.ok_or("Nothing to export.")?).map_err(|e| e.to_string())?;
         Ok(Exported { content: page(&source, rendered).into_bytes(), source })

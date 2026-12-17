@@ -116,8 +116,11 @@ pub fn setup(app: &App, info: &'static AppInfo) {
             window.state::<Viewer>().show(&window);
         });
     }
+    // A window another program feeds (`--stdin`) does not ask about files.
     #[cfg(target_os = "linux")]
-    default_handler::offer(app.handle(), info);
+    if !launch::get().stdin {
+        default_handler::offer(app.handle(), info);
+    }
     let _ = info;
     updates::check_in_background(app.handle());
 }

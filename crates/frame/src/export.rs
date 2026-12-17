@@ -141,7 +141,8 @@ pub fn export_file(content: Option<String>, app: AppHandle, window: WebviewWindo
         if !extension.is_empty() {
             dialog = dialog.add_filter(exporter.label, &[extension.as_str()]);
         }
-        if let Some(dir) = exported.source.parent() {
+        // A document without a file (Marq `--stdin`) has a bare name: the dialog starts where it likes.
+        if let Some(dir) = exported.source.parent().filter(|d| !d.as_os_str().is_empty()) {
             dialog = dialog.set_directory(dir);
         }
         let Some(target) = dialog.blocking_save_file() else { return Ok(None) };

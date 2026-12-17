@@ -3,12 +3,18 @@
 //! viewer knowing about it.
 //!
 //! ```text
-//! <app> [<file> | -] [--line <n>] [--anchor <id>] [--geometry <W>x<H>+<X>+<Y>] [--reuse] [--annotate] [--id <text>] [--repo <path>] [--file <part>] [--reference-root <dir>]
+//! <app> [<file> | - | --stdin [--title <text>]] [--line <n>] [--anchor <id>] [--geometry <W>x<H>+<X>+<Y>] [--reuse] [--annotate] [--id <text>] [--repo <path>] [--file <part>] [--reference-root <dir>]
 //! ```
 //!
 //! - `-` reads the document from standard input (`git diff | dirq -`). It is
 //!   kept as a file of the app's own in the runtime directory, removed when
 //!   the window is closed.
+//! - `--stdin` (only apps that say so, Marq): the document comes from standard input as a stream,
+//!   one version after the other, and nothing is kept on disk. The app reads it itself
+//!   ([`get`]`().stdin`); the frame only sees to it that such a window is a process of its own: it is
+//!   never handed to a running window, takes no handovers (`--reuse` is ignored) and names no file.
+//!   `--title` names the window then. A viewer that does not know `--stdin` ignores it and opens an
+//!   empty window, so a caller asks `--help` first, which every viewer answers without a window.
 //! - `--line` shows that line of the file once it is open.
 //! - `--anchor` shows the heading with that id once the file is open (Marq: the id a link
 //!   `file.md#id` names). An app without headings ignores it.
@@ -58,7 +64,7 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 use crate::AppInfo;
 
 /// Options that are followed by a value (which is therefore not the file).
-const WITH_VALUE: &[&str] = &["--line", "--anchor", "--geometry", "--export-html", "--id", "--repo", "--file", "--reference-root"];
+const WITH_VALUE: &[&str] = &["--title", "--line", "--anchor", "--geometry", "--export-html", "--id", "--repo", "--file", "--reference-root"];
 
 /// Where a window is to be: content size and position in physical pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -111,6 +117,10 @@ pub struct Launch {
     pub focus: Option<String>,
     /// What references are relative to (`--reference-root`).
     pub reference_root: Option<String>,
+    /// The document comes from standard input as a stream (`--stdin`, see the module).
+    pub stdin: bool,
+    /// The window's title for such a document (`--title`).
+    pub title: Option<String>,
 }
 
 impl Launch {
@@ -123,6 +133,8 @@ impl Launch {
                 "--anchor" => launch.anchor = args.next().filter(|v| !v.is_empty()),
                 "--geometry" => launch.placement = args.next().and_then(|v| Placement::parse(&v)),
                 "--reuse" => launch.reuse = true,
+                "--stdin" => launch.stdin = true,
+                "--title" => launch.title = args.next().filter(|v| !v.is_empty()),
                 "--annotate" => launch.annotate = true,
                 "--id" => launch.id = args.next().filter(|v| !v.is_empty()),
                 "--repo" => launch.repo = args.next().filter(|v| !v.is_empty()),
@@ -134,6 +146,11 @@ impl Launch {
                 _ if launch.file.is_none() => launch.file = Some(arg),
                 _ => {}
             }
+        }
+        if launch.stdin {
+            // A window of its own, with nothing but the stream (see the module's `--stdin`).
+            launch.file = None;
+            launch.reuse = false;
         }
         launch
     }
@@ -557,6 +574,17 @@ mod tests {
         assert_eq!(launch(&["--annotate", "a.md"]).file.as_deref(), Some("a.md"));
         assert!(launch(&["-", "--reuse", "--annotate", "--annotate"]).annotate);
         assert!(launch(&["--line", "3", "--annotate"]).annotate);
+    }
+
+    #[test]
+    fn a_stream_from_standard_input_is_a_window_of_its_own() {
+        let l = launch(&["--stdin", "--title", "Einkauf", "--reuse"]);
+        assert!(l.stdin);
+        assert_eq!(l.title.as_deref(), Some("Einkauf"), "the title is not the file");
+        assert_eq!((l.file, l.reuse), (None, false), "no file, no handover");
+        assert_eq!(launch(&["--stdin", "a.md"]).file, None);
+        assert_eq!(launch(&["--title", "x", "a.md"]).file.as_deref(), Some("a.md"));
+        assert!(!launch(&["a.md"]).stdin);
     }
 
     #[test]

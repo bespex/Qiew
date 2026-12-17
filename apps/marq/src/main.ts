@@ -11,7 +11,8 @@ import { createDiagrams } from "@qiew/frame/diagrams";
 import { ABSOLUTE, createMarkdown, joinPath, resolveImages, sanitize, type LocalImage } from "@qiew/frame/markdown";
 import { drawMath, mathForExport } from "@qiew/frame/math";
 import { onRevealRequest, revealElement, revealHeading, revealLaunchAnchor, revealLaunchLine } from "@qiew/frame/launch";
-import { openInitial } from "@qiew/frame/reveal";
+import { openInitial, reveal } from "@qiew/frame/reveal";
+import { restoreAfterReload } from "@qiew/frame/reload";
 import { closeSearch, initSearch, refreshSearch } from "@qiew/frame/search";
 import { effectiveView } from "@qiew/frame/views";
 import { initWide, layoutWide } from "./wide";
@@ -34,6 +35,16 @@ interface Doc {
   /** The file can be written (only asked when `annotate`). */
   writable: boolean;
 }
+
+/** `marq --stdin`: what another program sends, without a file (backend `stdin.rs`). */
+interface StdinSession {
+  title: string;
+  /** The latest document, if one came before the page was (re)loaded. */
+  document: Doc | null;
+}
+
+/** What the history and `current` call the document from standard input, which has no path. */
+const STDIN = "<stdin>";
 
 const MD_EXT = /\.(md|markdown|mdown|mkd)$/i;
 
@@ -74,7 +85,8 @@ function render(doc: Doc, keepScroll: boolean) {
   if (!keepScroll) diagrams.reset();
   resetNotes();
   article.innerHTML = sanitize(md.render(doc.content));
-  localImages = resolveImages(article, doc.dir);
+  // Without a file (--stdin) relative images have nothing to be relative to.
+  localImages = doc.dir ? resolveImages(article, doc.dir) : new Map();
 
   // Per document: a file opened by a link, or handed over again without --annotate, is read-only.
   document.body.classList.toggle("annotate", doc.annotate);
@@ -272,7 +284,7 @@ article.addEventListener("click", (e) => {
     setBackEnabled(true);
   } else if (/^(https?:|mailto:)/i.test(href)) {
     openUrl(href);
-  } else if (!ABSOLUTE.test(href)) {
+  } else if (current.dir && !ABSOLUTE.test(href)) {
     const hash = href.indexOf("#");
     const file = hash < 0 ? href : href.slice(0, hash);
     if (!MD_EXT.test(file)) return;
@@ -282,6 +294,8 @@ article.addEventListener("click", (e) => {
 });
 
 getCurrentWebview().onDragDropEvent((event) => {
+  // The window shows what another program sends; a dropped file has no place in it.
+  if (document.body.classList.contains("stdin")) return;
   const p = event.payload;
   if (p.type === "enter" || p.type === "over") {
     document.body.classList.add("dragging");
@@ -309,4 +323,33 @@ listen<Doc>("file-changed", ({ payload }) => {
 });
 listen<string>("open-file", ({ payload }) => open(payload));
 
-openInitial(empty, (path) => open(path, "replace"));
+/** Shows a document from standard input, in place of the one before. */
+function showStdin(doc: Doc) {
+  const first = current === null;
+  if (!first && doc.content === current!.content) return;
+  current = { ...doc, path: STDIN };
+  if (first) history.replaceState({ path: STDIN, idx: 0, scroll: 0 } satisfies NavState, "");
+  render(current, !first);
+  if (first) {
+    reveal();
+    void restoreAfterReload();
+  }
+}
+
+/** Started with --stdin: the documents come as events, the window has no file. */
+function startStdin(session: StdinSession) {
+  document.body.classList.add("stdin");
+  empty.textContent = "Wartet auf den Inhalt …";
+  if (session.document) showStdin(session.document);
+}
+
+// Listening first: a document that comes meanwhile is in the session or in the event.
+listen<Doc>("stdin-document", ({ payload }) => {
+  if (document.body.classList.contains("stdin")) showStdin(payload);
+})
+  .then(() => invoke<StdinSession | null>("stdin_session"))
+  .catch(() => null)
+  .then((session) => {
+    if (session) startStdin(session);
+    else void openInitial(empty, (path) => open(path, "replace"));
+  });

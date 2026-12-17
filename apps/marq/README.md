@@ -107,6 +107,29 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 - **Previous and next file:** ←/→ (unless something there scrolls sideways) or the
   arrows in the toolbar. Paging does not add to the history of back and forward.
 
+## Show Markdown from another app
+
+`marq --stdin [--title <text>]` shows what another program sends over standard input, live and without a
+file: an app that edits Markdown but does not render it (Tasqlet) gets a rendered preview beside it.
+
+- **Protocol:** UTF-8 text, each document ended by a NUL byte (`\0`). Each complete document replaces the one
+  shown, keeping the place on the page; several within 100 ms count as one, the last. When the input ends, the
+  window closes (a document without its NUL at that point is dropped). Closing the window ends Marq: the sender
+  then gets a broken pipe and should take that as "preview closed".
+- **Window:** a process and window of its own, titled "<text> – Marq" (without `--title`: "Marq"). `--reuse`
+  does not apply, and Marq does not ask to become the default viewer.
+- **What stays:** outline, search, web links, anchors, Mermaid, formulas, copy the source, HTML export (named
+  after the title). **What goes**, because it needs a file: paging through a folder, links to other Markdown
+  files, relative images, `--annotate`, dropping a file on the window. Marq writes nothing, not even a temporary
+  file (unlike `marq -`, which keeps standard input as a file while the window is open).
+- **Finding out whether Marq can do it:** `marq --help` lists `--stdin`. Like `--version` it ends without a
+  window in every Marq; asking with `--stdin` itself would not do, since an older Marq ignores the option and
+  opens an empty window.
+
+```sh
+(printf '# One\0'; sleep 1; printf '# Two\n\n- a\n- b\0'; sleep 2) | marq --stdin --title Test
+```
+
 ## Build from source
 
 Marq is part of the [Qiew](../../README.md) monorepo; see there for requirements, building and releasing.
