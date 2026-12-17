@@ -20,7 +20,8 @@
  * its block again.
  *
  * Margin button and input card are the frame's (@qiew/frame/annotate), the same as in Dirq; here is
- * only where they go and what saving does.
+ * only where they go and what saving does. A document from --stdin has no file: its comments are
+ * sent instead (send-ui.ts), which uses the placing from here.
  */
 import {
   COMMENT_TYPES,
@@ -53,7 +54,8 @@ let shown: () => Shown | null;
 /** Takes the text just written: renders it at once (and the live reload that follows is ignored). */
 let written: (content: string) => void;
 
-const layer = document.createElement("div");
+/** Where buttons and cards are placed, in page coordinates (also send-ui.ts). */
+export const layer = document.createElement("div");
 layer.className = "annotate-layer";
 
 /** The blocks that can take a comment, for the text rendered last. */
@@ -98,7 +100,7 @@ const TYPES: Record<string, string[]> = {
 };
 
 /** The block an element of the page shows, and the element to place things at. */
-function blockOf(el: Element | null): { ref: BlockRef; el: HTMLElement } | null {
+export function blockOf(el: Element | null): { ref: BlockRef; el: HTMLElement } | null {
   for (let e = el?.closest<HTMLElement>("[data-line]"); e && article.contains(e); e = e.parentElement?.closest<HTMLElement>("[data-line]")) {
     if (e.closest(".notes, .note-card")) return null;
     const types = TYPES[e.tagName];
@@ -111,7 +113,7 @@ function blockOf(el: Element | null): { ref: BlockRef; el: HTMLElement } | null 
 }
 
 /** The item of a list nearest to a height of the window (the list's padding and the gaps belong to no item). */
-function itemAt(list: HTMLElement, y: number): HTMLElement | null {
+export function itemAt(list: HTMLElement, y: number): HTMLElement | null {
   let best: HTMLElement | null = null;
   let dist = Infinity;
   for (const li of list.children) {
@@ -124,7 +126,7 @@ function itemAt(list: HTMLElement, y: number): HTMLElement | null {
 }
 
 /** The element that shows `ref` now; for a column its header cell. */
-function elementOf(ref: BlockRef): HTMLElement | null {
+export function elementOf(ref: BlockRef): HTMLElement | null {
   if (ref.type === "tr_open") return article.querySelector<HTMLElement>(`tr[data-line="${ref.line + 1}"]`);
   if (ref.type === "column") {
     const table = article.querySelector<HTMLTableElement>(`table[data-line="${ref.line + 1}"]`);
@@ -148,12 +150,12 @@ function marksOf(el: HTMLElement): HTMLElement | null {
 }
 
 /** Page coordinates of an element: the layer is placed on the page, not on the window. */
-function box(el: Element) {
+export function box(el: Element) {
   const r = el.getBoundingClientRect();
   return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, left: r.left + window.scrollX, width: r.width };
 }
 
-function column() {
+export function column() {
   const r = box(article);
   const cs = getComputedStyle(article);
   return { left: r.left + parseFloat(cs.paddingLeft), width: r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), gutter: r.left };

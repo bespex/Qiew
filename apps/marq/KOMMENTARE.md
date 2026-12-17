@@ -218,7 +218,8 @@ eigenes `color-scheme` nach dem System setzt).
 - Freigegeben sind außerdem die Markdown-Dateien **im selben Ordner** wie die Datei des letzten Aufrufs, wenn
   dieser `--annotate` sagte (zum Blättern; entschieden 2026-12-03), gleich ob man sie durch Blättern, Link oder
   Ablegen öffnet. Nicht: Unterordner, andere Ordner, symbolische Links, die aus dem Ordner hinausführen. Ein
-  späterer Aufruf ohne `--annotate` beendet das. Standardeingabe ist nie freigegeben. Ältere Viewer, die bei der
+  späterer Aufruf ohne `--annotate` beendet das. Standardeingabe (`marq -`) ist nie freigegeben; Text aus
+  `--stdin` hat keine Datei und wird mit `--annotate` nicht beschrieben, sondern gesendet (siehe unten). Ältere Viewer, die bei der
   Übergabe kein `annotate` mitschicken, gelten als „ohne“.
 - Das Dokument meldet `annotate` und `writable` an das Frontend; `body.annotate` und `body.annotate-readonly`
   schalten später die Bedienung.
@@ -283,3 +284,23 @@ D18, `markers.rs`), auch in Listeneinträgen und Zitaten und mehrzeilig; sie geh
 Büroklammer anhängt. Die KI **löscht** einen erledigten Kommentar, sie hakt nicht ab; Abhaken bleibt ein Handgriff des
 Nutzers in Marq. Abgehakte Kommentare zählen in CodeDeck nicht als Hinweis. Weiteres auf CodeDeck-Seite steht in
 CodeDecks `docs/QIEW.md`.
+
+## Text aus `--stdin`: Kommentare werden gesendet
+
+Gebaut 2026-12-17. `marq --stdin --annotate --id <kennung>` mit `CODEDECK_SOCKET` in der Umgebung: Es gibt keine Datei,
+also schreibt Marq nichts. Jeder Kommentar geht als `block_comment` an den Socket (Nachricht und Felder:
+`docs/ANNOTATE.md`, Abschnitt 4.1), Entfernen als `block_comment_remove`. Ohne `--annotate` bleibt `--stdin` ohne
+Randknopf; ohne `--id` oder ohne erreichbaren Socket bleiben die Notizen im Fenster mit „not sent“, die Liste in der
+Leiste unten kopiert sie als Markdown.
+
+- Bedienung wie in Dirq: Randknopf mit Blase und Pfeil (kein „+“, der Kommentar kommt nicht ins Dokument),
+  Eingabekarte mit dem Hinweis „Comment for the AI: goes to CodeDeck and out with your next prompt.“, Knopf
+  „Send to CodeDeck“, nur der Typ `@ai`. Die Notiz steht unter dem Block (nicht als Marke im Rand) und zeigt den
+  Zustand. Ctrl+Alt+M und + wie bei Dateien; F8 springt durch die Notizen.
+- Kommentierbar sind ganze Blöcke, nicht Tabellenzeilen und -spalten. `line` ist die erste Zeile des Blocks in der
+  gerade gezeigten Fassung, `quote` seine Quelle.
+- Eine neue Fassung über stdin sendet nichts neu. Jede Notiz sucht ihren Block wieder (`findBlock` in
+  `apps/marq/src/stdin-comments.ts`): gleiche Quelle, eine Quelle, die mit der gesendeten beginnt, oder eine ähnliche;
+  sonst steht sie gedämpft oben.
+- Code: `apps/marq/src/send-ui.ts` (Oberfläche), `stdin-comments.ts` (Modell, Nachricht, Wiederfinden, Liste),
+  im Rahmen `codedeck.rs` (`block_comment`) und `launch::stream_grants` (Freigabe ohne Pfad).

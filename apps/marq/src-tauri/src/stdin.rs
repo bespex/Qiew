@@ -6,6 +6,9 @@
 //! document without its NUL when the input ends is dropped: the sender stopped in the middle of it.
 //! The end of the input closes the window: the preview belongs to what the sender has open.
 //!
+//! With `--annotate` the blocks may be commented; each comment goes to the program that started
+//! Marq (`CODEDECK_SOCKET`, frame `codedeck.rs`, `block_comment`), named by `--id`. Nothing is written.
+//!
 //! A caller finds out whether the installed Marq can do this with `marq --help`, which lists
 //! `--stdin`; that, like `--version`, ends without a window in every Marq since 0.2. Asking with
 //! `--stdin` itself would not do: a Marq that does not know it opens an empty window.
@@ -70,6 +73,12 @@ fn settle(first: String, documents: &Receiver<String>) -> (String, bool) {
 pub struct Session {
     title: String,
     document: Option<Document>,
+    /// `--annotate`: blocks may be commented, the comments are sent (never written).
+    annotate: bool,
+    /// They have somewhere to go: `CODEDECK_SOCKET` and `--id` of this call.
+    connected: bool,
+    /// What the caller named the document (`--id`), sent along as `doc`.
+    doc: Option<String>,
 }
 
 /// Managed by Tauri when Marq was started with `--stdin`.
@@ -77,7 +86,15 @@ pub struct Stdin(Mutex<Session>);
 
 impl Stdin {
     pub fn new(title: Option<String>) -> Self {
-        Self(Mutex::new(Session { title: title.unwrap_or_else(|| "Marq".into()), document: None }))
+        let given = qiew_frame::launch::stream_grants();
+        let doc = qiew_frame::launch::get().id.clone();
+        Self(Mutex::new(Session {
+            title: title.unwrap_or_else(|| "Marq".into()),
+            document: None,
+            annotate: given.annotate,
+            connected: given.annotate && given.codedeck_socket.is_some() && doc.is_some(),
+            doc,
+        }))
     }
 
     pub fn title(&self) -> String {

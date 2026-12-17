@@ -21,6 +21,7 @@ import { initOutline, updateOutline } from "./outline";
 import { initToolbar, setBackEnabled, updateToolbar } from "./toolbar";
 import { initNotes, installNotes, resetNotes, restoreNotes } from "@qiew/frame/md-annotate/notes";
 import { afterRender, initAnnotate } from "./annotate-ui";
+import { afterSendRender, initSend } from "./send-ui";
 import { relocateBlock } from "@qiew/frame/md-annotate/annotate";
 
 setApp("marq");
@@ -41,6 +42,12 @@ interface StdinSession {
   title: string;
   /** The latest document, if one came before the page was (re)loaded. */
   document: Doc | null;
+  /** --annotate: blocks may be commented; the comments are sent, never written (send-ui.ts). */
+  annotate: boolean;
+  /** They have somewhere to go: CODEDECK_SOCKET and --id. */
+  connected: boolean;
+  /** --id, sent along as `doc`. */
+  doc: string | null;
 }
 
 /** What the history and `current` call the document from standard input, which has no path. */
@@ -102,6 +109,7 @@ function render(doc: Doc, keepScroll: boolean) {
   const before = rendered;
   rendered = doc.content;
   afterRender();
+  afterSendRender();
   restoreNotes((block) => relocateBlock(before, doc.content, block));
   void diagrams.draw();
   drawMath(article).then((any) => {
@@ -132,7 +140,7 @@ function exportContent(): string {
     images.push(local);
   });
   // The diagrams' buttons and the comments' marks belong to the window, not to the page.
-  copy.querySelectorAll(".mermaid-open, .notes, .note-card").forEach((el) => el.remove());
+  copy.querySelectorAll(".mermaid-open, .notes, .note-card, .sent-notes").forEach((el) => el.remove());
   mathForExport(copy);
   // A <source> for another image of the same picture would point into the app; the <img> stands for it.
   copy.querySelectorAll("source[srcset]").forEach((source) => {
@@ -340,6 +348,8 @@ function showStdin(doc: Doc) {
 function startStdin(session: StdinSession) {
   document.body.classList.add("stdin");
   empty.textContent = "Wartet auf den Inhalt …";
+  // --annotate: comments go to the program that started Marq
+  initSend(article, session, () => current?.content ?? "", layoutWide);
   if (session.document) showStdin(session.document);
 }
 

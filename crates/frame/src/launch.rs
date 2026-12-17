@@ -15,6 +15,8 @@
 //!   never handed to a running window, takes no handovers (`--reuse` is ignored) and names no file.
 //!   `--title` names the window then. A viewer that does not know `--stdin` ignores it and opens an
 //!   empty window, so a caller asks `--help` first, which every viewer answers without a window.
+//!   With `--annotate` the stream may be commented: its comments can only be sent
+//!   (`CODEDECK_SOCKET`), there is no file to write them to ([`stream_grants`]).
 //! - `--line` shows that line of the file once it is open.
 //! - `--anchor` shows the heading with that id once the file is open (Marq: the id a link
 //!   `file.md#id` names). An app without headings ignores it.
@@ -175,6 +177,8 @@ static GRANTS: Mutex<Option<HashMap<PathBuf, Grants>>> = Mutex::new(None);
 static ANNOTATE_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// Set by an app whose comments never go into the file: standard input may be annotated then.
 static ANNOTATE_STDIN: AtomicBool = AtomicBool::new(false);
+/// What this process's own call allowed for the document from `--stdin`, which has no path.
+static STREAM_GRANTS: Mutex<Option<Grants>> = Mutex::new(None);
 
 /// What a call allows the app to do with the file it names (Qiew `docs/ANNOTATE.md`). Per call and
 /// file, never kept: a later call for the same file replaces it, a file opened by a link or a drop
@@ -194,6 +198,13 @@ pub struct Grants {
 /// [`crate::handle_cli`]. Marq writes into the file and does not call it.
 pub fn annotate_stdin() {
     ANNOTATE_STDIN.store(true, Ordering::Relaxed);
+}
+
+/// What the app may do with the document from `--stdin`: what this process's own call allowed
+/// (`--annotate`, `CODEDECK_SOCKET`); nothing without `--stdin`. Never a later call's: such a
+/// window takes no handovers.
+pub fn stream_grants() -> Grants {
+    STREAM_GRANTS.lock().unwrap().clone().unwrap_or_default()
 }
 
 /// The file as the app opens it: symbolic links resolved.
@@ -376,6 +387,10 @@ pub(crate) fn init(info: &AppInfo) -> bool {
         }
     }
 
+    if launch.stdin {
+        // Its comments can only be sent: there is no file they could go into
+        *STREAM_GRANTS.lock().unwrap() = Some(Grants { annotate: launch.annotate, codedeck_socket: codedeck_socket.clone(), repo: None });
+    }
     if let Some(file) = launch.file.as_deref() {
         set_grants(Path::new(file), Grants { annotate, codedeck_socket, repo: launch.repo.clone() });
         *ANNOTATE_DIR.lock().unwrap() = annotate_dir(Path::new(file), annotate);

@@ -120,14 +120,27 @@ file: an app that edits Markdown but does not render it (Tasqlet) gets a rendere
   does not apply, and Marq does not ask to become the default viewer.
 - **What stays:** outline, search, web links, anchors, Mermaid, formulas, copy the source, HTML export (named
   after the title). **What goes**, because it needs a file: paging through a folder, links to other Markdown
-  files, relative images, `--annotate`, dropping a file on the window. Marq writes nothing, not even a temporary
-  file (unlike `marq -`, which keeps standard input as a file while the window is open).
+  files, relative images, dropping a file on the window. Marq writes nothing, not even a temporary file (unlike
+  `marq -`, which keeps standard input as a file while the window is open).
+- **Comments for the AI** (`--annotate --id <text>`, with `CODEDECK_SOCKET` in the environment): pointing at a
+  block shows a bubble with an arrow in the margin; a click (or Ctrl+Alt+M, or +) opens a card below the block.
+  The comment is not written anywhere: it is sent to the program that started Marq (CodeDeck) as one line of
+  JSON with the block's Markdown source, and goes to the AI with your next prompt there. The note below the
+  block says "sending…", "sent to CodeDeck" or "not sent" (with "Send again"); changing it sends it again,
+  removing it tells CodeDeck to drop it. When a new version comes in, each note stays at its block as long as
+  the block is still there (the same text or a close one), else it is shown dimmed at the top; nothing is sent
+  again. Without a socket, or without `--id`, nothing is sent: the notes stay in the window, and the list in
+  the bar at the foot copies them as Markdown. `marq --help` names `CODEDECK_SOCKET` at `--annotate`, so a
+  program can find out whether Marq can do this.
 - **Finding out whether Marq can do it:** `marq --help` lists `--stdin`. Like `--version` it ends without a
   window in every Marq; asking with `--stdin` itself would not do, since an older Marq ignores the option and
   opens an empty window.
 
 ```sh
 (printf '# One\0'; sleep 1; printf '# Two\n\n- a\n- b\0'; sleep 2) | marq --stdin --title Test
+# comments, with a listener that prints them:
+socat UNIX-LISTEN:/tmp/t.sock,fork - &
+(printf '# Title\n\nParagraph one.\0'; sleep 600) | CODEDECK_SOCKET=/tmp/t.sock marq --stdin --title T --annotate --id test1
 ```
 
 ## Build from source

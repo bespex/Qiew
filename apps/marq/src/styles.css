@@ -218,6 +218,47 @@ body.fullwidth .toolbar-inner { max-width: none; }
   pointer-events: none;
 }
 
+/* ---------------------------------------------------------------------------
+   Comments sent away (--stdin --annotate, send-ui.ts): the frame's notes below
+   their blocks, and the list above the bar at the foot.
+   --------------------------------------------------------------------------- */
+.markdown-body .sent-notes { display: grid; gap: 6px; margin: -8px 0 16px; max-width: 760px; font: 13px/1.45 var(--sans); }
+.markdown-body li > .sent-notes { margin: 6px 0; }
+.markdown-body .sent-notes.lost-notes { margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--q-line-soft); }
+.sent-box { padding: 2px 0; border: 1px solid color-mix(in srgb, var(--sx-accent) 30%, var(--sx-line)); border-radius: 6px; background: color-mix(in srgb, var(--sx-accent) 7%, var(--sx-bg)); }
+.sent-box:has(.launch-line) { background: color-mix(in srgb, var(--sx-accent) 22%, var(--sx-bg)); }
+.sent-hint { color: var(--sx-ink-2); font-size: 12px; }
+.sent-list {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--pbar-h, 0px) + 8px);
+  z-index: 7;
+  display: grid;
+  gap: 4px;
+  width: min(360px, calc(100vw - 24px));
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 10px;
+  font: 13px/1.45 var(--sans);
+  color: var(--sx-ink);
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+.sent-title { font-weight: 600; font-size: 12px; color: var(--sx-ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.sent-warn { color: var(--sx-warn); font-size: 12px; }
+.sent-entry { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 3px 6px; border-radius: 6px; border-left: 2px solid var(--sx-accent); color: var(--sx-ink); cursor: pointer; }
+.sent-entry:hover { background: var(--q-surface); }
+.sent-entry.unsent { border-left-color: var(--sx-warn); }
+.sent-entry.lost { opacity: 0.6; }
+.sent-entry .where { color: var(--sx-ink-2); font-variant-numeric: tabular-nums; }
+.sent-entry .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sent-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+.sent-actions button { padding: 3px 8px; font: inherit; font-size: 12px; color: var(--sx-ink); background: none; border: 1px solid var(--sx-line); border-radius: 5px; cursor: pointer; }
+.sent-actions button:hover { background: var(--q-surface); }
+.sent-actions button.primary { background: var(--sx-accent-fill); border-color: var(--sx-accent-fill); color: var(--sx-on-accent); }
+
 /* Formulas (math.ts). Until KaTeX has drawn them, their source is shown. */
 .markdown-body .math-block { margin: 0 0 16px; overflow-x: auto; overflow-y: hidden; }
 .markdown-body .math-block:not(.drawn) { white-space: pre-wrap; font-family: var(--fontStack-monospace, monospace); }

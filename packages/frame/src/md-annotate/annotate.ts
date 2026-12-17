@@ -274,6 +274,20 @@ export function annotatableBlocks(src: string): BlockRef[] {
   return out;
 }
 
+/**
+ * The Markdown source of a block, as written (blank lines at its end left out); null if there is
+ * no such block. A row is its line; a column the table's header line.
+ */
+export function blockSource(src: string, block: BlockRef): string | null {
+  const { lines, tokens } = parse(src);
+  if (block.type === "tr_open" || block.type === "column") return lines.text[block.line] ?? null;
+  const tok = tokens.find((t) => t.map?.[0] === block.line && t.type === block.type);
+  if (!tok?.map) return null;
+  const text = lines.text.slice(tok.map[0], tok.map[1]);
+  while (text.length > 1 && !text[text.length - 1].trim()) text.pop();
+  return text.join("\n");
+}
+
 // ---- Line prefixes: blockquote markers and list indentation ---------------------------------
 
 interface Segment {

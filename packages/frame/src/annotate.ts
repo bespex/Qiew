@@ -375,11 +375,14 @@ export function noteAction(e: Event): { act: string; id: string; button: HTMLBut
 
 /** What `sendComment` makes one line of JSON of (docs/ANNOTATE.md, 4). */
 export interface Outgoing {
-  action: "line_comment" | "line_comment_remove";
+  /** `line_comment*`: a line of a file (Dirq); `block_comment*`: a block of a document without a file (Marq --stdin). */
+  action: "line_comment" | "line_comment_remove" | "block_comment" | "block_comment_remove";
   id: string;
   file?: string;
   line?: number;
   code?: string;
+  /** The Markdown source of the block (`block_comment`). */
+  quote?: string;
   text?: string;
   session?: string;
   doc?: string;
@@ -387,6 +390,7 @@ export interface Outgoing {
 
 /**
  * Sends a comment on the document at `path` to the program that started the viewer. Only for a
- * document opened with --annotate and CODEDECK_SOCKET; otherwise it fails with the reason.
+ * document opened with --annotate and CODEDECK_SOCKET; otherwise it fails with the reason. `path`
+ * "" is the document from --stdin (Marq), which has none.
  */
 export const sendComment = (path: string, message: Outgoing) => invoke<void>("send_comment", { path, message });

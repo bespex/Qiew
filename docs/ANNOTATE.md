@@ -12,7 +12,8 @@ Geltungsbereich: hier steht, was die Parameter für **Dirq** bedeuten. Marq (eig
 anderer Wirkung (es schreibt `<!-- @ai: … -->` in die Datei, siehe `apps/marq/KOMMENTARE.md`), Hyqe ebenso
 (`apps/hyqe/KOMMENTARE.md`). Eine Ausnahme vom
 „je Dokument“ hat Marq: die Freigabe umfasst auch die Markdown-Dateien im Ordner der genannten Datei. Der **Name und die Grundregeln** (Abschnitte 1 und 2) sind für alle gleich und dürfen
-nicht auseinanderlaufen.
+nicht auseinanderlaufen. Für Text, den Marq über `--stdin` bekommt, gibt es keine Datei: dort sendet Marq wie Dirq
+(Abschnitt 4.1).
 
 ---
 
@@ -175,6 +176,54 @@ nicht Committetes), nicht für einen alten Commit oder einen Snapshot; dort bez�
 
 **Datenschutz:** Der Socket gehört dem Nutzer (Rechte `0600`, `hub.rs`). Dirq sendet nur diese Nachrichten, nie den Inhalt
 von Dateien über die eine Zeile hinaus.
+
+### 4.1 Marq mit `--stdin`: Kommentare zu Blöcken
+
+Gebaut 2026-12-17 (Marq 0.19.0). CodeDeck zeigt die Antwort einer KI-Runde live in Marq (`marq --stdin`, jede Fassung mit NUL
+abgeschlossen) und will Absätze daraus kommentieren lassen. Eine Datei, in die Marq schreiben könnte, gibt es dabei nicht;
+die Kommentare gehen deshalb über denselben Rückweg wie in Dirq.
+
+```sh
+CODEDECK_SOCKET=<pfad> marq --stdin --title "<Session> · Runde 3" --annotate --id <session>:<runde>
+```
+
+- `--annotate` mit `--stdin`: Blöcke (Absatz, Überschrift, Liste, Listenpunkt, Zitat, Code, Tabelle als Ganzes) dürfen
+  kommentiert werden; jeder Kommentar **geht an den Socket**, nichts wird geschrieben. Ohne `--annotate` bleibt `--stdin`,
+  wie es war (kein Randknopf). Die Freigabe gilt für das Fenster dieses Aufrufs (`launch::stream_grants`); ein
+  `--stdin`-Fenster nimmt keine Übergaben an, `--reuse` gibt es dort nicht.
+- `--id` nennt das Dokument und geht als `doc` mit. **Ohne `--id` wird nicht gesendet** (CodeDeck könnte den Kommentar
+  keiner Runde zuordnen); die Notiz bleibt dann im Fenster mit „not sent“.
+- Bedienung wie in Dirq (Randknopf mit Blase und Pfeil, Eingabekarte, Notiz unter dem Block), nur der Typ `@ai`. Ändern
+  sendet dieselbe `id` noch einmal (mit Zeile und Quelle des Blocks in der gerade gezeigten Fassung), Entfernen sendet
+  `block_comment_remove`.
+- **Neue Fassung über stdin:** Jede Notiz bleibt an ihrem Block, solange er sich wiederfinden lässt: gleiche Quelle, eine
+  Quelle, die mit der gesendeten beginnt (die KI schreibt noch), oder eine ähnliche (Buchstabenpaare: ähnlich als Ganzes
+  oder, bei mindestens 10 Zeichen, der größte Teil der gesendeten Quelle noch enthalten); unter gleich guten der nächste
+  zur alten Stelle. Sonst steht sie gedämpft oben („block changed“). Nichts wird dabei erneut gesendet.
+- **Ohne erreichbaren Socket:** „not sent“ (mit „Send again“, wenn ein Socket genannt ist); die Liste in der Leiste unten
+  bietet „Copy as list“ (Markdown: der Block als Zitat, darunter der Kommentar). Das erste Esc schließt das Fenster nicht,
+  solange Kommentare nicht angekommen sind.
+
+```json
+{"v":1,"action":"block_comment","source":"marq","id":"k3f9a2c1x0yz","line":12,"quote":"<Markdown-Quelle des Blocks>","text":"Kommentar","doc":"<--id>"}
+{"v":1,"action":"block_comment_remove","source":"marq","id":"k3f9a2c1x0yz","doc":"<--id>"}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `action` | `block_comment` (anlegen/ersetzen) oder `block_comment_remove` |
+| `source` | `"marq"` |
+| `id` | von Marq vergeben (zufällig, 12 Zeichen; erlaubt sind 8–64), gleiche `id` ersetzt |
+| `doc` | der Wert von `--id`; Pflicht |
+| `line` | erste Zeile des Blocks in der Markdown-Quelle der gerade gezeigten Fassung, ab 1 |
+| `quote` | die Markdown-Quelle des Blocks wie gesendet (Leerzeilen am Ende weg), höchstens 2000 Zeichen |
+| `text` | der Kommentar, höchstens 10 000 Zeichen |
+
+Kein `file`, kein `code`, kein `session`. Im Rahmen: `Outgoing`/`message_line` in `crates/frame/src/codedeck.rs`;
+`send_comment` mit leerem `path` meint das stdin-Dokument.
+
+**Erkennung durch CodeDeck:** `marq --help` nennt bei `--annotate` das Wort `CODEDECK_SOCKET` (nur ein Marq, das so sendet).
+Ein älteres Marq ignoriert `--annotate` bei `--stdin` still; CodeDeck setzt es nur, wenn die Erkennung klappt.
 
 ---
 

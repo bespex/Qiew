@@ -6,7 +6,8 @@
 //! ([`md_annotate`]). Besides, the HTML export writes to a path the user picked
 //! in the save dialog ([`export`]); as an AppImage, an accepted update
 //! replaces the image file. With `--stdin` ([`stdin`]) Marq shows what another program
-//! sends and touches no file at all.
+//! sends and touches no file at all; with `--annotate` too, its comments are only sent to the
+//! program that started it (`CODEDECK_SOCKET`).
 
 mod export;
 mod stdin;
@@ -40,19 +41,20 @@ static INFO: AppInfo = AppInfo {
         "Search (Ctrl+F), copy the source, eleven colour themes.",
         "Pages through the Markdown files of a folder (←/→).",
         "Exports the page as one HTML file.",
-        "Shows what another program sends over standard input, live, without a file (--stdin).",
+        "Shows what another program sends over standard input, live, without a file (--stdin); with --annotate its blocks take comments for the AI, sent to CodeDeck.",
     ],
     usage: &[],
     options: &[
         (
             "--annotate",
-            "allow comments on the blocks of this file and of the Markdown files beside it (<!-- @ai: … -->): Marq writes them into the file, nothing else",
+            "allow comments on blocks: written into the file and the Markdown files beside it (<!-- @ai: … -->), nothing else; or, with --stdin, sent to CODEDECK_SOCKET, nothing written",
         ),
         (
             "--stdin",
             "show the documents standard input sends, each ended by a NUL byte, the latest replacing the one before; closes when the input ends",
         ),
         ("--title <text>", "with --stdin: the window's title"),
+        ("--id <text>", "with --stdin --annotate: names the document in the comments sent; without it none are sent"),
     ],
 };
 
@@ -156,7 +158,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Viewer::default())
         .manage(export::exporter())
-        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project, qiew_frame::launch::take_anchor, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, stdin::stdin_session, md_annotate::read_document, md_annotate::save_annotated])
+        .invoke_handler(tauri::generate_handler![open_file, sibling_files, initial_file, show_window, qiew_frame::about::about_info, qiew_frame::about::open_about_link, qiew_frame::export::export_info, qiew_frame::export::export_file, qiew_frame::launch::take_line, qiew_frame::launch::ai_reference, qiew_frame::launch::reference_project, qiew_frame::launch::take_anchor, qiew_frame::siblings::has_viewer, qiew_frame::siblings::open_in_viewer, stdin::stdin_session, qiew_frame::codedeck::send_comment, md_annotate::read_document, md_annotate::save_annotated])
         .setup(|app| {
             qiew_frame::setup(app, &INFO);
             if let Some(stdin) = app.try_state::<stdin::Stdin>() {
