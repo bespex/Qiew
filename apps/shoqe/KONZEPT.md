@@ -201,13 +201,13 @@ Theme nur auf das Deck).
 
 | Wort in `theme:` | Wirkung |
 |---|---|
-| ein Theme des Kits (`paper`, `fjord`, …, ohne `auto`) | die Folien in dessen Farben |
+| ein Theme des Kits (`sonne`, `dusk`, …, ohne `auto`) | die Folien in dessen Farben |
 | fehlt, `shoqe` | Form wie oben: Band |
 | `line`, `shoqe-line` | Kopf- und Fußzeile ohne Band, nur mit Haarlinie innerhalb der Ränder (Entwurf A1) |
 | `plain` | ohne Gestaltung: Farben des Themes, keine Linien, Bänder, Tönungen |
 | anderes Wort | übergangen |
 
-Beispiele: `theme: fjord`, `theme: fjord line`, `theme: plain`. Die Folien lesen nur Rollen des Kits: Grund, Text,
+Beispiele: `theme: dusk`, `theme: dusk line`, `theme: plain`. Die Folien lesen nur Rollen des Kits: Grund, Text,
 Akzent (`accent` für Flächen, `accent-ink` für Text), für `invert` den invertierten Grund (`inv`, `on-inv`,
 `accent-inv`), Code `code-*`. Bunt (`colorful`) zeigt statt des einen Akzents seine vier Bereichsfarben: oben als
 Streifen, Titelfolie in Blau, Kapitelfolien reihum in Blau, Mint, Gelb und Koralle, Überschriften und Listenpunkte in

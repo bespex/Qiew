@@ -1,7 +1,7 @@
 ---
 marp: true
 title: Readable Slides
-theme: fjord line
+theme: dusk line
 paginate: true
 header: Readable Slides
 footer: "**Trail Team** · December 2026"
@@ -32,8 +32,8 @@ footer: "**Trail Team** · December 2026"
 
 ```yaml
 marp: true
-theme: fjord line
-theme: fjord line
+theme: dusk line
+theme: dusk line
 paginate: true
 ```
 

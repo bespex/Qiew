@@ -6,7 +6,7 @@
 //   --shot <name>    only this image (repeatable); default: all, see shots.mjs
 //   --review         take the images in REVIEW instead (every app, to check the themes;
 //                    never for the website)
-//   --theme <name>   theme to take (repeatable): light, dark, a kit theme (fjord, …) or all;
+//   --theme <name>   theme to take (repeatable): light, dark, a kit theme (dusk, …) or all;
 //                    default: light and dark
 //   --no-build       use the existing apps/<app>/dist instead of building first
 //   --readme         also copy the PNGs to apps/<app>/docs/images/

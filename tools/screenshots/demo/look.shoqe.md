@@ -31,7 +31,7 @@ footer: "**Trail Team** · December 2026"
 
 ```yaml
 marp: true
-theme: fjord line
+theme: dusk line
 paginate: true
 ```
 

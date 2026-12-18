@@ -22,11 +22,11 @@ export const SLIDE_THEMES: readonly string[] = KIT.map((t) => t.id);
 
 /**
  * The words that name a kit theme in `theme:`: its id and its English and German names, any case
- * (`elegance`, `amber`, `Bernstein`), so a presentation can use the name the menu shows.
+ * (`dusk`, `Dusk`, `Dämmerung`), so a presentation can use the name the menu shows.
  */
 const THEME_WORDS = new Map<string, string>(KIT.flatMap((t) => [t.id, t.name.en, t.name.de].map((w) => [w.toLowerCase(), t.id] as [string, string])));
 
-/** The word Shoqe writes for a kit theme: its English name in lower case (`amber`), as the menu says. */
+/** The word Shoqe writes for a kit theme: its English name in lower case (`slate`), as the menu says. */
 const themeWord = (id: string) => KIT.find((t) => t.id === id)?.name.en.toLowerCase() ?? id;
 
 /** Whether a kit theme is a dark one. */
@@ -34,7 +34,7 @@ export const isDarkTheme = (id: string) => KIT.find((t) => t.id === id)?.scheme 
 
 /**
  * Reads `theme:`: a kit theme for the colours and a form, in one line and any order
- * (`fjord`, `amber line`, `plain`, `shoqe-line`); a kit theme by its id or its name. Words Shoqe does not know are passed over, like
+ * (`dusk`, `slate line`, `plain`, `shoqe-line`); a kit theme by its id or its name. Words Shoqe does not know are passed over, like
  * Marp's own themes: without a kit theme the slides follow the viewer's theme.
  */
 export function parseTheme(value: string): { form: Theme; colors: string | null } {

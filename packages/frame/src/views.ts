@@ -19,7 +19,7 @@ export const VIEWS: { id: ViewId; label: string; dark: boolean }[] = [
 ];
 
 /** Qiew's own colour themes before the kit, and the theme a stored choice moves to. */
-const FORMER: Record<string, ViewId> = { "soft-light": "paper", "soft-dark": "graphite", nord: "fjord" };
+const FORMER: Record<string, ViewId> = { "soft-light": "sonne", "soft-dark": "graphite" };
 
 const storageKey = () => `${appId()}.view`;
 const systemDark = matchMedia("(prefers-color-scheme: dark)");

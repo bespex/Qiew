@@ -66,7 +66,7 @@ const FORMS: { id: Theme; label: string }[] = [
   { id: "shoqe-line", label: "Line" },
   { id: "plain", label: "Plain" },
 ];
-/** The names the kit gives its themes (Dune, Cliff, …), not their ids; the slides' menu is English. */
+/** The names the kit gives its themes (Sun, Cliff, …), not their ids; the slides' menu is English. */
 const NAMES = new Map(KIT.map((t) => [t.id, t.name.en]));
 
 const ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12" rx="1.5" /><path d="M3.5 8.5h17M9 20.5h6M12 17v3.5" /></svg>`;

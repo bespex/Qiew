@@ -4,7 +4,7 @@
 //   name    file name without theme suffix, e.g. "jayq" -> jayq-light.png, jayq-dark.png
 //   file    demo file to open (tools/screenshots/demo)
 //   width   window width in CSS pixels (images are taken at 2x); height likewise
-//   views   optional: use another kit theme for a theme, e.g. { dark: "fjord" }
+//   views   optional: use another kit theme for a theme, e.g. { dark: "dusk" }
 //   steps   what to do after the file is open:
 //             { split: true }                  open the split view (Jayq, Xaq)
 //             { filter: "<jq filter>" }        type it into the editor and run it
@@ -20,8 +20,8 @@ import { THEMES as KIT } from "@bespex/themes";
 
 // light and dark are the kit's light and dark theme; every kit theme can be named itself.
 export const THEMES = {
-  light: "paper",
-  dark: "graphite",
+  light: "sonne",
+  dark: "venus",
   ...Object.fromEntries(KIT.map((t) => [t.id, t.id])),
 };
 
@@ -39,15 +39,15 @@ const SPLIT = { width: 1440, height: 620 };
 
 export const SHOTS = [
   {
-    app: "marq", name: "marq", file: "Trail-Notes.md", ...VIEWER, views: { dark: "fjord" },
+    app: "marq", name: "marq", file: "Trail-Notes.md", ...VIEWER, views: { dark: "dusk" },
     steps: [],
   },
   {
-    app: "xaq", name: "xaq", file: "orders.xml", ...VIEWER, views: { dark: "fjord" },
+    app: "xaq", name: "xaq", file: "orders.xml", ...VIEWER, views: { dark: "dusk" },
     steps: [],
   },
   {
-    app: "xaq", name: "xaq-split", file: "orders.xml", ...SPLIT, views: { dark: "fjord" },
+    app: "xaq", name: "xaq-split", file: "orders.xml", ...SPLIT, views: { dark: "dusk" },
     steps: [
       { split: true },
       {
@@ -80,11 +80,11 @@ export const SHOTS = [
     ],
   },
   {
-    app: "jayq", name: "jayq", file: "stations.json", ...VIEWER, views: { dark: "fjord" },
+    app: "jayq", name: "jayq", file: "stations.json", ...VIEWER, views: { dark: "dusk" },
     steps: [],
   },
   {
-    app: "jayq", name: "jayq-split", file: "stations.json", ...SPLIT, views: { dark: "fjord" },
+    app: "jayq", name: "jayq-split", file: "stations.json", ...SPLIT, views: { dark: "dusk" },
     steps: [
       { split: true },
       {
@@ -111,8 +111,8 @@ export const REVIEW = [
   { app: "maiqe", name: "review-maiqe", file: "trail.mmd", ...VIEWER, ready: "svg", steps: [{ wait: 800 }] },
   { app: "shoqe", name: "review-shoqe", file: "release.shoqe.md", ...VIEWER, ready: "#deck .slide", steps: [{ wait: 600 }] },
   // The slides follow the viewer's theme, all of them in the side panel; then the same deck naming
-  // theme: fjord line (the viewer's theme stays around it); then the menu "Slide Design".
+  // theme: dusk line (the viewer's theme stays around it); then the menu "Slide Design".
   { app: "shoqe", name: "review-shoqe-slides", file: "look.shoqe.md", ...SPLIT, ready: "#deck .slide", steps: [{ click: "#thumbs-btn", wait: 1200 }] },
-  { app: "shoqe", name: "review-shoqe-fjord", file: "look-fjord.shoqe.md", ...SPLIT, ready: "#deck .slide", steps: [{ click: "#thumbs-btn", wait: 1200 }] },
+  { app: "shoqe", name: "review-shoqe-dusk", file: "look-dusk.shoqe.md", ...SPLIT, ready: "#deck .slide", steps: [{ click: "#thumbs-btn", wait: 1200 }] },
   { app: "shoqe", name: "review-shoqe-menu", file: "look.shoqe.md", ...VIEWER, ready: "#deck .slide", steps: [{ click: "#look-btn", wait: 400 }] },
 ];

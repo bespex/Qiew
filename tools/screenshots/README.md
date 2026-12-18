@@ -12,7 +12,7 @@ node tools/screenshots/shoot.mjs --readme --site # also into apps/<app>/docs/ima
 | Option | |
 | --- | --- |
 | `--shot <name>` | only this image (repeatable); names are listed in `shots.mjs` |
-| `--theme <name>` | `light` (Paper), `dark` (Graphite) or any theme of the kit, e.g. `fjord` (repeatable); default light and dark |
+| `--theme <name>` | `light` (Sun), `dark` (Venus) or any theme of the kit, e.g. `dusk` (repeatable); default light and dark |
 | `--no-build` | use the existing `apps/<app>/dist` instead of building first |
 | `--readme` | also copy the PNGs to `apps/<app>/docs/images/` |
 | `--site [dir]` | also write WebP files (`cwebp`, package `webp`) to `<dir>/public/shots/` |

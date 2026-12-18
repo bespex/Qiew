@@ -99,7 +99,7 @@ mod tests {
             Rendered {
                 html: "<h1>Notes</h1><img src=\"qiew-embed:0\"><img src=\"qiew-embed:1\"><img src=\"https://example.org/a.png\">".into(),
                 css: "body { margin: 0 }".into(),
-                view: "fjord".into(),
+                view: "dusk".into(),
                 images: vec![
                     Image { file: dir.join("img/dot.png").to_string_lossy().into(), src: "img/dot.png".into() },
                     Image { file: "/etc/hostname".into(), src: "../../etc/hostname".into() },
@@ -109,7 +109,7 @@ mod tests {
         assert!(html.contains("<img src=\"data:image/png;base64,iVBORw==\">"), "{html}");
         assert!(html.contains("<img src=\"../../etc/hostname\">"), "{html}");
         assert!(html.contains("https://example.org/a.png"));
-        assert!(html.contains("<html lang=\"en\" data-sx-theme=\"fjord\">") && html.contains("<title>Notes</title>"));
+        assert!(html.contains("<html lang=\"en\" data-sx-theme=\"dusk\">") && html.contains("<title>Notes</title>"));
         assert!(html.contains("<article class=\"markdown-body\">\n<h1>Notes</h1>"));
         let _ = fs::remove_dir_all(dir);
     }

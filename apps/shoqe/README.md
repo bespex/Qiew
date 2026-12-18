@@ -99,10 +99,10 @@ Markdown file it is given, Marp presentations included.
   additions (columns, chapter slides) are classes and comments that Marp passes over.
 - **Designed from a colour theme** – an accent line, header and footer as a slightly darker band, a tinted
   title slide, numbered chapter slides. The colours come from one of the eight colour themes of the be spex kit:
-  the one the presentation names by the name the menu shows, in English or German (`theme: amber`, `theme: Bernstein`;
-  the kit's id such as `elegance` works too), else the viewer's, so a talk can look the same everywhere.
+  the one the presentation names by the name the menu shows, in English or German (`theme: slate`, `theme: Schiefer`;
+  the kit's id such as `graphite` works too), else the viewer's, so a talk can look the same everywhere.
   Colorful shows its four colours in turn instead of one accent. `line` uses hairlines instead of bands
-  (`theme: fjord line`), `plain` no decoration. Colours a presentation sets win; without a text colour Shoqe
+  (`theme: dusk line`), `plain` no decoration. Colours a presentation sets win; without a text colour Shoqe
   picks a readable one.
 - **Try a design, then keep it** – the menu Slide Design in the toolbar sets theme and form of the slides for this
   file, without touching it (a dot on the button says so); toolbar and stage keep the viewer's theme. Write into

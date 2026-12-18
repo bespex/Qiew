@@ -34,7 +34,7 @@ static INFO: AppInfo = AppInfo {
     extensions: &[".shoqe.md", ".shoqe"],
     features: &[
         "Shows a presentation written in Markdown, in the format of Marp; slides are separated by ---.",
-        "Designs the slides from the colour theme, or from the theme the presentation names (theme: fjord); scales them to any window or projector.",
+        "Designs the slides from the colour theme, or from the theme the presentation names (theme: dusk); scales them to any window or projector.",
         "Follows the file while you or an assistant write it, and marks a slide that does not fit.",
         "Presents in full screen (F5, F11) with a presenter: black screen (B), go to slide n (digits, Enter), no screensaver.",
         "Comments on the slides for an assistant (<!-- @ai: … -->) with --annotate, as in Marq.",
@@ -203,12 +203,12 @@ mod tests {
     #[test]
     fn sets_the_theme_line_only() {
         let text = "---\nmarp: true\ntheme: gaia\npaginate: true\n---\n\n# A\ntheme: not this\n";
-        assert_eq!(with_theme(text, Some("fjord line")), "---\nmarp: true\ntheme: fjord line\npaginate: true\n---\n\n# A\ntheme: not this\n");
+        assert_eq!(with_theme(text, Some("dusk line")), "---\nmarp: true\ntheme: dusk line\npaginate: true\n---\n\n# A\ntheme: not this\n");
         assert_eq!(with_theme(text, None), "---\nmarp: true\npaginate: true\n---\n\n# A\ntheme: not this\n");
         // added at the top of the front matter, line endings kept
         assert_eq!(with_theme("---\r\nmarp: true\r\n---\r\n# A\r\n", Some("moon")), "---\r\ntheme: moon\r\nmarp: true\r\n---\r\n# A\r\n");
         // without front matter one is made, only to set a value
-        assert_eq!(with_theme("# A\n", Some("paper")), "---\ntheme: paper\n---\n# A\n");
+        assert_eq!(with_theme("# A\n", Some("sonne")), "---\ntheme: sonne\n---\n# A\n");
         assert_eq!(with_theme("# A\n", None), "# A\n");
         // Theme in any case, and a second line goes
         assert_eq!(with_theme("---\nTheme: a\ntheme: b\n---\n", Some("ink")), "---\ntheme: ink\n---\n");
@@ -216,8 +216,8 @@ mod tests {
 
     #[test]
     fn takes_only_plain_theme_values() {
-        assert!(valid_theme("fjord line") && valid_theme("shoqe-line"));
-        assert!(!valid_theme("fjord\nstyle: x") && !valid_theme("") && !valid_theme("a  b") && !valid_theme("a:b"));
+        assert!(valid_theme("dusk line") && valid_theme("shoqe-line"));
+        assert!(!valid_theme("dusk\nstyle: x") && !valid_theme("") && !valid_theme("a  b") && !valid_theme("a:b"));
     }
 
     #[test]
