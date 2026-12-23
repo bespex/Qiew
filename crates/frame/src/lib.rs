@@ -22,6 +22,7 @@ pub mod export;
 pub mod help;
 pub mod launch;
 pub mod md_annotate;
+pub mod preview;
 mod raise;
 pub mod siblings;
 #[cfg(target_os = "linux")]

@@ -52,6 +52,8 @@ viewer: it never writes to your files.
   markup (rather than importing them) are not included.
 - **Project folder:** the nearest directory above the file with a `package.json` or `.git`, else the file's
   own directory. Imports may reach anywhere inside it, not outside.
+  Hidden files and folders are never read. Without a project, a component lying directly in your home,
+  downloads or `/tmp` gets no neighbours at all: move it and what it imports into a folder of their own.
 
 ## Build from source
 

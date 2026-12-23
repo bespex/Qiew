@@ -3,7 +3,7 @@
 //! relative links, scripts, style sheets and images resolve the way they do on disk.
 //!
 //! The page runs in a frame of another origin than the app's window: it cannot reach the
-//! Tauri commands, and it only gets files below the root directory of the file being shown.
+//! Tauri commands, and it only gets the files that belong to the one being shown (`qiew_frame::preview`).
 //! It may use the network like any web page.
 
 use std::fs;
@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
+use qiew_frame::preview::Scope;
 use tauri::http::{Request, Response, StatusCode, header};
 use tauri::{AppHandle, Manager};
 
@@ -27,30 +28,18 @@ const PATH: &AsciiSet = &NON_ALPHANUMERIC.remove(b'/').remove(b'-').remove(b'_')
 
 #[derive(Default)]
 pub struct Preview {
-    /// Files outside this directory are not handed out.
-    root: Mutex<Option<PathBuf>>,
+    /// Which files are handed out.
+    scope: Mutex<Option<Scope>>,
     /// The file shown: only it gets the anchors for comments (annotate.rs).
     entry: Mutex<Option<PathBuf>>,
     pub watch: Watch,
 }
 
 impl Preview {
-    pub fn open(&self, root: PathBuf, entry: &Path) {
-        *self.root.lock().unwrap() = Some(root);
+    pub fn open(&self, entry: &Path) {
+        *self.scope.lock().unwrap() = Some(Scope::of(entry));
         *self.entry.lock().unwrap() = entry.canonicalize().ok();
     }
-}
-
-/// The directory a page belongs to: the nearest one that looks like a project
-/// (so `../css/site.css` works), else the file's own.
-pub fn root_of(file: &Path) -> PathBuf {
-    let dir = file.parent().unwrap_or(Path::new("/"));
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    dir.ancestors()
-        .take_while(|d| Some(*d) != home.as_deref() && d.parent().is_some())
-        .find(|d| d.join("package.json").is_file() || d.join(".git").exists())
-        .unwrap_or(dir)
-        .to_path_buf()
 }
 
 /// URL of a file as the frame sees it.
@@ -65,7 +54,7 @@ pub fn handle(app: &AppHandle, request: &Request<Vec<u8>>) -> Response<Vec<u8>> 
         return text(StatusCode::NOT_FOUND, "not found");
     };
     let preview = app.state::<Preview>();
-    let Some(root) = preview.root.lock().unwrap().clone() else {
+    let Some(scope) = preview.scope.lock().unwrap().clone() else {
         return text(StatusCode::FORBIDDEN, "no file is open");
     };
     let mut requested = PathBuf::from(requested);
@@ -76,11 +65,8 @@ pub fn handle(app: &AppHandle, request: &Request<Vec<u8>>) -> Response<Vec<u8>> 
     let Some(found) = requested.canonicalize().ok().filter(|p| p.is_file()) else {
         return text(StatusCode::NOT_FOUND, format!("{}: not found", requested.display()));
     };
-    if !found.starts_with(&root) {
-        return text(
-            StatusCode::FORBIDDEN,
-            format!("{} is outside of {}, the folder Hyqe shows files from.", found.display(), root.display()),
-        );
+    if let Err(why) = scope.check(&found, "Hyqe") {
+        return text(StatusCode::FORBIDDEN, why);
     }
     preview.watch.track(&found);
     let bytes = match fs::read(&found) {

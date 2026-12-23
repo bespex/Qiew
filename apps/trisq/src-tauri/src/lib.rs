@@ -72,7 +72,7 @@ fn open_file(
         .map(|bytes| qiew_frame::text::decode(&bytes))
         .map_err(|e| format!("{}: {e}", path.display()))?;
 
-    preview.open(path.clone(), protocol::root_of(&path));
+    preview.open(path.clone());
     preview.watch.start(&app, &path);
     viewer.set_current(&path);
 

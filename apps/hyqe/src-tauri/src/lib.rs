@@ -77,7 +77,7 @@ fn open_file(
         .map(|bytes| qiew_frame::text::decode(&bytes))
         .map_err(|e| format!("{}: {e}", path.display()))?;
 
-    preview.open(protocol::root_of(&path), &path);
+    preview.open(&path);
     preview.watch.start(&app, &path);
     viewer.set_current(&path);
 

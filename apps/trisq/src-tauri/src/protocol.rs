@@ -10,14 +10,15 @@
 //! - `/~/<name>` – the built-in runtime (React, the packages below, Tailwind)
 //!
 //! The preview is a different origin than the app's own window: it has no
-//! access to the Tauri commands, and it only gets files below the root
-//! directory of the file being shown.
+//! access to the Tauri commands, and it only gets the files that belong
+//! to the one being shown (`qiew_frame::preview`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
+use qiew_frame::preview::Scope;
 use tauri::http::{Request, Response, StatusCode, header};
 use tauri::{AppHandle, Manager};
 
@@ -60,35 +61,23 @@ const PATH: &AsciiSet = &NON_ALPHANUMERIC.remove(b'/').remove(b'-').remove(b'_')
 /// State of the preview, managed by Tauri.
 #[derive(Default)]
 pub struct Preview {
-    /// Files outside this directory are not handed out.
-    root: Mutex<Option<PathBuf>>,
+    /// Which files are handed out.
+    scope: Mutex<Option<Scope>>,
     /// The file being shown.
     entry: Mutex<Option<PathBuf>>,
     pub watch: Watch,
 }
 
 impl Preview {
-    pub fn open(&self, entry: PathBuf, root: PathBuf) {
-        *self.root.lock().unwrap() = Some(root);
+    pub fn open(&self, entry: PathBuf) {
+        *self.scope.lock().unwrap() = Some(Scope::of(&entry));
         *self.entry.lock().unwrap() = Some(entry);
     }
 
-    /// The file being shown and the directory it may take files from.
-    pub fn current(&self) -> Option<(PathBuf, PathBuf)> {
-        Some((self.entry.lock().unwrap().clone()?, self.root.lock().unwrap().clone()?))
+    /// The file being shown and what it may take files from.
+    pub fn current(&self) -> Option<(PathBuf, Scope)> {
+        Some((self.entry.lock().unwrap().clone()?, self.scope.lock().unwrap().clone()?))
     }
-}
-
-/// The directory a component file belongs to: the nearest one that looks like
-/// a project (so `../lib/x` works), else the file's own.
-pub fn root_of(file: &Path) -> PathBuf {
-    let dir = file.parent().unwrap_or(Path::new("/"));
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    dir.ancestors()
-        .take_while(|d| Some(*d) != home.as_deref() && d.parent().is_some())
-        .find(|d| d.join("package.json").is_file() || d.join(".git").exists())
-        .unwrap_or(dir)
-        .to_path_buf()
 }
 
 /// URL of a file as the preview sees it.
@@ -121,9 +110,10 @@ pub fn handle(app: &AppHandle, request: &Request<Vec<u8>>) -> Response<Vec<u8>> 
         return text(StatusCode::NOT_FOUND, "not found");
     };
     let preview = app.state::<Preview>();
-    let Some(root) = preview.root.lock().unwrap().clone() else {
+    let Some(scope) = preview.scope.lock().unwrap().clone() else {
         return text(StatusCode::FORBIDDEN, "no file is open");
     };
+    let root = scope.root().to_path_buf();
     let requested = PathBuf::from(file);
 
     if param("view").is_some() {
@@ -143,8 +133,7 @@ pub fn handle(app: &AppHandle, request: &Request<Vec<u8>>) -> Response<Vec<u8>> 
             text(StatusCode::NOT_FOUND, format!("{shown}: not found"))
         };
     };
-    if !found.starts_with(&root) {
-        let message = format!("{} is outside of {}, the folder Trisq shows files from.", found.display(), root.display());
+    if let Err(message) = scope.check(&found, "Trisq") {
         return if extension(&found).is_some_and(|e| SCRIPTS.contains(&e.as_str())) {
             script(error_module("Error", &message, None))
         } else {
@@ -168,9 +157,14 @@ pub fn handle(app: &AppHandle, request: &Request<Vec<u8>>) -> Response<Vec<u8>> 
             // the webview would only say that some binding was not found.
             if specifier.starts_with("./") || specifier.starts_with("../") {
                 let target = normalize(&dir.join(specifier.split(['?', '#']).next().unwrap_or(specifier)));
-                if resolve(&target).is_none() {
+                let Some(import) = resolve(&target) else {
                     track_missing(&preview.watch, &target);
                     return Err(format!("Cannot find {specifier} (imported from {shown})"));
+                };
+                // Refused files are reported here too: asked for by the webview, a named import
+                // from one only fails with "binding not found".
+                if let Ok(import) = import.canonicalize() {
+                    scope.check(&import, "Trisq")?;
                 }
             }
             Ok(rewrite(specifier, &root))

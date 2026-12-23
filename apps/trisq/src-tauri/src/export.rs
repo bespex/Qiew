@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 use base64::Engine;
 use qiew_frame::export::{Exported, Exporter};
+use qiew_frame::preview::Scope;
 use tauri::Manager;
 
 use crate::protocol::{self, BUILT_IN, CDN, Preview, SCRIPTS};
@@ -25,13 +26,13 @@ const HOST: &str = "host.js";
 
 pub fn exporter() -> Exporter {
     Exporter::new("HTML", "html", |app, _| {
-        let (entry, root) = app.state::<Preview>().current().ok_or("No file is open.")?;
+        let (entry, scope) = app.state::<Preview>().current().ok_or("No file is open.")?;
         let runtime = |name: &str| {
             app.asset_resolver()
                 .get(format!("runtime/{name}"))
                 .map(|asset| String::from_utf8_lossy(&asset.bytes).into_owned())
         };
-        let html = build(&entry, &root, &runtime, app.package_info().version.to_string().as_str())?;
+        let html = build(&entry, &scope, &runtime, app.package_info().version.to_string().as_str())?;
         Ok(Exported { source: entry, content: html.into_bytes() })
     })
 }
@@ -55,7 +56,7 @@ pub fn from_command_line(app: &tauri::AppHandle) -> Option<i32> {
                 .get(format!("runtime/{name}"))
                 .map(|asset| String::from_utf8_lossy(&asset.bytes).into_owned())
         };
-        let html = build(&entry, &protocol::root_of(&entry), &runtime, &app.package_info().version.to_string())?;
+        let html = build(&entry, &Scope::of(&entry), &runtime, &app.package_info().version.to_string())?;
         fs::write(out, html).map_err(|e| format!("{out}: {e}"))?;
         Ok(PathBuf::from(out))
     };
@@ -91,7 +92,7 @@ struct Queue {
 /// built-in runtime by name.
 pub fn build(
     entry: &Path,
-    root: &Path,
+    scope: &Scope,
     runtime: &dyn Fn(&str) -> Option<String>,
     version: &str,
 ) -> Result<String, String> {
@@ -103,12 +104,13 @@ pub fn build(
         runtime: vec![HOST.to_owned(), "react.js".to_owned(), "react-jsx-runtime.js".to_owned()],
     });
 
+    let root = scope.root();
     loop {
         let next = queue.borrow_mut().local.pop();
         if let Some(file) = next {
             let key = local_key(&file, root);
             if !modules.contains_key(&key) {
-                let source = local_module(&file, root, &queue)?;
+                let source = local_module(&file, scope, &queue)?;
                 modules.insert(key, source);
             }
             continue;
@@ -135,7 +137,8 @@ pub fn build(
 
 /// One file of the project as a module, its imports pointing at the names of
 /// the modules in the export.
-fn local_module(file: &Path, root: &Path, queue: &RefCell<Queue>) -> Result<String, String> {
+fn local_module(file: &Path, scope: &Scope, queue: &RefCell<Queue>) -> Result<String, String> {
+    let root = scope.root();
     let shown = file.strip_prefix(root).unwrap_or(file).display().to_string();
     let bytes = fs::read(file).map_err(|e| format!("{shown}: {e}"))?;
     let ext = protocol::extension(file).unwrap_or_default();
@@ -158,9 +161,7 @@ fn local_module(file: &Path, root: &Path, queue: &RefCell<Queue>) -> Result<Stri
         let found = protocol::resolve(&protocol::normalize(&target))
             .and_then(|p| p.canonicalize().ok())
             .ok_or_else(|| format!("Cannot find {specifier} (imported from {shown})"))?;
-        if !found.starts_with(root) {
-            return Err(format!("{specifier} is outside of {}, the folder Trisq shows files from.", root.display()));
-        }
+        scope.check(&found, "Trisq")?;
         let key = local_key(&found, root);
         queue.borrow_mut().local.push(found);
         Ok(Some(key))
@@ -288,7 +289,7 @@ mod tests {
             ("theme.css", "b { color: red }"),
             ("data.json", "{\"n\": 1, \"s\": \"</script>\"}"),
         ]);
-        let html = build(&root.join("App.tsx"), &root, &runtime, "1.2.3").unwrap();
+        let html = build(&root.join("App.tsx"), &Scope::of(&root.join("App.tsx")), &runtime, "1.2.3").unwrap();
 
         for key in [
             "trisq:/files/App.tsx", "trisq:/files/ui/Card.tsx", "trisq:/files/theme.css", "trisq:/files/data.json",
@@ -314,7 +315,7 @@ mod tests {
     #[test]
     fn says_what_is_wrong_instead_of_exporting_something_broken() {
         let root = project(&[("App.tsx", "import x from './gone';\nexport default () => <i>{x}</i>;\n")]);
-        let error = build(&root.join("App.tsx"), &root, &runtime, "1").unwrap_err();
+        let error = build(&root.join("App.tsx"), &Scope::of(&root.join("App.tsx")), &runtime, "1").unwrap_err();
         assert!(error.contains("App.tsx:1:15") && error.contains("Cannot find ./gone"), "{error}");
         let _ = fs::remove_dir_all(root);
     }
