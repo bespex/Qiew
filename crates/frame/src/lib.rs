@@ -14,6 +14,8 @@
 //! - [`siblings`]: handing the file shown to another Qiew viewer
 //! - [`codedeck`]: sending comments to the program that started the viewer (`--annotate`)
 
+#[cfg(target_os = "linux")]
+mod a11y;
 pub mod about;
 pub mod codedeck;
 pub mod export;
@@ -92,7 +94,12 @@ pub fn handle_cli(info: &AppInfo) -> bool {
         }
         return true;
     }
-    launch::init(info)
+    let exit = launch::init(info);
+    #[cfg(target_os = "linux")]
+    if !exit {
+        a11y::quiet_if_unreachable();
+    }
+    exit
 }
 
 /// Shows the window anyway if the frontend has not done so by then (see
