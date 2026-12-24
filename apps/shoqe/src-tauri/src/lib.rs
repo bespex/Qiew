@@ -142,11 +142,11 @@ fn with_theme(text: &str, value: Option<&str>) -> String {
             continue;
         }
         out.push((*line).to_string());
-        if i == 0 && !lines[1..end].iter().any(|l| is_theme(l)) {
-            if let Some(v) = value {
-                let ending = if line.ends_with("\r\n") { "\r\n" } else { "\n" };
-                out.push(format!("theme: {v}{ending}"));
-            }
+        if i == 0 && !lines[1..end].iter().any(|l| is_theme(l))
+            && let Some(v) = value
+        {
+            let ending = if line.ends_with("\r\n") { "\r\n" } else { "\n" };
+            out.push(format!("theme: {v}{ending}"));
         }
     }
     out.concat()
@@ -176,10 +176,10 @@ fn save_theme(path: String, base: String, value: Option<String>, viewer: State<'
     let Some(file) = shown(&path, &viewer) else {
         return Err(format!("{path}: Shoqe schreibt das Theme nur in die gezeigte Präsentation"));
     };
-    if let Some(v) = &value {
-        if !valid_theme(v) {
-            return Err(format!("{path}: kein gültiges Theme: {v}"));
-        }
+    if let Some(v) = &value
+        && !valid_theme(v)
+    {
+        return Err(format!("{path}: kein gültiges Theme: {v}"));
     }
     let content = with_theme(&base, value.as_deref());
     qiew_frame::write::save(&file, base.as_bytes(), content.as_bytes(), true, INFO.name).map(drop)
@@ -194,39 +194,6 @@ fn initial_file(viewer: State<'_, Viewer>) -> Option<String> {
 #[tauri::command]
 fn show_window(window: WebviewWindow, viewer: State<'_, Viewer>) {
     viewer.show(&window);
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn sets_the_theme_line_only() {
-        let text = "---\nmarp: true\ntheme: gaia\npaginate: true\n---\n\n# A\ntheme: not this\n";
-        assert_eq!(with_theme(text, Some("dusk line")), "---\nmarp: true\ntheme: dusk line\npaginate: true\n---\n\n# A\ntheme: not this\n");
-        assert_eq!(with_theme(text, None), "---\nmarp: true\npaginate: true\n---\n\n# A\ntheme: not this\n");
-        // added at the top of the front matter, line endings kept
-        assert_eq!(with_theme("---\r\nmarp: true\r\n---\r\n# A\r\n", Some("moon")), "---\r\ntheme: moon\r\nmarp: true\r\n---\r\n# A\r\n");
-        // without front matter one is made, only to set a value
-        assert_eq!(with_theme("# A\n", Some("sonne")), "---\ntheme: sonne\n---\n# A\n");
-        assert_eq!(with_theme("# A\n", None), "# A\n");
-        // Theme in any case, and a second line goes
-        assert_eq!(with_theme("---\nTheme: a\ntheme: b\n---\n", Some("ink")), "---\ntheme: ink\n---\n");
-    }
-
-    #[test]
-    fn takes_only_plain_theme_values() {
-        assert!(valid_theme("dusk line") && valid_theme("shoqe-line"));
-        assert!(!valid_theme("dusk\nstyle: x") && !valid_theme("") && !valid_theme("a  b") && !valid_theme("a:b"));
-    }
-
-    #[test]
-    fn grants_images_only() {
-        assert!(is_image(Path::new("/a/b.SVG")));
-        assert!(is_image(Path::new("/a/b.jpeg")));
-        assert!(!is_image(Path::new("/a/b.md")));
-        assert!(!is_image(Path::new("/a/png")));
-    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -272,4 +239,37 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building Shoqe")
         .run(|app, event| qiew_frame::on_run_event(app, &event));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sets_the_theme_line_only() {
+        let text = "---\nmarp: true\ntheme: gaia\npaginate: true\n---\n\n# A\ntheme: not this\n";
+        assert_eq!(with_theme(text, Some("dusk line")), "---\nmarp: true\ntheme: dusk line\npaginate: true\n---\n\n# A\ntheme: not this\n");
+        assert_eq!(with_theme(text, None), "---\nmarp: true\npaginate: true\n---\n\n# A\ntheme: not this\n");
+        // added at the top of the front matter, line endings kept
+        assert_eq!(with_theme("---\r\nmarp: true\r\n---\r\n# A\r\n", Some("moon")), "---\r\ntheme: moon\r\nmarp: true\r\n---\r\n# A\r\n");
+        // without front matter one is made, only to set a value
+        assert_eq!(with_theme("# A\n", Some("sonne")), "---\ntheme: sonne\n---\n# A\n");
+        assert_eq!(with_theme("# A\n", None), "# A\n");
+        // Theme in any case, and a second line goes
+        assert_eq!(with_theme("---\nTheme: a\ntheme: b\n---\n", Some("ink")), "---\ntheme: ink\n---\n");
+    }
+
+    #[test]
+    fn takes_only_plain_theme_values() {
+        assert!(valid_theme("dusk line") && valid_theme("shoqe-line"));
+        assert!(!valid_theme("dusk\nstyle: x") && !valid_theme("") && !valid_theme("a  b") && !valid_theme("a:b"));
+    }
+
+    #[test]
+    fn grants_images_only() {
+        assert!(is_image(Path::new("/a/b.SVG")));
+        assert!(is_image(Path::new("/a/b.jpeg")));
+        assert!(!is_image(Path::new("/a/b.md")));
+        assert!(!is_image(Path::new("/a/png")));
+    }
 }

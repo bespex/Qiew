@@ -109,9 +109,9 @@ pub fn build(
         let next = queue.borrow_mut().local.pop();
         if let Some(file) = next {
             let key = local_key(&file, root);
-            if !modules.contains_key(&key) {
+            if let std::collections::btree_map::Entry::Vacant(e) = modules.entry(key) {
                 let source = local_module(&file, scope, &queue)?;
-                modules.insert(key, source);
+                e.insert(source);
             }
             continue;
         }

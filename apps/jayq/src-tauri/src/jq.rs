@@ -147,10 +147,10 @@ pub struct Runner {
 impl Runner {
     /// Ends the worker of run `id`, if it is still the current one.
     fn kill(&self, id: u64) {
-        if let Some((current, child)) = self.current.lock().unwrap().as_mut() {
-            if *current == id {
-                let _ = child.kill();
-            }
+        if let Some((current, child)) = self.current.lock().unwrap().as_mut()
+            && *current == id
+        {
+            let _ = child.kill();
         }
     }
 

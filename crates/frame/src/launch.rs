@@ -254,12 +254,15 @@ pub fn get() -> &'static Launch {
     LAUNCH.get_or_init(Launch::default)
 }
 
+/// Size and position of a window, each only if it was asked for.
+type SizeAndPosition = (Option<(u32, u32)>, Option<(i32, i32)>);
+
 /// What one viewer tells the one that is already running.
 #[derive(Serialize, Deserialize)]
 struct Handover {
     file: Option<String>,
     line: Option<u32>,
-    geometry: Option<(Option<(u32, u32)>, Option<(i32, i32)>)>,
+    geometry: Option<SizeAndPosition>,
     /// Missing from older viewers: no heading.
     #[serde(default)]
     anchor: Option<String>,
@@ -696,7 +699,7 @@ mod tests {
         struct Older {
             file: Option<String>,
             line: Option<u32>,
-            geometry: Option<(Option<(u32, u32)>, Option<(i32, i32)>)>,
+            geometry: Option<SizeAndPosition>,
         }
         assert!(serde_json::from_str::<Older>(&serde_json::to_string(&full).unwrap()).is_ok());
     }

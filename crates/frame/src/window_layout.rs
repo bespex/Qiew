@@ -190,11 +190,11 @@ pub fn restore(window: &WebviewWindow, geometry: Geometry) {
         }
         move_to(&window, geometry.position);
         std::thread::sleep(Duration::from_millis(150));
-        if let Ok(actual) = window.outer_position() {
-            if actual != geometry.position {
-                let target = geometry.position;
-                move_to(&window, PhysicalPosition::new(2 * target.x - actual.x, 2 * target.y - actual.y));
-            }
+        if let Ok(actual) = window.outer_position()
+            && actual != geometry.position
+        {
+            let target = geometry.position;
+            move_to(&window, PhysicalPosition::new(2 * target.x - actual.x, 2 * target.y - actual.y));
         }
     });
 }

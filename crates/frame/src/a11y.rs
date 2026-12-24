@@ -21,10 +21,10 @@ pub fn quiet_if_unreachable() {
 
 /// Where GTK and WebKit would connect to; `None` if that cannot be told.
 fn bus_address() -> Option<String> {
-    if let Ok(address) = std::env::var("AT_SPI_BUS_ADDRESS") {
-        if !address.is_empty() {
-            return Some(address);
-        }
+    if let Ok(address) = std::env::var("AT_SPI_BUS_ADDRESS")
+        && !address.is_empty()
+    {
+        return Some(address);
     }
     // A process of its own: asking over D-Bus from here would start a thread.
     let reply = Command::new("gdbus")
