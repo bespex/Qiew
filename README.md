@@ -90,7 +90,7 @@ apps/<app>/            an app: index.html, src/ (frontend), src-tauri/ (backend,
 packages/frame/        @qiew/frame – frontend shared by the apps
 crates/frame/          qiew-frame – backend shared by the apps
 tools/screenshots/     takes the screenshots for the READMEs and the website
-.github/workflows/     release.yml: builds and publishes one app per tag
+.github/workflows/     check.yml: tests on every push; release.yml: publishes one app per tag
 ```
 
 The frame is what makes a new viewer cheap:
@@ -171,16 +171,17 @@ Each has "Brainstorm-Ideen" (undecided, a list) and "Geplante Umsetzungen" (deci
 
 Each app has its own version and its own tag. Bump the version in `apps/<app>/package.json`,
 `apps/<app>/src-tauri/tauri.conf.json` and `apps/<app>/src-tauri/Cargo.toml`, write the release notes into
-`apps/<app>/release-notes/<version>.md` (they become the text of the GitHub release; without the file the release has
-none), commit, then
+`apps/<app>/release-notes/<version>.md` (they become the text of the GitHub release; without the file the release only
+says how to install), commit, then
 
 ```sh
 git tag xaq-v<version> && git push origin xaq-v<version>
 ```
 
-[`release.yml`](.github/workflows/release.yml) builds the app, publishes the release `xaq-v<version>` and
-updates `xaq.json` in the release `updater`, which is where the AppImages look for a newer version.
-The package repository picks up the `.deb` within half an hour.
+[`release.yml`](.github/workflows/release.yml) tests and builds the app, publishes the release `xaq-v<version>`, updates
+`xaq.json` in the release `updater`, which is where the AppImages look for a newer version, and tells the package
+repository. Started by hand it does everything except publishing. The steps are
+[shared by all be spex apps](https://github.com/bespex/.github), and so is the check that runs on every push (`check.yml`).
 
 Marq and Xaq started in repositories of their own; their history is part of this one (tags `marq-v*`, `xaq-v*`).
 

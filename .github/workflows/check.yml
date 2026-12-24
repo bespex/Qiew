@@ -1,0 +1,22 @@
+name: Check
+
+# Every push and every pull request: interface, Rust and known holes in dependencies. The steps are
+# shared by all be spex apps: https://github.com/bespex/.github
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push makes the check of the older one pointless
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    uses: bespex/.github/.github/workflows/tauri-check.yml@v1
+    with:
+      workspaces: true
