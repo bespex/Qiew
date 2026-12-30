@@ -6,6 +6,8 @@
  * - web links and window.open leave for the browser, F5 and Ctrl+F go to the app,
  * - the app asks the page to search itself (window.find),
  * - the page's background colour, for the frame behind it,
+ * - sound and video: WebKitGTK plays none from hyqe: addresses, so their files are handed to the
+ *   player as blob: addresses,
  * - comments (apps/hyqe/KOMMENTARE.md): which element the pointer is on, where the elements with
  *   comments are, keys. The app draws the margin button, the marks and the cards over the frame;
  *   nothing of it is part of the page.
@@ -54,6 +56,133 @@
     tell({ hyqe: "page", background: bg, title: document.title });
   }
   addEventListener("load", report);
+
+  // ---- sound and video --------------------------------------------------------------------------
+
+  // WebKitGTK's player (GStreamer) cannot read hyqe: addresses; it can read a blob: of the same file.
+  if (location.protocol === "hyqe:") playable();
+
+  function playable() {
+    var proto = HTMLMediaElement.prototype;
+    var nativePlay = proto.play;
+    var nativePause = proto.pause;
+    var src = Object.getOwnPropertyDescriptor(proto, "src");
+    var blobs = {};
+    /** Per element (or <source>): the address the page gave, and the loading of it. */
+    var given = new WeakMap();
+
+    function blob(url) {
+      if (!blobs[url]) {
+        blobs[url] = fetch(url).then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          return r.blob();
+        });
+        blobs[url] = blobs[url].then(URL.createObjectURL);
+      }
+      return blobs[url];
+    }
+
+    /** Puts `address` into the element, as a blob: if it is one of Hyqe's. */
+    function give(el, address) {
+      var url;
+      try {
+        url = new URL(address, document.baseURI);
+      } catch (e) {}
+      if (!url || url.protocol !== "hyqe:") {
+        given.delete(el);
+        el.setAttribute("src", address);
+        return;
+      }
+      var state = { address: url.href };
+      given.set(el, state);
+      el.removeAttribute("src");
+      function put(to) {
+        if (given.get(el) !== state) return; // another address since
+        state.put = to;
+        state.loading = null;
+        el.setAttribute("src", to);
+        // A <source> is only read when its player loads again
+        if (el.localName === "source" && el.parentElement && el.parentElement.load) el.parentElement.load();
+      }
+      // A file that cannot be fetched gets its own address: the player then reports the error
+      state.loading = blob(url.href.split("#")[0]).then(
+        function (b) {
+          put(b + url.hash);
+        },
+        function () {
+          put(url.href);
+        },
+      );
+    }
+
+    /** Takes over an address that stands in the markup. */
+    function adopt(el) {
+      var address = el.getAttribute("src");
+      var state = given.get(el);
+      if (address && !/^(blob|data|https?):/i.test(address) && !(state && state.put === address)) give(el, address);
+    }
+    function players(el) {
+      return [el].concat(Array.prototype.slice.call(el.querySelectorAll("source")));
+    }
+    function scan(node) {
+      if (node.nodeType !== 1) return;
+      var found = Array.prototype.slice.call(node.querySelectorAll("audio, video, source"));
+      found.concat(node).forEach(function (el) {
+        var media = el.localName === "source" ? el.parentElement : el;
+        if (media instanceof HTMLMediaElement) adopt(el);
+      });
+    }
+
+    Object.defineProperty(proto, "src", {
+      configurable: true,
+      enumerable: true,
+      get: function () {
+        var state = given.get(this);
+        return state ? state.address : src.get.call(this);
+      },
+      set: function (v) {
+        give(this, String(v));
+      },
+    });
+
+    var NativeAudio = window.Audio;
+    window.Audio = function Audio(address) {
+      var a = new NativeAudio();
+      a.preload = "auto";
+      if (address !== undefined) a.src = address;
+      return a;
+    };
+    window.Audio.prototype = NativeAudio.prototype;
+
+    var pauses = new WeakMap();
+    proto.pause = function () {
+      pauses.set(this, (pauses.get(this) || 0) + 1);
+      return nativePause.call(this);
+    };
+    proto.play = function () {
+      var el = this;
+      players(el).forEach(adopt);
+      var waiting = players(el)
+        .map(function (p) {
+          var state = given.get(p);
+          return state && state.loading;
+        })
+        .filter(Boolean);
+      if (!waiting.length) return nativePlay.call(el);
+      var paused = pauses.get(el);
+      return Promise.all(waiting).then(function () {
+        if (pauses.get(el) !== paused) throw new DOMException("paused while loading", "AbortError");
+        return nativePlay.call(el);
+      });
+    };
+
+    new MutationObserver(function (changes) {
+      changes.forEach(function (c) {
+        if (c.type === "attributes") scan(c.target);
+        else Array.prototype.forEach.call(c.addedNodes, scan);
+      });
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+  }
 
   // ---- comments: which element ------------------------------------------------------------------
 

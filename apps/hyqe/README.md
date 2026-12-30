@@ -48,8 +48,8 @@ Requirements: Ubuntu 24.04+, Linux Mint 22+ or Debian 13+ (x86_64).
 
 ## Features
 
-- **A real page** – the file runs in a frame of its own origin, with JavaScript, the style sheets, scripts, fonts and
-  images that lie next to it (relative paths work), and `localStorage`.
+- **A real page** – the file runs in a frame of its own origin, with JavaScript, the style sheets, scripts, fonts,
+  images, sounds and videos that lie next to it (relative paths work), and `localStorage`.
 - **Kept apart** – the page cannot reach the app, files outside its project folder or hidden files (except in the hidden folders the page itself lies in; without a project, a page lying directly in your home, downloads or `/tmp` gets only itself and its `page_files/` folder); web links open in your
   browser, never inside the viewer.
 - **Source one click away** – the button in the toolbar (or Ctrl+U) shows the HTML with syntax colours; the
