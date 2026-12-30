@@ -6,7 +6,8 @@
 //! - Without a project, a file lying directly in a folder that holds all sorts of things (the home
 //!   directory, the downloads, the temporary files) gets only itself and the folder a browser
 //!   saves beside a page (`page_files/`).
-//! - Hidden files and folders (`.ssh`, `.env`, `.git`) are never handed out.
+//! - Hidden files and folders (`.ssh`, `.env`, `.git`) are never handed out, except for the hidden
+//!   folders the shown file itself lies in (`project/.scratch/draft/page.html` gets its images).
 
 use std::env;
 use std::fs;
@@ -56,7 +57,10 @@ impl Scope {
         let Ok(relative) = file.strip_prefix(&self.root) else {
             return Err(format!("{} is outside of {}, the folder {app} shows files from.", file.display(), self.root.display()));
         };
-        if relative.components().any(|c| matches!(c, Component::Normal(n) if n.to_string_lossy().starts_with('.'))) {
+        // The hidden folders the file shown lies in itself are no secret from it.
+        let own = self.entry.parent().and_then(|d| d.strip_prefix(&self.root).ok()).unwrap_or(Path::new(""));
+        let beyond = relative.components().zip(own.components()).take_while(|(a, b)| a == b).count();
+        if relative.components().skip(beyond).any(|c| matches!(c, Component::Normal(n) if n.to_string_lossy().starts_with('.'))) {
             return Err(format!("{} is hidden; {app} does not show hidden files to a preview.", file.display()));
         }
         if self.whole || self.saved_beside(relative) {
@@ -154,6 +158,17 @@ mod tests {
         assert!(may(&home, &s, "app/css/a.css"));
         assert!(!may(&home, &s, "app/.env"));
         assert!(!may(&home, &s, "other.txt"));
+        let _ = fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn a_draft_in_a_hidden_folder_of_a_project_gets_what_lies_beside_it() {
+        let (home, s) = scope("draft", &["app/package.json"], "app/.scratch/draft/index.html");
+        assert!(may(&home, &s, "app/.scratch/draft/assets/a.png"));
+        assert!(may(&home, &s, "app/css/a.css"));
+        assert!(!may(&home, &s, "app/.env"));
+        assert!(!may(&home, &s, "app/.git/config"));
+        assert!(!may(&home, &s, "app/.scratch/draft/.env"));
         let _ = fs::remove_dir_all(home);
     }
 
